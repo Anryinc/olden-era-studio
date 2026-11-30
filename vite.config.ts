@@ -5,6 +5,8 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   appType: "spa",
+  // Relative asset URLs so the production bundle loads inside the Tauri webview.
+  base: "./",
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
@@ -13,7 +15,7 @@ export default defineConfig({
   },
   server: {
     port: 5173,
-    strictPort: false
+    strictPort: true
   },
   test: {
     testTimeout: 15000,

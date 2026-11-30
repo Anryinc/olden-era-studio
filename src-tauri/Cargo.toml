@@ -1,0 +1,24 @@
+[package]
+name = "olden-era-studio"
+version = "0.1.0"
+description = "Olden Era Studio"
+authors = ["Anryinc"]
+edition = "2021"
+
+[lib]
+name = "olden_era_studio_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-process = "2"
+tauri-plugin-updater = "2"
+
+[target.'cfg(windows)'.dependencies]
+winreg = "0.55"

@@ -1,160 +1,74 @@
 # Olden Era Studio
 
-Личная русскоязычная версия конструктора шаблонов случайных карт (`.rmg.json`) для **Heroes of Might and Magic: Olden Era**.
+Настольное приложение для Windows: конструктор шаблонов случайных карт (`.rmg.json`) для **Heroes of Might and Magic: Olden Era**. Интерфейс на русском.
 
-> Основано на [OldenEraMaps](https://github.com/embrisa/OldenEraMaps) (автор — embrisa, лицензия MIT). Файл `LICENSE` сохранён без изменений.
+Это не веб-сайт и не GitHub Pages. Готовый результат — установщик NSIS.
 
-## Что добавлено по сравнению с оригиналом
+> Основано на [OldenEraMaps](https://github.com/embrisa/OldenEraMaps) (автор — embrisa, лицензия MIT), коммит `e8cde326155355884d5d1594a0e2439a8ff9045c`. Файл `LICENSE` сохранён без изменений.
 
-- Полностью русский интерфейс (подсказки, сообщения проверки). Переключатель RU/EN — в меню в шапке.
-- Панель «Простые настройки» над схемой: наполненность зон, уровень и плотность артефактов, сила охраны в зонах и на проходах, замки, герои, число зон и их наполнение. Тонкие настройки отдельных зон по-прежнему работают и применяются поверх.
-- Турнир: только для 2 игроков; расписание по раундам (`tournamentAnnounceDays[]` / `tournamentDays[]`), быстрый режим «первый бой + интервал», пресеты официальных Sprint / Exodus / Exodus Classic, расширенные диапазоны с предупреждениями.
-- Каталог карт (Supabase) отключён по умолчанию — приложение работает без ключей. Включить: `VITE_ENABLE_COMMUNITY=true` и переменные Supabase.
+## Что умеет
 
-## Запуск
+- Стартовый экран «Настройка случайной карты» повторяет группировку встроенного диалога игры: режим (классика / один герой), стартовое и максимальное число героев, размер S–G, игроки, переключатель союзов, богатство и сложность, симметрия, список условий победы. Турнир — только для 2 игроков, с таблицей раундов: день боя раунда i = `tournamentAnnounceDays[i]` + `tournamentDays[i]`.
+- «Продолжить» каждый раз открывает диалог сохранения. «Открыть в редакторе» переносит результат в полный редактор (все настройки исходного конструктора и ползунки «простых настроек») и тоже спрашивает, куда сохранить файл.
+- Полный редактор: зоны, связи, правила, турнир, простые ползунки (наполненность, уровень и плотность артефактов, охрана зон и проходов, замки, герои).
+- Библиотека своих шаблонов: индекс в данных приложения плюс файлы `.rmg.json` из папки шаблонов игры, если имя не совпадает с официальным шаблоном. Сравнение двух файлов подсвечивает отличающиеся поля.
+- Папка игры ищется так: `HKCU\Software\Valve\Steam\SteamPath` → `steamapps\libraryfolders.vdf` → библиотека с `appmanifest_3105440.acf` → `steamapps\common\Heroes of Might and Magic Olden Era`. В настройках путь можно задать вручную. Шаблоны пишутся в `<игра>\HeroesOldenEra_Data\StreamingAssets\map_templates`. Рядом может сохраняться превью `Имя.png`.
+- Существующий файл не перезаписывается без подтверждения. Если папка защищена (например, Program Files), показывается сообщение и предложение выбрать другой каталог.
+- После сохранения напоминание: игру нужно полностью перезапустить, иначе новый шаблон не появится в списке.
+- Каталог сообщества (Supabase) выключен. Включать его не нужно для обычной работы.
 
-```bash
-npm install
-npm run dev        # http://127.0.0.1:5173
-npm test
-npm run build      # результат в dist/
-```
+## Установка
 
-Примеры шаблонов — в папке `samples/`. Готовый `.rmg.json` кладётся в `<папка игры>\HeroesOldenEra_Data\StreamingAssets\map_templates`.
+1. Скачайте установщик `*-setup.exe` из [релизов](https://github.com/Anryinc/olden-era-studio/releases).
+2. Windows SmartScreen может показать «Windows protected your PC»: сборка **не подписана** сертификатом издателя. Нажмите «Подробнее» → «Выполнить в любом случае» (More info → Run anyway).
+3. Укажите папку игры в настройках, если Steam её не нашёл.
 
-Переводы: исходные строки в коде на английском и обёрнуты в `t()`; русский словарь собирается скриптом `node scripts/i18n-merge.mjs` из `i18n-work/ru-*.tsv` (+ `src/i18n/ru-extra.ts`, `src/i18n/ru.ts` для шаблонных сообщений).
+## Разработка
 
----
-
-## Original README (upstream)
-
-# OldenEraMaps
-
-## What is this?
-
-A TypeScript/HTML web app for building, uploading, browsing, rating, and downloading `.rmg.json` map templates for **Heroes of Might and Magic: Olden Era**.
-
-The builder starts from a small 2-player schematic design. Users can add zones, configure each zone, manage connections, and export a template JSON. The board is intentionally a topology diagram. It is not an attempt to accurately depict the final in-game map.
-
-## Features
-
-- Manual schematic board with draggable zone nodes and connection lines
-- New design starts with `Spawn-A`, `Neutral-C`, and `Spawn-B`
-- Add player, neutral, and hub zones
-- Click a zone to configure role, quality, castles, size, terrain, guard/content tuning, roads, footholds, and City Hold targeting
-- Connection manager for direct, portal, and proximity links
-- Validation before export for connected graphs, missing endpoints, duplicate names, City Hold rules, player count, and zone limits
-- Save/open builder designs as `.oetd.json`
-- Import old `.oetgs` settings as a one-way migration into an editable design
-- Export `.rmg.json` files directly from the browser
-- Browse shared maps in-app with search, sorting, downloads, and ratings
-- Share maps from the builder through an upload dialog
-- Restrict uploads to valid generated `.rmg.json` templates
-
-## Product Direction
-
-OldenEraMaps has two primary product areas:
-
-- Build and upload Olden Era map template files.
-- Browse, rate, and download maps shared by the community.
-
-## Important Note
-
-Generated templates should still be validated in game before serious use. The current validation checks template structure and builder invariants; it does not guarantee that the game will generate a playable map from every exported template.
-
-## Running The App
-
-Requirements: Node.js 20+.
+Нужны Node.js 22 и npm. Оболочка Tauri 2 собирается на Windows (в CI — `windows-latest`); для правки интерфейса достаточно браузера.
 
 ```bash
 npm install
-npm run dev
-```
-
-Then open the local URL printed by Vite, usually:
-
-```text
-http://127.0.0.1:5173/
-```
-
-Build a production bundle with:
-
-```bash
-npm run build
-```
-
-Run unit tests with:
-
-```bash
+npm run dev          # http://127.0.0.1:5173
+npm run typecheck
+npm run lint
 npm test
+npm run build        # dist/
 ```
 
-## How To Use
+Идентификатор приложения: `ru.anryinc.oldenerastudio`. Имя окна и установщика: Olden Era Studio.
 
-1. Start with the default 2-player design.
-2. Add, select, and drag zones on the schematic board.
-3. Configure selected zones in the Zone Inspector.
-4. Open **Connections** to add or edit links between zones.
-5. Fix any validation errors.
-6. Export the `.rmg.json` file.
-7. Move the `.rmg.json` file to your Olden Era templates folder:
+В браузере нет реестра Steam и системного диалога: сохранение идёт во встроенный лист и в локальную библиотеку предпросмотра. Настоящая запись в папку игры работает в установленной версии Windows.
 
-```text
-<Olden Era install folder>\HeroesOldenEra_Data\StreamingAssets\map_templates
-```
+## Релиз
 
-## Community Sharing
+CI (`.github/workflows/ci.yml`):
 
-- Use **Browse** to search and sort shared maps, download templates, and rate uploads.
-- Use **Share Map** from the builder to publish the current design into the catalog.
-- Uploads and ratings require sign-in. Anonymous users can browse and download public maps.
-- Sharing is only enabled when the current design validates and can be exported as a `.rmg.json`.
+- на pull request: проверка типов, lint, тесты и сборка фронтенда;
+- на тег `v*` (например `v0.1.0`): `windows-latest`, [tauri-apps/tauri-action](https://github.com/tauri-apps/tauri-action), GitHub Release с установщиком NSIS и `latest.json` для автообновления.
 
-## Community Backend Setup
+Версия в `package.json` и `src-tauri/tauri.conf.json` должна совпадать с тегом без буквы `v` (`0.1.0` и тег `v0.1.0`).
 
-Community features use Supabase for auth, database, storage, and server-side upload validation. The Vite app needs these public browser environment variables:
+Перед первым тегом владелец репозитория создаёт ключ обновлений и кладёт секреты. Приватный ключ в git не коммитится.
 
 ```bash
-VITE_SUPABASE_URL=
-VITE_SUPABASE_ANON_KEY=
+npm run tauri signer generate -w updater-keys/olden-era-studio.key
 ```
 
-For OAuth providers, configure provider secrets in Supabase or the local Supabase environment. Do not commit provider client secrets.
+Команда спросит пароль. Дальше:
 
-Provider callback URLs must point to Supabase Auth, not directly to the Vite app:
+1. Публичный ключ (строка `dW50cnVzdGVkIGNvbW1lbnQ6...`) вставить в `src-tauri/tauri.conf.json` → `plugins.updater.pubkey` вместо `REPLACE_WITH_MINISIGN_PUBLIC_KEY`.
+2. В секреты репозитория GitHub:
+   - `TAURI_SIGNING_PRIVATE_KEY` — полное содержимое файла ключа;
+   - `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` — пароль, заданный при генерации.
+3. Запушить тег: `git tag v0.1.0 && git push origin v0.1.0`.
 
-```text
-https://<project-ref>.supabase.co/auth/v1/callback
-http://127.0.0.1:54321/auth/v1/callback
-```
+Пока секрет не задан, публикация релиза с `latest.json` не подпишется. Эндпоинт обновлений: `https://github.com/Anryinc/olden-era-studio/releases/latest/download/latest.json`.
 
-Add the app URLs in Supabase Auth redirect settings, for example:
+Каталог `updater-keys/` и файлы `*.key` перечислены в `.gitignore`.
 
-```text
-http://localhost:5173
-http://127.0.0.1:5173
-https://<production-domain>
-```
+## Что сознательно не проверялось здесь
 
-## Recommended Public Launch Stack
+Сборка NSIS, чтение реестра Steam, запись в настоящую папку игры и диалог SmartScreen требуют Windows и установленной Olden Era. Разбор `libraryfolders.vdf` / `appmanifest` и поля библиотеки покрыты модульными тестами на официальных шаблонах из `docs/reference/olden-era-rmg-templates`.
 
-- **Frontend hosting:** Vercel. This repo already fits Vercel's SPA deployment flow and preview environments well.
-- **Database + backend services:** Supabase. Use Postgres for maps and ratings, Storage for uploaded assets, and Edge Functions or RPCs for upload validation, moderation hooks, and rate limiting.
-- **Suggested production rule:** require sign-in for uploads and ratings, and validate submitted JSON server-side before inserting rows or publishing map entries.
-
-## Where Templates Are Stored
-
-Olden Era map templates are usually stored under:
-
-```text
-<Olden Era install folder>\HeroesOldenEra_Data\StreamingAssets\map_templates
-```
-
-## License
-
-MIT. See `LICENSE`.
-
-## Disclaimer
-
-This project is not affiliated with or endorsed by the developers of Heroes of Might and Magic: Olden Era.
-Use generated templates at your own risk.
+Файл `tests/community-account-api.test.ts` падал ещё в upstream до наших правок. Каталог сообщества выключен, поэтому этот файл пропущен целиком (`describe.skip`).

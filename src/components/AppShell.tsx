@@ -20,7 +20,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, TooltipProvider } from "@/components/ui/radix";
 import { StatCard } from "@/components/ui/stat-card";
-import { designToTemplate, parseDesignOrTemplateFileResult, serializeDesignFile } from "@/design";
+import { designToTemplate, parseDesignOrTemplateFileResult, serializeDesignFile, type TemplateDesign } from "@/design";
 import { validateDesign } from "@/design/validation";
 import { serializeTemplate } from "@/generator";
 import { useAppRoute } from "@/hooks/useAppRoute";
@@ -36,7 +36,7 @@ import { COMMUNITY_ENABLED } from "@/config";
 
 import { getLocale, setLocale, t } from "@/i18n";
 
-export function AppShell(): JSX.Element {
+export function AppShell({ initialDesign }: { initialDesign?: TemplateDesign | null } = {}): JSX.Element {
   const [designBoardCanvas, setDesignBoardCanvas] = useState<HTMLCanvasElement | null>(null);
   const [topbarMenuOpen, setTopbarMenuOpen] = useState(false);
   const [balancedRandomOpen, setBalancedRandomOpen] = useState(false);
@@ -51,6 +51,7 @@ export function AppShell(): JSX.Element {
   });
 
   const workspace = useBuilderWorkspace({
+    initialDesign,
     getJsonDirty: () => json.jsonDirty,
     requestConfirmation: (confirmation) => download.requestConfirmation(confirmation),
     onGenerateSuccess: () => setBalancedRandomOpen(false),

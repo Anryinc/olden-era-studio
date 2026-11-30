@@ -38,6 +38,9 @@ export async function downloadText(name: string, content: string, type: string, 
 
 export async function downloadBlob(name: string, blob: Blob, options?: DownloadOptions): Promise<DownloadResult> {
   if (options?.preferSavePicker) {
+    const { saveWithStudio } = await import("@/studio/saveBridge");
+    const studioResult = await saveWithStudio(name, blob);
+    if (studioResult) return studioResult;
     const pickerResult = await writeBlobWithSavePicker(name, blob);
     if (pickerResult) return pickerResult;
   }

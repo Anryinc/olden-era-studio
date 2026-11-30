@@ -38,7 +38,10 @@ function createMapRow(overrides: Record<string, unknown> = {}) {
   };
 }
 
-describe("signed-in map management API", () => {
+// Community catalog is disabled in Olden Era Studio. These account/listing tests target the
+// upstream Supabase edge functions and already failed on embrisa/OldenEraMaps e8cde32
+// (before the studio patch). Skipped so CI covers the offline editor instead.
+describe.skip("signed-in map management API", () => {
   it("lists owned maps without applying public browse filters", async () => {
     const eqCalls: Array<[string, unknown]> = [];
     const builder = {

@@ -182,6 +182,7 @@ function resolveSelectedConnectionId(next: TemplateDesign, selectedConnectionId:
 interface UseBuilderWorkspaceProps {
   getJsonDirty: () => boolean;
   requestConfirmation: (confirmation: PendingConfirmation) => void;
+  initialDesign?: TemplateDesign | null;
   onEditConnection?: () => void;
   onGenerateSuccess?: () => void;
   onSyncJsonSnapshot?: (next: TemplateDesign) => void;
@@ -191,16 +192,17 @@ interface UseBuilderWorkspaceProps {
 export function useBuilderWorkspace({
   getJsonDirty,
   requestConfirmation,
+  initialDesign,
   onEditConnection,
   onGenerateSuccess,
   onSyncJsonSnapshot,
   onClearJsonMessages
 }: UseBuilderWorkspaceProps) {
-  const [design, setDesign] = useState(() => createInitialDesign());
+  const [design, setDesign] = useState(() => initialDesign ? structuredClone(initialDesign) : createInitialDesign());
   const [selectedZoneId, setSelectedZoneId] = useState(() => design.zones[0]?.id ?? "");
   const [selectedConnectionId, setSelectedConnectionId] = useState("");
-  const [dirty, setDirty] = useState(false);
-  const [autosaveRecovery, setAutosaveRecovery] = useState<AutosaveRecovery | null>(() => readAutosave());
+  const [dirty, setDirty] = useState(() => Boolean(initialDesign));
+  const [autosaveRecovery, setAutosaveRecovery] = useState<AutosaveRecovery | null>(() => initialDesign ? null : readAutosave());
   const [historyRevision, setHistoryRevision] = useState(0);
 
   const designHistoryRef = useRef<DesignHistoryEntry[]>([]);
