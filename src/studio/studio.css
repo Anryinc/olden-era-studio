@@ -1,0 +1,490 @@
+.studio-app {
+  min-height: 100vh;
+}
+
+.studio-app__nav {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px clamp(16px, 3vw, 40px);
+  background: rgba(10, 14, 20, 0.92);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(10px);
+}
+
+.studio-app__nav strong {
+  margin-right: 8px;
+  color: var(--gold);
+  letter-spacing: 0.04em;
+}
+
+.studio-app__banner {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  margin: 12px clamp(16px, 3vw, 40px) 0;
+  padding: 12px 14px;
+  border: 1px solid var(--border-2);
+  background: rgba(236, 193, 106, 0.12);
+  color: var(--text);
+}
+
+.rmg {
+  width: min(1180px, calc(100% - 28px));
+  margin: 18px auto 40px;
+}
+
+.rmg__frame {
+  border: 1px solid rgba(214, 176, 92, 0.55);
+  background:
+    radial-gradient(1200px 420px at 50% -10%, rgba(70, 96, 140, 0.35), transparent 60%),
+    linear-gradient(180deg, rgba(16, 28, 52, 0.96), rgba(8, 14, 28, 0.96));
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 220, 150, 0.06);
+  padding: 18px 18px 14px;
+}
+
+.rmg__titlebar {
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.rmg__titlebar p {
+  margin: 0;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #d7b56a;
+  font-size: 11px;
+}
+
+.rmg__titlebar h1 {
+  margin: 4px 0 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 500;
+  font-size: clamp(26px, 3vw, 36px);
+  color: #f0d48a;
+}
+
+.rmg__name {
+  display: grid;
+  gap: 4px;
+  max-width: 420px;
+  margin: 0 auto 14px;
+  color: #d5deea;
+  font-size: 13px;
+}
+
+.rmg__name input,
+.rmg__block select {
+  width: 100%;
+  color: #f4f7fb;
+  background: #10192c;
+  border: 1px solid rgba(214, 176, 92, 0.45);
+  border-radius: 4px;
+  padding: 7px 8px;
+}
+
+.rmg__columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 14px;
+}
+
+.rmg__block {
+  margin: 0 0 12px;
+  padding: 12px;
+  border: 1px solid rgba(214, 176, 92, 0.28);
+  background: rgba(7, 14, 28, 0.55);
+}
+
+.rmg__block h2,
+.rmg__block-head strong {
+  margin: 0 0 8px;
+  color: #f0d48a;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.rmg__block-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.rmg__block-head strong {
+  margin: 0;
+  font-size: 13px;
+}
+
+.rmg__modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.rmg__modes button,
+.rmg__winlist button {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  text-align: left;
+  color: #d5deea;
+  background: #121c31;
+  border: 1px solid rgba(214, 176, 92, 0.28);
+  border-radius: 4px;
+  padding: 8px;
+  cursor: pointer;
+}
+
+.rmg__modes button {
+  justify-content: center;
+  flex-direction: column;
+  min-height: 74px;
+}
+
+.rmg__modes button.is-on,
+.rmg__winlist button.is-on,
+.rmg__switch button.is-on {
+  border-color: #e6c36a;
+  background: rgba(214, 176, 92, 0.16);
+  color: #f6e2ae;
+}
+
+.rmg__modes button:disabled,
+.rmg__winlist button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.rmg__hint {
+  margin: 8px 0 0;
+  color: #9aabc0;
+  font-size: 13px;
+}
+
+.rmg__pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.rmg__pair label,
+.rmg__step {
+  display: grid;
+  gap: 4px;
+  color: #c9d4e2;
+  font-size: 13px;
+}
+
+.rmg__step {
+  margin-top: 8px;
+  max-width: 220px;
+}
+
+.rmg__slider {
+  width: 100%;
+  accent-color: #e6c36a;
+}
+
+.rmg__ticks {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  color: #8ea0b8;
+  font-size: 12px;
+  text-align: center;
+}
+
+.rmg__ticks .is-on {
+  color: #f0d48a;
+  font-weight: 700;
+}
+
+.rmg__switch {
+  align-content: end;
+}
+
+.rmg__switch button {
+  width: 54px;
+  height: 28px;
+  border-radius: 99px;
+  border: 1px solid rgba(214, 176, 92, 0.45);
+  background: #10192c;
+  padding: 0;
+  position: relative;
+}
+
+.rmg__switch button i {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #8ea0b8;
+}
+
+.rmg__switch button.is-on i {
+  left: 29px;
+  background: #f0d48a;
+}
+
+.rmg__winlist {
+  display: grid;
+  gap: 6px;
+}
+
+.rmg__winlist button strong,
+.rmg__modes strong {
+  display: block;
+  color: #f4e2b0;
+}
+
+.rmg__winlist small {
+  display: block;
+  color: #9aabc0;
+  line-height: 1.35;
+}
+
+.rmg__win-icon {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  color: #f0d48a;
+  border: 1px solid rgba(214, 176, 92, 0.35);
+  border-radius: 4px;
+}
+
+.rmg__tournament {
+  margin-top: 10px;
+}
+
+.rmg__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+@media (max-width: 900px) {
+  .rmg__columns,
+  .rmg__pair,
+  .rmg__modes {
+    grid-template-columns: 1fr;
+  }
+}
+
+.qs,
+.lib,
+.cmp,
+.settings {
+  width: min(1120px, calc(100% - 32px));
+  margin: 24px auto 48px;
+}
+
+.qs__hero h1,
+.lib h1,
+.cmp h1,
+.settings h1 {
+  margin: 0 0 8px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(32px, 4vw, 48px);
+  font-weight: 500;
+  color: var(--gold);
+}
+
+.qs__kicker {
+  margin: 0 0 6px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold-2);
+  font-size: 12px;
+}
+
+.qs__hero p,
+.lib__head p,
+.cmp p,
+.settings p {
+  color: var(--muted);
+  max-width: 70ch;
+}
+
+.qs__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.qs__panel,
+.settings__card,
+.save-sheet__card {
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  background: rgba(14, 22, 32, 0.88);
+  box-shadow: inset 0 0 0 1px rgba(236, 193, 106, 0.05);
+}
+
+.qs__panel h2,
+.cmp h2 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  color: var(--gold);
+}
+
+.qs__panel-head,
+.lib__head,
+.settings__actions,
+.qs__footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.qs__segments,
+.lib__actions,
+.lib__row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.qs__note {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.qs__alliances,
+.qs__heroes,
+.cmp__picks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px;
+}
+
+.qs__alliance,
+.qs__check,
+.cmp__picks label,
+.save-sheet__card label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--text);
+}
+
+.qs__check {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.qs__alliance-summary {
+  margin-bottom: 0;
+  color: var(--gold);
+}
+
+.qs__error {
+  color: #ffd0c8;
+  background: rgba(189, 107, 97, 0.18);
+  border: 1px solid rgba(189, 107, 97, 0.5);
+  padding: 10px 12px;
+}
+
+.qs__footer {
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+.lib__scroll {
+  overflow: auto;
+  border: 1px solid var(--border);
+  background: rgba(8, 12, 18, 0.72);
+}
+
+.lib__table,
+.cmp__summary table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 960px;
+  font-size: 13px;
+}
+
+.cmp__summary table {
+  min-width: 0;
+}
+
+.lib__table th,
+.lib__table td,
+.cmp__summary th,
+.cmp__summary td {
+  padding: 8px 10px;
+  border-bottom: 1px solid rgba(181, 140, 68, 0.2);
+  text-align: left;
+  vertical-align: top;
+}
+
+.lib__table th,
+.cmp__summary th {
+  color: var(--gold);
+  background: rgba(18, 26, 36, 0.95);
+  position: sticky;
+  top: 0;
+}
+
+.lib__path {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.lib__empty {
+  padding: 24px;
+  border: 1px dashed var(--border);
+  color: var(--muted);
+}
+
+.cmp__changed {
+  background: rgba(236, 193, 106, 0.16);
+}
+
+.cmp__changed td,
+.cmp__changed th {
+  box-shadow: inset 3px 0 0 var(--gold);
+}
+
+.save-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.55);
+  padding: 16px;
+}
+
+.save-sheet__card {
+  width: min(560px, 100%);
+  margin-top: 0;
+}
+
+.save-sheet__card input,
+.qs input,
+.settings input {
+  width: 100%;
+}
+
+@media (max-width: 720px) {
+  .studio-app__nav strong {
+    width: 100%;
+  }
+}

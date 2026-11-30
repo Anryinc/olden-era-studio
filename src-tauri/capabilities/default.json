@@ -1,0 +1,20 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Olden Era Studio can save templates, read the Steam library, and check for updates.",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "dialog:default",
+    "process:default",
+    "updater:default",
+    "allow-steam-path",
+    "allow-read-text-file",
+    "allow-write-text-file",
+    "allow-write-binary-file",
+    "allow-file-exists",
+    "allow-remove-file",
+    "allow-list-rmg-json",
+    "allow-app-index-dir"
+  ]
+}

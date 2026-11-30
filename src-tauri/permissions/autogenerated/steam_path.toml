@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-steam-path"
+description = "Enables the steam_path command without any pre-configured scope."
+commands.allow = ["steam_path"]
+
+[[permission]]
+identifier = "deny-steam-path"
+description = "Denies the steam_path command without any pre-configured scope."
+commands.deny = ["steam_path"]
