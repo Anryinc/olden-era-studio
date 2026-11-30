@@ -25,6 +25,7 @@ import { zoneSuffixes } from "@/generator/math";
 import type { GeneratorSettings, Point } from "@/types";
 import type { ButtonProps } from "@/components/ui/button";
 
+import { t } from "@/i18n";
 export const AUTOSAVE_KEY = "olden-era-template-generator.autosave";
 
 export type CommitDesign = (
@@ -250,9 +251,9 @@ export function useBuilderWorkspace({
     ): boolean => {
       if (!options.allowDirtyJsonOverwrite && getJsonDirty()) {
         requestConfirmation({
-          title: "Discard unsynced JSON edits?",
-          message: "The JSON editor has changes that have not been applied to the builder yet. Continue and discard those JSON edits?",
-          confirmLabel: "Discard JSON edits",
+          title: t("Discard unsynced JSON edits?"),
+          message: t("The JSON editor has changes that have not been applied to the builder yet. Continue and discard those JSON edits?"),
+          confirmLabel: t("Discard JSON edits"),
           confirmVariant: "danger",
           onConfirm: () => {
             commit(next, nextSelectedZoneId, { ...options, allowDirtyJsonOverwrite: true });
@@ -301,9 +302,9 @@ export function useBuilderWorkspace({
       }
 
       requestConfirmation({
-        title: "Discard unsaved changes?",
-        message: "The current builder design has unsaved changes. Continue and discard those changes?",
-        confirmLabel: "Discard changes",
+        title: t("Discard unsaved changes?"),
+        message: t("The current builder design has unsaved changes. Continue and discard those changes?"),
+        confirmLabel: t("Discard changes"),
         confirmVariant: "danger",
         onConfirm: action
       });
@@ -546,9 +547,10 @@ export function useBuilderWorkspace({
   );
 
   const handleGenerateBalancedRandomMap = useCallback(
-    (settings: GeneratorSettings): boolean => {
+    (settings: GeneratorSettings, postProcess?: (next: TemplateDesign) => TemplateDesign): boolean => {
       const generate = (): boolean => {
-        const next = applyBalancedRandomBoardLayout(templateToDesign(generateTemplate(settings)));
+        const generated = applyBalancedRandomBoardLayout(templateToDesign(generateTemplate(settings)));
+        const next = postProcess ? postProcess(generated) : generated;
         return commit(next, next.zones[0]?.id ?? "", { allowDirtyJsonOverwrite: true, markDirty: true });
       };
 

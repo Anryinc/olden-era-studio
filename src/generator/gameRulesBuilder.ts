@@ -1,5 +1,6 @@
 import type { GameRules, GeneratorSettings, WinConditions } from "../types.ts";
 import { clamp, roundAway } from "./math.ts";
+import { clampInt, resolveTournamentSchedule, TOURNAMENT_LIMITS } from "../tournament.ts";
 
 export function buildGameRules(settings: GeneratorSettings, effectiveVictoryCondition: string): GameRules {
   return {
@@ -48,20 +49,10 @@ function buildAdvancedWinConditions(settings: GeneratorSettings, effectiveVictor
   }
 
   if (useTournament) {
-    const firstTournamentDay = Math.trunc(clamp(settings.tournamentRules.firstTournamentDay, 3, 60));
-    const tournamentInterval = Math.trunc(clamp(settings.tournamentRules.interval, 3, 30));
-    const pointsToWin = Math.trunc(clamp(settings.tournamentRules.pointsToWin, 1, 10));
-    const roundCount = pointsToWin * 2 - 1;
-    const announceDays: number[] = [];
-    const battleOffsets: number[] = [];
-    let previousBattleTurn = 0;
-    for (let i = 0; i < roundCount; i++) {
-      const announceTurn = i === 0 ? 1 : previousBattleTurn + 1;
-      const offset = i === 0 ? firstTournamentDay - 1 : tournamentInterval - 1;
-      announceDays.push(announceTurn);
-      battleOffsets.push(offset);
-      previousBattleTurn = announceTurn + offset;
-    }
+    const pointsToWin = clampInt(settings.tournamentRules.pointsToWin, TOURNAMENT_LIMITS.pointsToWin.min, TOURNAMENT_LIMITS.pointsToWin.max);
+    const schedule = resolveTournamentSchedule({ ...settings.tournamentRules, pointsToWin });
+    const announceDays = schedule.announceDays;
+    const battleOffsets = schedule.daysToBattle;
     winConditions.championSelectRule = "StartHero";
     winConditions.tournament = true;
     winConditions.tournamentSaveArmy = settings.tournamentRules.saveArmy;

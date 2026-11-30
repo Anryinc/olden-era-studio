@@ -1,4 +1,4 @@
-import { BookOpenText, Bug, Compass, Download, FileJson, FolderOpen, HardDriveDownload, Menu, Plus, RotateCcw, Save, Share2, Sparkles, Star, X } from "lucide-react";
+import { BookOpenText, Compass, Languages, Download, FileJson, FolderOpen, HardDriveDownload, Menu, Plus, RotateCcw, Save, Share2, Sparkles, Star, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type JSX } from "react";
 import { toast, Toaster } from "sonner";
 import { analyzeTemplate } from "@/analysis/templateAnalysis";
@@ -32,7 +32,9 @@ import { useMyMaps } from "@/hooks/useMyMaps";
 import { useTemplateDownload } from "@/hooks/useTemplateDownload";
 import { collectRmgDiagnostics } from "@/rmgDiagnostics";
 
-const GITHUB_ISSUES_URL = "https://github.com/embrisa/OldenEraMaps/issues";
+import { COMMUNITY_ENABLED } from "@/config";
+
+import { getLocale, setLocale, t } from "@/i18n";
 
 export function AppShell(): JSX.Element {
   const [designBoardCanvas, setDesignBoardCanvas] = useState<HTMLCanvasElement | null>(null);
@@ -181,7 +183,7 @@ export function AppShell(): JSX.Element {
     const result = await downloadText(saveFileName, serializeDesignFile(savedDesign), "application/json", { preferSavePicker: true });
     if (result === "cancelled") return;
     workspace.markSaved(savedDesign);
-    toast.success(result === "saved" ? `Saved ${saveFileName}` : `Downloading ${saveFileName}`);
+    toast.success(t(result === "saved" ? "Saved {file}" : "Downloading {file}", { file: saveFileName }));
   }, [saveFileName, workspace]);
 
   const handleImportFile = useCallback((file: File | undefined): void => {
@@ -224,15 +226,15 @@ export function AppShell(): JSX.Element {
           <div className="brand-lockup">
             <img src="/assets/olden-era/factions/temple-icon.png" alt="" />
             <div>
-              <span>Template Builder</span>
-              <strong>Olden Era RMG Studio</strong>
+              <span>{t("Template Builder")}</span>
+              <strong>{t("Olden Era RMG Studio")}</strong>
             </div>
           </div>
-          <nav className="topbar-nav desktop-navigation" aria-label="Main navigation">
-            <Button className="topbar-nav__item" variant="ghost" aria-current={route.page === "builder" ? "page" : undefined} onClick={() => route.navigate("builder")}><FileJson size={16} />Builder</Button>
-            <Button className="topbar-nav__item" variant="ghost" aria-current={route.page === "browse" ? "page" : undefined} onClick={() => route.navigate("browse")}><Compass size={16} />Browse</Button>
-            <Button className="topbar-nav__item" variant="ghost" aria-current={route.page === "reference" ? "page" : undefined} onClick={() => route.navigate("reference")}><BookOpenText size={16} />Reference</Button>
-            <Button className="topbar-nav__item" variant="ghost" aria-current={route.page === "install" ? "page" : undefined} onClick={() => route.navigate("install")}><HardDriveDownload size={16} />Install</Button>
+          <nav className="topbar-nav desktop-navigation" aria-label={t("Main navigation")}>
+            <Button className="topbar-nav__item" variant="ghost" aria-current={route.page === "builder" ? "page" : undefined} onClick={() => route.navigate("builder")}><FileJson size={16} />{t("Builder")}</Button>
+            {COMMUNITY_ENABLED ? <Button className="topbar-nav__item" variant="ghost" aria-current={route.page === "browse" ? "page" : undefined} onClick={() => route.navigate("browse")}><Compass size={16} />{t("Browse")}</Button> : null}
+            <Button className="topbar-nav__item" variant="ghost" aria-current={route.page === "reference" ? "page" : undefined} onClick={() => route.navigate("reference")}><BookOpenText size={16} />{t("Reference")}</Button>
+            <Button className="topbar-nav__item" variant="ghost" aria-current={route.page === "install" ? "page" : undefined} onClick={() => route.navigate("install")}><HardDriveDownload size={16} />{t("Install")}</Button>
           </nav>
           <div className="topbar-context">
             <div className="topbar-stats">
@@ -240,19 +242,19 @@ export function AppShell(): JSX.Element {
                 <>
                   <StatCard
                     compact
-                    label="Public maps"
+                    label={t("Public maps")}
                     value={browse.communityStats.mapCount}
                     icon={<FileJson className="stat-icon text-gold" size={14} />}
                   />
                   <StatCard
                     compact
-                    label="Ratings"
+                    label={t("Ratings")}
                     value={browse.communityStats.ratingCount}
                     icon={<Star className="stat-icon text-blue" size={14} />}
                   />
                   <StatCard
                     compact
-                    label="Avg score"
+                    label={t("Avg score")}
                     value={browse.communityStats.averageRating.toFixed(1)}
                     icon={<Sparkles className="stat-icon text-violet" size={14} />}
                   />
@@ -262,13 +264,12 @@ export function AppShell(): JSX.Element {
           </div>
           {route.page === "builder" ? (
             <div className="topbar-file-actions">
-              <Button size="sm" onClick={() => fileInputRef.current?.click()}><FolderOpen size={14} />Open</Button>
-              <Button size="sm" onClick={() => void handleSaveDesign()}><Save size={14} />Save</Button>
-              <Button size="sm" onClick={() => void download.handleExportPreviewImageClick()} disabled={!previewAvailable}>Preview PNG</Button>
-              <Button size="sm" variant="blue" onClick={browse.handleShareMapClick} disabled={validation.errors.length > 0}><Share2 size={14} />Share</Button>
+              <Button size="sm" onClick={() => fileInputRef.current?.click()}><FolderOpen size={14} />{t("Open")}</Button>
+              <Button size="sm" onClick={() => void handleSaveDesign()}><Save size={14} />{t("Save")}</Button>
+              <Button size="sm" onClick={() => void download.handleExportPreviewImageClick()} disabled={!previewAvailable}>{t("Preview PNG")}</Button>
+              {COMMUNITY_ENABLED ? <Button size="sm" variant="blue" onClick={browse.handleShareMapClick} disabled={validation.errors.length > 0}><Share2 size={14} />{t("Share")}</Button> : null}
               <Button size="sm" variant="primary" onClick={download.handleExportClick} disabled={download.exportPayload === ""}>
-                <Download size={14} />Export
-              </Button>
+                <Download size={14} />{t("Export")}</Button>
             </div>
           ) : null}
           <div className="topbar-menu" ref={topbarMenuRef}>
@@ -283,31 +284,29 @@ export function AppShell(): JSX.Element {
               {topbarMenuOpen ? <X size={22} /> : <Menu size={22} />}
             </Button>
             {topbarMenuOpen ? (
-              <div id="topbar-action-menu" className="topbar-actions" aria-label="Header actions" onClick={() => setTopbarMenuOpen(false)}>
-                <div className="topbar-actions__group" aria-label="Header navigation">
-                  <Button variant="ghost" aria-current={route.page === "builder" ? "page" : undefined} onClick={() => route.navigate("builder")}><FileJson size={16} />Builder</Button>
-                  <Button variant="ghost" aria-current={route.page === "browse" ? "page" : undefined} onClick={() => route.navigate("browse")}><Compass size={16} />Browse</Button>
-                  <Button variant="ghost" aria-current={route.page === "reference" ? "page" : undefined} onClick={() => route.navigate("reference")}><BookOpenText size={16} />Reference</Button>
-                  <Button variant="ghost" aria-current={route.page === "install" ? "page" : undefined} onClick={() => route.navigate("install")}><HardDriveDownload size={16} />Install</Button>
+              <div id="topbar-action-menu" className="topbar-actions" aria-label={t("Header actions")} onClick={() => setTopbarMenuOpen(false)}>
+                <div className="topbar-actions__group" aria-label={t("Header navigation")}>
+                  <Button variant="ghost" aria-current={route.page === "builder" ? "page" : undefined} onClick={() => route.navigate("builder")}><FileJson size={16} />{t("Builder")}</Button>
+                  {COMMUNITY_ENABLED ? <Button variant="ghost" aria-current={route.page === "browse" ? "page" : undefined} onClick={() => route.navigate("browse")}><Compass size={16} />{t("Browse")}</Button> : null}
+                  <Button variant="ghost" aria-current={route.page === "reference" ? "page" : undefined} onClick={() => route.navigate("reference")}><BookOpenText size={16} />{t("Reference")}</Button>
+                  <Button variant="ghost" aria-current={route.page === "install" ? "page" : undefined} onClick={() => route.navigate("install")}><HardDriveDownload size={16} />{t("Install")}</Button>
                 </div>
                 {route.page === "builder" ? (
-                  <Button onClick={workspace.handleNew}><Plus size={16} />New</Button>
+                  <Button onClick={workspace.handleNew}><Plus size={16} />{t("New")}</Button>
                 ) : null}
-                <a
-                  className="oe-button oe-button--md oe-button--ghost report-bug-button"
-                  href={GITHUB_ISSUES_URL}
-                  target="_blank"
-                  rel="noreferrer"
-                  onClick={(event) => {
-                    event.preventDefault();
-                    window.open(GITHUB_ISSUES_URL, "_blank", "noopener,noreferrer");
-                    setTopbarMenuOpen(false);
+                <Button
+                  variant="ghost"
+                  className="locale-switch"
+                  title={getLocale() === "ru" ? "Switch to English" : "Переключить на русский"}
+                  onClick={() => {
+                    setLocale(getLocale() === "ru" ? "en" : "ru", true);
+                    window.location.reload();
                   }}
                 >
-                  <Bug size={16} className="bug-icon" />
-                  <span className="button-text">Report bug or suggestion</span>
-                </a>
-                <AccountMenu
+                  <Languages size={16} />
+                  <span className="button-text">{getLocale() === "ru" ? "English" : "Русский"}</span>
+                </Button>
+                {COMMUNITY_ENABLED ? <AccountMenu
                   status={auth.authState.status}
                   profile={auth.authState.profile}
                   onSignIn={() => auth.requestSignIn()}
@@ -318,19 +317,19 @@ export function AppShell(): JSX.Element {
                     auth.setEditAuthorNameOpen(true);
                   }}
                   onDeleteAccount={auth.handleDeleteAccount}
-                />
+                /> : null}
               </div>
             ) : null}
           </div>
           {workspace.autosaveRecovery ? (
-            <section className="autosave-recovery" role="status" aria-label="Autosaved design available">
+            <section className="autosave-recovery" role="status" aria-label={t("Autosaved design available")}>
               <div>
-                <strong>Autosaved design available</strong>
+                <strong>{t("Autosaved design available")}</strong>
                 <span>{workspace.autosaveRecovery.design.templateName}</span>
               </div>
               <div className="autosave-recovery__actions">
-                <Button size="sm" variant="gold" onClick={workspace.handleRecover}><RotateCcw size={14} />Recover</Button>
-                <Button size="sm" variant="ghost" onClick={workspace.handleDismissRecovery}>Dismiss</Button>
+                <Button size="sm" variant="gold" onClick={workspace.handleRecover}><RotateCcw size={14} />{t("Recover")}</Button>
+                <Button size="sm" variant="ghost" onClick={workspace.handleDismissRecovery}>{t("Dismiss")}</Button>
               </div>
             </section>
           ) : null}
@@ -345,7 +344,7 @@ export function AppShell(): JSX.Element {
         {browse.communityError ? (
           <section className="community-notice alert alert--danger" role="alert">
             {browse.communityError}
-            <Button size="sm" variant="ghost" onClick={() => browse.setCommunityError(undefined)} aria-label="Dismiss error">
+            <Button size="sm" variant="ghost" onClick={() => browse.setCommunityError(undefined)} aria-label={t("Dismiss error")}>
               <X size={14} />
             </Button>
           </section>
@@ -459,13 +458,13 @@ export function AppShell(): JSX.Element {
               <Card className="community-stats-card">
                 <CardHeader>
                   <div>
-                    <CardTitle><FileJson size={18} />My maps</CardTitle>
+                    <CardTitle><FileJson size={18} />{t("My maps")}</CardTitle>
                   </div>
                 </CardHeader>
                 <CardContent className="reference-stack">
-                  <p className="reference-note">Manage your uploaded map templates after signing in.</p>
+                  <p className="reference-note">{t("Manage your uploaded map templates after signing in.")}</p>
                   <div className="dialog-actions">
-                    <Button variant="primary" onClick={() => auth.requestSignIn("Sign in to manage your uploaded maps.")}>Sign in</Button>
+                    <Button variant="primary" onClick={() => auth.requestSignIn("Sign in to manage your uploaded maps.")}>{t("Sign in")}</Button>
                   </div>
                 </CardContent>
               </Card>
@@ -475,26 +474,22 @@ export function AppShell(): JSX.Element {
           <RmgJsonReferencePage />
         )}
 
-        <footer className="site-footer" aria-label="Olden Era Maps footer">
+        <footer className="site-footer" aria-label={t("Olden Era Maps footer")}>
           <div className="site-footer__brand">
             <img src="/assets/olden-era/factions/temple-icon.png" alt="" />
             <div>
-              <strong>Olden Era Maps</strong>
-              <p>
-                Create, export, and share Heroes of Might and Magic: Olden Era map templates for the .rmg.json generator workflow.
-              </p>
+              <strong>{t("Olden Era Maps")}</strong>
+              <p>{t("Create, export, and share Heroes of Might and Magic: Olden Era map templates for the .rmg.json generator workflow.")}</p>
             </div>
           </div>
-          <nav className="site-footer__nav" aria-label="Footer navigation">
-            <a href="/" onClick={(event) => { event.preventDefault(); route.navigate("builder"); }}>RMG Template Builder</a>
-            <a href="/browse" onClick={(event) => { event.preventDefault(); route.navigate("browse"); }}>Browse Community Maps</a>
-            <a href="/reference" onClick={(event) => { event.preventDefault(); route.navigate("reference"); }}>RMG JSON Reference Guide</a>
-            <a href="/install" onClick={(event) => { event.preventDefault(); route.navigate("install"); }}>Installation Guide</a>
-            <a href="https://github.com/embrisa/OldenEraMaps" rel="noreferrer">GitHub Project</a>
+          <nav className="site-footer__nav" aria-label={t("Footer navigation")}>
+            <a href="/" onClick={(event) => { event.preventDefault(); route.navigate("builder"); }}>{t("RMG Template Builder")}</a>
+            {COMMUNITY_ENABLED ? <a href="/browse" onClick={(event) => { event.preventDefault(); route.navigate("browse"); }}>{t("Browse Community Maps")}</a> : null}
+            <a href="/reference" onClick={(event) => { event.preventDefault(); route.navigate("reference"); }}>{t("RMG JSON Reference Guide")}</a>
+            <a href="/install" onClick={(event) => { event.preventDefault(); route.navigate("install"); }}>{t("Installation Guide")}</a>
+            <a href="https://github.com/embrisa/OldenEraMaps" rel="noreferrer">{t("GitHub Project")}</a>
           </nav>
-          <p className="site-footer__meta">
-            Fan-made tooling for Olden Era map creators. Exported templates still need in-game validation before competitive or public use.
-          </p>
+          <p className="site-footer__meta">{t("Fan-made tooling for Olden Era map creators. Exported templates still need in-game validation before competitive or public use.")}</p>
         </footer>
 
         <Dialog open={download.exportWarningOpen} onOpenChange={download.setExportWarningOpen}>
@@ -503,10 +498,8 @@ export function AppShell(): JSX.Element {
               <>
                 <div className="dialog-heading">
                   <div>
-                    <DialogTitle>Export with validation errors?</DialogTitle>
-                    <DialogDescription>
-                      This file can be exported, but these issues may prevent it from working in game.
-                    </DialogDescription>
+                    <DialogTitle>{t("Export with validation errors?")}</DialogTitle>
+                    <DialogDescription>{t("This file can be exported, but these issues may prevent it from working in game.")}</DialogDescription>
                   </div>
                 </div>
                 <div className="messages">
@@ -514,28 +507,25 @@ export function AppShell(): JSX.Element {
                   {templateDiagnostics.errors.map((diagnostic) => <Alert key={`${diagnostic.code}-${diagnostic.message}`} tone="danger">{diagnostic.message}</Alert>)}
                 </div>
                 <div className="dialog-actions">
-                  <Button onClick={() => download.setExportWarningOpen(false)}>Cancel</Button>
+                  <Button onClick={() => download.setExportWarningOpen(false)}>{t("Cancel")}</Button>
                   <Button variant="danger" onClick={() => void download.handleForceExportClick()} disabled={download.exportPayload === ""}>
-                    <HardDriveDownload size={14} />Force Export
-                  </Button>
+                    <HardDriveDownload size={14} />{t("Force Export")}</Button>
                 </div>
               </>
             ) : showExportChecklist ? (
               <>
                 <div className="dialog-heading">
                   <div>
-                    <DialogTitle>Export checklist</DialogTitle>
-                    <DialogDescription>
-                      File name: {exportFileName}
+                    <DialogTitle>{t("Export checklist")}</DialogTitle>
+                    <DialogDescription>{t("File name: ")}{exportFileName}
                     </DialogDescription>
                   </div>
                 </div>
                 <div className="messages export-checklist">
-                  <Alert tone="warning">Warnings exist, but you can still export the JSON template.</Alert>
-                  <Alert tone="info">Preview PNG: {previewAvailable ? exportPreviewFileName : "Not available until the template validates cleanly."}</Alert>
-                  <Alert tone="info">Preview freshness: {download.previewFresh ? "Up to date with the latest board changes." : "Regenerate after your latest board edits."}</Alert>
-                  <p>
-                    Refer to the{" "}
+                  <Alert tone="warning">{t("Warnings exist, but you can still export the JSON template.")}</Alert>
+                  <Alert tone="info">{t("Preview PNG: ")}{previewAvailable ? exportPreviewFileName : t("Not available until the template validates cleanly.")}</Alert>
+                  <Alert tone="info">{t("Preview freshness: ")}{t(download.previewFresh ? "Up to date with the latest board changes." : "Regenerate after your latest board edits.")}</Alert>
+                  <p>{t("Refer to the")}{" "}
                     <a
                       href="/install"
                       onClick={(event) => {
@@ -543,18 +533,12 @@ export function AppShell(): JSX.Element {
                         route.navigate("install");
                         download.setExportWarningOpen(false);
                       }}
-                    >
-                      Installation Guide
-                    </a>{" "}
-                    for details on where to place the JSON and preview image files.
-                  </p>
+                    >{t("Installation Guide")}</a>{" "}{t("for details on where to place the JSON and preview image files.")}</p>
                 </div>
                 <div className="dialog-actions">
-                  <Button onClick={() => download.setExportWarningOpen(false)}>Cancel</Button>
-                  {previewAvailable ? <Button variant="blue" onClick={() => void download.handleExportPreviewImageClick()}>Export PNG</Button> : null}
-                  <Button variant="primary" onClick={() => void download.handleForceExportClick()}>
-                    Export JSON
-                  </Button>
+                  <Button onClick={() => download.setExportWarningOpen(false)}>{t("Cancel")}</Button>
+                  {previewAvailable ? <Button variant="blue" onClick={() => void download.handleExportPreviewImageClick()}>{t("Export PNG")}</Button> : null}
+                  <Button variant="primary" onClick={() => void download.handleForceExportClick()}>{t("Export JSON")}</Button>
                 </div>
               </>
             ) : null}
@@ -595,7 +579,7 @@ export function AppShell(): JSX.Element {
           submitting={auth.editAuthorNameSubmitting}
           error={auth.editAuthorNameError}
           onSubmit={(displayName) => auth.handleEditAuthorName(displayName, () => {
-            browse.setCommunityNotice("Author name updated.");
+            browse.setCommunityNotice(t("Author name updated."));
             if (route.page === "browse") void browse.loadBrowseMaps();
             if (route.page === "my-maps") void myMaps.loadMyMaps();
             if (browse.detailMap?.ownerId && browse.detailMap.ownerId === auth.authState.profile?.userId) {
@@ -635,7 +619,7 @@ export function AppShell(): JSX.Element {
               </div>
             </div>
             <div className="dialog-actions">
-              <Button variant="ghost" onClick={() => download.setPendingConfirmation(null)}>Cancel</Button>
+              <Button variant="ghost" onClick={() => download.setPendingConfirmation(null)}>{t("Cancel")}</Button>
               <Button
                 variant={download.pendingConfirmation?.confirmVariant ?? "primary"}
                 onClick={() => {

@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import type { BiomeSelector } from "@/types";
 import { Field, Textarea } from "@/components/ui/form-controls";
 
+import { t } from "@/i18n";
 export function BiomeField({ label, value, onChange }: { label: string; value?: BiomeSelector; onChange(value?: BiomeSelector): void }): JSX.Element {
   const [text, setText] = useState(() => formatJsonValue(value));
   // Compare by content: the selector object is re-cloned on every unrelated zone edit.
@@ -31,7 +32,7 @@ export function BiomeField({ label, value, onChange }: { label: string; value?: 
           if (next.valid && serializeSelector(next.value) !== valueJson) onChange(next.value);
         }}
         onBlur={() => {
-          if (invalid) toast.error("Biome JSON must be valid JSON.");
+          if (invalid) toast.error(t("Biome JSON must be valid JSON."));
         }}
       />
     </Field>

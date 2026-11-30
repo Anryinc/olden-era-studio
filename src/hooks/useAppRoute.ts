@@ -1,3 +1,4 @@
+import { COMMUNITY_ENABLED } from "@/config";
 import { useEffect, useState } from "react";
 
 export type AppPage = "builder" | "browse" | "reference" | "install" | "my-maps";
@@ -99,8 +100,14 @@ export function pageFromPathname(pathname: string): AppPage {
   return match ?? "builder";
 }
 
+// Community pages need the Supabase catalog; without it they fall back to the builder.
+export function availablePage(page: AppPage): AppPage {
+  if (!COMMUNITY_ENABLED && (page === "browse" || page === "my-maps")) return "builder";
+  return page;
+}
+
 function readPageFromLocation(): AppPage {
-  return pageFromPathname(window.location.pathname);
+  return availablePage(pageFromPathname(window.location.pathname));
 }
 
 export function useAppRoute() {
@@ -119,7 +126,8 @@ export function useAppRoute() {
     syncSeoMetadata(page);
   }, [page]);
 
-  function navigate(nextPage: AppPage): void {
+  function navigate(requestedPage: AppPage): void {
+    const nextPage = availablePage(requestedPage);
     const nextPath = PAGE_PATHS[nextPage];
     if (window.location.pathname !== nextPath) {
       window.history.pushState({}, "", nextPath);

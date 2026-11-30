@@ -7,6 +7,7 @@ import { Input, SteppedValueSlider } from "@/components/ui/form-controls";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, ScrollArea } from "@/components/ui/radix";
 import { Alert } from "@/components/builder/formHelpers";
 
+import { t } from "@/i18n";
 interface DwellingCatalogEntry {
   id: string;
   title: string;
@@ -29,23 +30,23 @@ const factionIcons: Record<string, string | undefined> = {
 };
 
 const factionDwellingTitles: Record<string, string> = {
-  Human: "Human Dwelling",
-  Nature: "Nature Dwelling",
-  Dungeon: "Dungeon Dwelling",
-  Necropolis: "Necropolis Dwelling",
-  Demon: "Demon Dwelling",
-  Unfrozen: "Unfrozen Dwelling"
+  Human: t("Human Dwelling"),
+  Nature: t("Nature Dwelling"),
+  Dungeon: t("Dungeon Dwelling"),
+  Necropolis: t("Necropolis Dwelling"),
+  Demon: t("Demon Dwelling"),
+  Unfrozen: t("Unfrozen Dwelling")
 };
 
 const neutralDwellings: Array<{ id: string, title: string, tier: number, imageName: string }> = [
-  { id: "neutral-peasant", title: "Peasant Dwelling", tier: 1, imageName: "barracks-neutral-peasant.png" },
-  { id: "neutral-halfling", title: "Halfling Dwelling", tier: 2, imageName: "barracks-neutral-halfling.png" },
-  { id: "neutral-kitten-horn", title: "Kittenhorn Dwelling", tier: 3, imageName: "barracks-neutral-kitten-horn.png" },
-  { id: "neutral-coatle", title: "Couatl Dwelling", tier: 4, imageName: "barracks-neutral-coatle.png" },
-  { id: "neutral-giant-frog", title: "Giant Frog Dwelling", tier: 5, imageName: "barracks-neutral-giand-frog.png" },
-  { id: "neutral-world-watcher", title: "World Watcher Dwelling", tier: 6, imageName: "barracks-neutral-world-watcher.png" },
-  { id: "neutral-fairy-dragon", title: "Faerie Dragon Dwelling", tier: 7, imageName: "barracks-neutral-fairy-dragon.png" },
-  { id: "neutral-dragon-lich", title: "Dragon Lich Dwelling", tier: 7, imageName: "barracks-neutral-dragon-lich.png" }
+  { id: "neutral-peasant", title: t("Peasant Dwelling"), tier: 1, imageName: "barracks-neutral-peasant.png" },
+  { id: "neutral-halfling", title: t("Halfling Dwelling"), tier: 2, imageName: "barracks-neutral-halfling.png" },
+  { id: "neutral-kitten-horn", title: t("Kittenhorn Dwelling"), tier: 3, imageName: "barracks-neutral-kitten-horn.png" },
+  { id: "neutral-coatle", title: t("Couatl Dwelling"), tier: 4, imageName: "barracks-neutral-coatle.png" },
+  { id: "neutral-giant-frog", title: t("Giant Frog Dwelling"), tier: 5, imageName: "barracks-neutral-giand-frog.png" },
+  { id: "neutral-world-watcher", title: t("World Watcher Dwelling"), tier: 6, imageName: "barracks-neutral-world-watcher.png" },
+  { id: "neutral-fairy-dragon", title: t("Faerie Dragon Dwelling"), tier: 7, imageName: "barracks-neutral-fairy-dragon.png" },
+  { id: "neutral-dragon-lich", title: t("Dragon Lich Dwelling"), tier: 7, imageName: "barracks-neutral-dragon-lich.png" }
 ];
 
 export const DWELLING_CATALOG: DwellingCatalogEntry[] = [
@@ -178,29 +179,27 @@ export function DwellingSettingsDialog({
       <DialogContent className="dwelling-settings-dialog">
         <div className="dialog-heading">
           <div>
-            <DialogTitle>Dwelling Settings</DialogTitle>
-            <DialogDescription>Guaranteed random-hire dwellings for {zone.name}.</DialogDescription>
+            <DialogTitle>{t("Dwelling Settings")}</DialogTitle>
+            <DialogDescription>{t("Guaranteed random-hire dwellings for ")}{zone.name}.</DialogDescription>
           </div>
           <div className="dwelling-settings-dialog__count">
             <Castle size={15} />{totalCount}
           </div>
         </div>
 
-        <div className="dwelling-mode-tabs" role="tablist" aria-label="Dwelling settings mode">
+        <div className="dwelling-mode-tabs" role="tablist" aria-label={t("Dwelling settings mode")}>
           <button type="button" role="tab" aria-selected={settings.mode === "Generated"} onClick={() => setMode("Generated")}>
-            <Settings2 size={14} />Generated Mix
-          </button>
+            <Settings2 size={14} />{t("Generated Mix")}</button>
           <button type="button" role="tab" aria-selected={settings.mode === "Specific"} onClick={() => setMode("Specific")}>
-            <Castle size={14} />Specific Dwellings
-          </button>
+            <Castle size={14} />{t("Specific Dwellings")}</button>
         </div>
 
         {confirmGeneratedSwitch && settings.mode === "Specific" && specificPickCount > 0 ? (
           <Alert tone="warning">
-            <p>Generated Mix removes the {specificPickCount} specific dwelling {specificPickCount === 1 ? "pick" : "picks"}; the low/high-tier counts stay.</p>
+            <p>{t("Generated Mix removes the ")}{specificPickCount}{t(" specific dwelling ")}{specificPickCount === 1 ? "pick" : "picks"}{t("; the low/high-tier counts stay.")}</p>
             <div className="dialog-actions dialog-actions--compact">
-              <Button type="button" size="sm" variant="ghost" onClick={() => setConfirmGeneratedSwitch(false)}>Keep Specific Dwellings</Button>
-              <Button type="button" size="sm" variant="danger" onClick={() => applyMode("Generated")}>Remove Picks &amp; Switch</Button>
+              <Button type="button" size="sm" variant="ghost" onClick={() => setConfirmGeneratedSwitch(false)}>{t("Keep Specific Dwellings")}</Button>
+              <Button type="button" size="sm" variant="danger" onClick={() => applyMode("Generated")}>{t("Remove Picks & Switch")}</Button>
             </div>
           </Alert>
         ) : null}
@@ -208,11 +207,11 @@ export function DwellingSettingsDialog({
         {settings.mode === "Generated" ? (
           <div className="dwelling-generated-panel">
             <label>
-              <span>Low-tier dwellings</span>
+              <span>{t("Low-tier dwellings")}</span>
               <SteppedValueSlider min={0} max={maxDwellingCount} value={settings.lowTierCount} onChange={(event) => updateGeneratedCount("lowTierCount", Number(event.currentTarget.value))} defaultValue={zone.role === "Hub" ? 0 : 1} badgeColor="gold" />
             </label>
             <label>
-              <span>High-tier dwellings</span>
+              <span>{t("High-tier dwellings")}</span>
               <SteppedValueSlider min={0} max={maxDwellingCount} value={settings.highTierCount} onChange={(event) => updateGeneratedCount("highTierCount", Number(event.currentTarget.value))} defaultValue={0} badgeColor="gold" />
             </label>
           </div>
@@ -221,13 +220,12 @@ export function DwellingSettingsDialog({
             <div className="dwelling-toolbar">
               <label className="dwelling-search">
                 <Search size={15} aria-hidden="true" />
-                <Input value={query} onChange={(event) => setQuery(event.currentTarget.value)} placeholder="Search dwellings or IDs" aria-label="Search dwellings" />
+                <Input value={query} onChange={(event) => setQuery(event.currentTarget.value)} placeholder={t("Search dwellings or IDs")} aria-label={t("Search dwellings")} />
               </label>
               <Button type="button" variant="ghost" disabled={settings.specific.length === 0} onClick={() => commit({ ...settings, specific: [] })}>
-                <X size={14} />Clear
-              </Button>
+                <X size={14} />{t("Clear")}</Button>
             </div>
-            <div className="filter-chip-row" aria-label="Dwelling faction filter" style={{ marginTop: "10px", marginBottom: "10px" }}>
+            <div className="filter-chip-row" aria-label={t("Dwelling faction filter")} style={{ marginTop: "10px", marginBottom: "10px" }}>
               {factions.map((faction) => (
                 <button
                   key={faction}
@@ -243,8 +241,8 @@ export function DwellingSettingsDialog({
                 </button>
               ))}
             </div>
-            <div className="spell-ban-selected" aria-label="Selected dwellings" style={{ marginBottom: "12px" }}>
-              {settings.specific.length === 0 ? <span>No specific dwellings selected.</span> : null}
+            <div className="spell-ban-selected" aria-label={t("Selected dwellings")} style={{ marginBottom: "12px" }}>
+              {settings.specific.length === 0 ? <span>{t("No specific dwellings selected.")}</span> : null}
               {settings.specific.map((entry) => {
                 const catalogEntry = DWELLING_CATALOG.find((cat) => cat.id === entry.id);
                 if (!catalogEntry) return null;
@@ -286,7 +284,7 @@ export function DwellingSettingsDialog({
                       <img src={entry.image} alt={`${entry.title} art`} />
                       <div className="dwelling-card__body">
                         <strong>{entry.title}</strong>
-                        <span>{entry.faction} · Tier {entry.tier}</span>
+                        <span>{entry.faction}{t(" · Tier ")}{entry.tier}</span>
                         <code>{entry.sid}</code>
                       </div>
                       <div className="dwelling-card__controls">
@@ -316,8 +314,8 @@ export function DwellingSettingsDialog({
           </>
         )}
 
-        <div className="dwelling-preview" aria-label="Dwelling export preview">
-          {previewItems.length === 0 ? <span>No generated dwelling entries.</span> : null}
+        <div className="dwelling-preview" aria-label={t("Dwelling export preview")}>
+          {previewItems.length === 0 ? <span>{t("No generated dwelling entries.")}</span> : null}
           {previewItems.map((item) => item ? <code key={item}>{item}</code> : null)}
         </div>
       </DialogContent>

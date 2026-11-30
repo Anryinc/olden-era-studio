@@ -16,6 +16,9 @@ export default defineConfig({
     strictPort: false
   },
   test: {
-    testTimeout: 15000
+    testTimeout: 15000,
+    // Upstream community tests exercise the catalog UI, so keep it enabled under test.
+    env: { VITE_ENABLE_COMMUNITY: "true" },
+    setupFiles: ["./tests/setup-locale.ts"]
   }
 });

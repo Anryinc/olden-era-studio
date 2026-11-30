@@ -8,6 +8,7 @@ import { clampConnectionMenuPoint, DesignBoard, type BoardSize } from "@/compone
 import { ZoneHoverCard, type ZoneHoverState } from "@/components/ZoneHoverCard";
 import type { Point } from "@/types";
 import { Button } from "@/components/ui/button";
+import { t } from "@/i18n";
 
 interface DesignBoardCanvasProps {
   design: TemplateDesign;
@@ -162,7 +163,7 @@ export function DesignBoardCanvas({
               size="icon"
               variant="blue"
               aria-label={`Edit ${selectedConnection.name}`}
-              title={`Edit ${selectedConnection.name}`}
+              title={t("Edit {name}", { name: selectedConnection.name })}
               onClick={() => callbacksRef.current.onEditConnection(selectedConnection.id)}
             >
               <Pencil size={16} />
@@ -171,7 +172,7 @@ export function DesignBoardCanvas({
               size="icon"
               variant="danger"
               aria-label={`Delete ${selectedConnection.name}`}
-              title={`Delete ${selectedConnection.name}`}
+              title={t("Delete {name}", { name: selectedConnection.name })}
               onClick={() => callbacksRef.current.onDeleteConnection(selectedConnection.id)}
             >
               <Trash2 size={16} />
@@ -236,7 +237,7 @@ export function SchematicBoardLegend(): JSX.Element {
           key={item.label}
         >
           {item.symbol}
-          <span>{item.label}</span>
+          <span>{t(item.label)}</span>
         </span>
       ))}
     </div>

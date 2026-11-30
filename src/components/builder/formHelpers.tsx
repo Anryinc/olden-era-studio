@@ -3,6 +3,8 @@ import { configHelp } from "@/configHelp";
 import { Field, Textarea } from "@/components/ui/form-controls";
 import { Checkbox, Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/radix";
 
+import { t } from "@/i18n";
+import { translateChildren } from "@/i18n/react";
 export const factionMarks = ["temple", "grove", "dungeon", "hive", "necropolis", "schism"] as const;
 
 export function ConfigField({ configKey, label, children, className }: { configKey: string; label: string; children: ReactNode; className?: string }): JSX.Element {
@@ -13,7 +15,7 @@ export function ConfigField({ configKey, label, children, className }: { configK
     <div className={className ? `config-field ${className}` : "config-field"} data-config-key={configKey}>
       <Field label={label} help={tooltip} helpDetail={detail}>{children}</Field>
       {suggestions.length > 0 ? (
-        <div className="config-suggestions" aria-label="Suggested values">
+        <div className="config-suggestions" aria-label={t("Suggested values")}>
           {suggestions.map((suggestion) => (
             <Tooltip key={`${suggestion.label}-${String(suggestion.value)}`}>
               <TooltipTrigger asChild>
@@ -22,10 +24,10 @@ export function ConfigField({ configKey, label, children, className }: { configK
                   type="button"
                   onClick={(event) => applySuggestedValue(event.currentTarget, suggestion.value)}
                 >
-                  {suggestion.label}
+                  {t(suggestion.label)}
                 </button>
               </TooltipTrigger>
-              {suggestion.description ? <TooltipContent>{suggestion.description}</TooltipContent> : null}
+              {suggestion.description ? <TooltipContent>{t(suggestion.description)}</TooltipContent> : null}
             </Tooltip>
           ))}
         </div>
@@ -38,13 +40,13 @@ export function CheckField({ checked, onCheckedChange, children }: { checked: bo
   return (
     <label className="checkline">
       <Checkbox checked={checked} onCheckedChange={(value) => onCheckedChange(value === true)} />
-      <span>{children}</span>
+      <span>{translateChildren(children)}</span>
     </label>
   );
 }
 
 export function Alert({ tone, children }: { tone: "success" | "warning" | "danger" | "info"; children: ReactNode }): JSX.Element {
-  return <div className={`alert alert--${tone}`} role={tone === "danger" ? "alert" : "status"}>{children}</div>;
+  return <div className={`alert alert--${tone}`} role={tone === "danger" ? "alert" : "status"}>{translateChildren(children)}</div>;
 }
 
 export function parseLineList(value: string): string[] {
@@ -198,12 +200,12 @@ function applySuggestedValue(button: HTMLButtonElement, value: string | number |
 
 function formatJsonParseError(error: unknown): string {
   if (!(error instanceof Error) || !error.message.trim()) {
-    return "Must be valid JSON.";
+    return t("Must be valid JSON.");
   }
 
   const columnMatch = error.message.match(/position\s+(\d+)/i);
   if (!columnMatch) {
-    return `Must be valid JSON. ${error.message}`;
+    return `${t("Must be valid JSON.")} ${error.message}`;
   }
 
   const position = Number(columnMatch[1]);
@@ -211,5 +213,5 @@ function formatJsonParseError(error: unknown): string {
     return error.message;
   }
 
-  return `Must be valid JSON. ${error.message} (around character ${position + 1})`;
+  return `${t("Must be valid JSON.")} ${error.message} (${t("around character {n}", { n: position + 1 })})`;
 }

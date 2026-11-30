@@ -7,6 +7,7 @@ import { Check, X } from "lucide-react";
 import * as React from "react";
 import { cn } from "@/lib/utils";
 
+import { t } from "@/i18n";
 export const Tabs = TabsPrimitive.Root;
 export const TabsList = React.forwardRef<
   React.ElementRef<typeof TabsPrimitive.List>,
@@ -56,7 +57,7 @@ export const DialogContent = React.forwardRef<
       {...props}
     >
       <div className="oe-dialog__body">{children}</div>
-      <DialogPrimitive.Close className="oe-dialog__close" aria-label="Close">
+      <DialogPrimitive.Close className="oe-dialog__close" aria-label={t("Close")}>
         <X size={16} />
       </DialogPrimitive.Close>
     </DialogPrimitive.Content>

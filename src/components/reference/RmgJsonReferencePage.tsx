@@ -3,6 +3,7 @@ import { useMemo, useState, type JSX } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/form-controls";
 
+import { t } from "@/i18n";
 const ringDuelSnippet = `{
   "name": "Golden Ring Duel Balanced",
   "displayWinCondition": "win_condition_1",
@@ -91,7 +92,7 @@ const topLevelKeys = [
 
 const schemaSlices = [
   {
-    title: "gameRules",
+    title: t("gameRules"),
     rows: [
       ["heroCountMin / heroCountMax", "The fewest and most heroes a player can have. Raising the max supports more scouting and expansion."],
       ["heroCountIncrement", "How much owning castles can raise the hero cap. Higher values reward taking extra towns."],
@@ -100,7 +101,7 @@ const schemaSlices = [
     ]
   },
   {
-    title: "variants[0]",
+    title: t("variants[0]"),
     rows: [
       ["orientation", "How the whole layout is rotated. This changes where zones appear without changing the matchup design."],
       ["border", "What surrounds the playable map edge, usually obstacle and water bands."],
@@ -109,7 +110,7 @@ const schemaSlices = [
     ]
   },
   {
-    title: "zone objects",
+    title: t("zone objects"),
     rows: [
       ["layout", "The zone's shape and internal road/content style, such as spawn-like or center-like layout."],
       ["mainObjects", "Major fixed objects in the zone, for example a player spawn, city, ruins, or City Hold target."],
@@ -122,7 +123,7 @@ const schemaSlices = [
 
 const fieldDirectory = [
   {
-    title: "template root",
+    title: t("template root"),
     rows: [
       ["description", "Optional notes about the template. The app uses this to describe how a generated template was made."],
       ["gameMode", "Game mode label. Official fast formats can use values such as SingleHero."],
@@ -133,7 +134,7 @@ const fieldDirectory = [
     ]
   },
   {
-    title: "gameRules",
+    title: t("gameRules"),
     rows: [
       ["heroHireBan", "When true, blocks hiring extra heroes. This makes scouting and chaining much stricter."],
       ["encounterHoles", "Enables encounter-hole behavior for neutral fights when the template uses it."],
@@ -144,7 +145,7 @@ const fieldDirectory = [
     ]
   },
   {
-    title: "winConditions",
+    title: t("winConditions"),
     rows: [
       ["classic", "Normal Heroes-style victory: defeat opponents and take control in the usual way."],
       ["lostStartCity / lostStartCityDay", "Controls whether losing the starting city can eliminate a player, and after what day."],
@@ -156,7 +157,7 @@ const fieldDirectory = [
     ]
   },
   {
-    title: "variant",
+    title: t("variant"),
     rows: [
       ["orientation.mode", "How the whole zone graph is rotated or arranged before the map is generated."],
       ["orientation.zeroAngleZone", "The zone used as the rotation anchor. Useful when one area should face a predictable direction."],
@@ -168,7 +169,7 @@ const fieldDirectory = [
     ]
   },
   {
-    title: "border noise",
+    title: t("border noise"),
     rows: [
       ["obstaclesNoise / waterNoise", "Lists of noise entries that make border bands more natural instead of perfectly even."],
       ["amp", "Noise strength. Larger values make the border wiggle more."],
@@ -177,7 +178,7 @@ const fieldDirectory = [
     ]
   },
   {
-    title: "zone",
+    title: t("zone"),
     rows: [
       ["name", "Unique zone name. Connections and placement rules refer to this exact text."],
       ["size", "Relative zone size. Larger zones take more map space and can hold more content."],
@@ -190,7 +191,7 @@ const fieldDirectory = [
     ]
   },
   {
-    title: "zone content values",
+    title: t("zone content values"),
     rows: [
       ["guardedContentPool", "Allowed random guarded reward/object pools for this zone."],
       ["unguardedContentPool", "Allowed random unguarded reward/object pools for this zone."],
@@ -201,7 +202,7 @@ const fieldDirectory = [
     ]
   },
   {
-    title: "zone biome and roads",
+    title: t("zone biome and roads"),
     rows: [
       ["zoneBiome", "Selector for the ground terrain of the zone."],
       ["contentBiome", "Selector for terrain-compatible content placement inside the zone."],
@@ -211,7 +212,7 @@ const fieldDirectory = [
     ]
   },
   {
-    title: "mainObjects",
+    title: t("mainObjects"),
     rows: [
       ["type", "Major object kind, such as Spawn, City, or Ruins."],
       ["spawn", "Player spawn id for Spawn objects, usually Player1, Player2, and so on."],
@@ -224,7 +225,7 @@ const fieldDirectory = [
     ]
   },
   {
-    title: "connections",
+    title: t("connections"),
     rows: [
       ["name", "Connection id. Roads and placement rules can point to it, so keep names stable."],
       ["from / to", "The source and destination zone names. Portal connections travel from from to to; add a second reverse portal for return travel."],
@@ -238,7 +239,7 @@ const fieldDirectory = [
     ]
   },
   {
-    title: "roads and endpoints",
+    title: t("roads and endpoints"),
     rows: [
       ["road.type", "Road style or route type when specified."],
       ["from / to", "Endpoints for the road segment."],
@@ -247,7 +248,7 @@ const fieldDirectory = [
     ]
   },
   {
-    title: "zoneLayouts",
+    title: t("zoneLayouts"),
     rows: [
       ["obstaclesFill / obstaclesFillVoid", "How much of the zone is filled with blocking terrain and empty pockets."],
       ["lakesFill / minLakeArea", "How much lake terrain appears and how small lakes are allowed to be."],
@@ -259,7 +260,7 @@ const fieldDirectory = [
     ]
   },
   {
-    title: "mandatoryContent",
+    title: t("mandatoryContent"),
     rows: [
       ["name", "Group name referenced by zones."],
       ["content", "The required objects or nested content entries in that group."],
@@ -272,7 +273,7 @@ const fieldDirectory = [
     ]
   },
   {
-    title: "placement rules",
+    title: t("placement rules"),
     rows: [
       ["type", "Rule kind, such as Crossroads, MainObject, or another game-supported placement target."],
       ["args", "Extra target arguments for the rule."],
@@ -282,7 +283,7 @@ const fieldDirectory = [
     ]
   },
   {
-    title: "contentCountLimits",
+    title: t("contentCountLimits"),
     rows: [
       ["name", "Limit group name referenced by zones."],
       ["playerMin / playerMax", "Player-count range where the limits apply."],
@@ -293,7 +294,7 @@ const fieldDirectory = [
     ]
   },
   {
-    title: "valueOverrides and bans",
+    title: t("valueOverrides and bans"),
     rows: [
       ["valueOverrides[].sid", "Named value being overridden."],
       ["valueOverrides[].variant", "Optional variant index the override applies to."],
@@ -333,27 +334,27 @@ const editLevers = [
 
 const officialTemplatePatterns = [
   {
-    title: "Blitz-style pressure",
+    title: t("Blitz-style pressure"),
     source: "Blitz.rmg.json",
-    detail: "A compact SingleHero template that combines one-hero play, hero hiring bans, fast loss pressure, Gladiator Arena timing, value overrides, and targeted item bans.",
+    detail: t("A compact SingleHero template that combines one-hero play, hero hiring bans, fast loss pressure, Gladiator Arena timing, value overrides, and targeted item bans."),
     fields: ["gameMode", "heroHireBan", "gladiatorArena*", "desertion*", "valueOverrides", "globalBans.items"]
   },
   {
-    title: "Jebus Cross-style contest center",
+    title: t("Jebus Cross-style contest center"),
     source: "Jebus Cross.rmg.json",
-    detail: "A familiar competitive shape: player starts build toward richer middle territory through guarded lanes. The important JSON idea is repeated zone roles with comparable connections.",
+    detail: t("A familiar competitive shape: player starts build toward richer middle territory through guarded lanes. The important JSON idea is repeated zone roles with comparable connections."),
     fields: ["zones", "connections", "guardValue", "guardMatchGroup", "mandatoryContent"]
   },
   {
-    title: "Anarchy-style special economy",
+    title: t("Anarchy-style special economy"),
     source: "Anarchy.rmg.json",
-    detail: "Uses overrides and bans to push the template toward a specific balance envelope while keeping the main structure recognizable.",
+    detail: t("Uses overrides and bans to push the template toward a specific balance envelope while keeping the main structure recognizable."),
     fields: ["valueOverrides", "globalBans", "contentCountLimits", "guardedContentPool"]
   },
   {
-    title: "King of the Hill / City Hold objective",
+    title: t("King of the Hill / City Hold objective"),
     source: "golden koth-city-hold fixture",
-    detail: "City Hold is not one field. The badge, win-condition flags, day count, and a marked city object must line up.",
+    detail: t("City Hold is not one field. The badge, win-condition flags, day count, and a marked city object must line up."),
     fields: ["displayWinCondition", "cityHold", "cityHoldDays", "holdCityWinCon"]
   }
 ] as const;
@@ -396,10 +397,10 @@ export function RmgJsonReferencePage(): JSX.Element {
   const visibleFieldCount = filteredFieldDirectory.reduce((total, slice) => total + slice.rows.length, 0);
 
   return (
-    <section className="reference-layout" aria-label="RMG JSON reference guide page">
-      <aside className="reference-nav" aria-label="Reference sections">
-        <strong><Compass size={16} />Guide</strong>
-        {guideSections.map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}
+    <section className="reference-layout" aria-label={t("RMG JSON reference guide page")}>
+      <aside className="reference-nav" aria-label={t("Reference sections")}>
+        <strong><Compass size={16} />{t("Guide")}</strong>
+        {guideSections.map(([id, label]) => <a key={id} href={`#${id}`}>{t(label)}</a>)}
       </aside>
 
       <div className="reference-main">
@@ -407,22 +408,13 @@ export function RmgJsonReferencePage(): JSX.Element {
           <div className="reference-section__heading">
             <span className="reference-section__icon"><BookOpenText size={18} /></span>
             <div>
-              <h1>RMG JSON Reference Guide</h1>
-              <p>
-                A practical guide to the raw .rmg.json template shape used by Heroes of Might and Magic: Olden Era,
-                grounded in this app&apos;s generator, parser, golden fixtures, and bundled official templates.
-              </p>
+              <h1>{t("RMG JSON Reference Guide")}</h1>
+              <p>{t("A practical guide to the raw .rmg.json template shape used by Heroes of Might and Magic: Olden Era, grounded in this app's generator, parser, golden fixtures, and bundled official templates.")}</p>
             </div>
           </div>
           <div className="reference-hero__content">
-            <p>
-              OldenEraMaps edits two layers at once: a friendly builder model and the raw template JSON the game reads.
-              This page focuses on the raw export format, but explains it in terms the builder already uses.
-            </p>
-            <p>
-              You do not need to understand every JSON field to make useful templates. Start with zones, connections,
-              guards, rewards, and win conditions; those are the parts players feel most clearly in a match.
-            </p>
+            <p>{t("OldenEraMaps edits two layers at once: a friendly builder model and the raw template JSON the game reads. This page focuses on the raw export format, but explains it in terms the builder already uses.")}</p>
+            <p>{t("You do not need to understand every JSON field to make useful templates. Start with zones, connections, guards, rewards, and win conditions; those are the parts players feel most clearly in a match.")}</p>
           </div>
         </section>
 
@@ -430,43 +422,41 @@ export function RmgJsonReferencePage(): JSX.Element {
           <div className="reference-section__heading">
             <span className="reference-section__icon"><GitBranch size={18} /></span>
             <div>
-              <h2>Builder To Export</h2>
-              <p>Use the builder to decide behavior; use raw JSON to inspect and fine-tune the generated result.</p>
+              <h2>{t("Builder To Export")}</h2>
+              <p>{t("Use the builder to decide behavior; use raw JSON to inspect and fine-tune the generated result.")}</p>
             </div>
           </div>
-          <div className="reference-flow" aria-label="Builder to export flow">
+          <div className="reference-flow" aria-label={t("Builder to export flow")}>
             <div>
-              <strong>Builder settings</strong>
-              <span>topology, terrain theme, balanced placement, roads, City Hold</span>
+              <strong>{t("Builder settings")}</strong>
+              <span>{t("topology, terrain theme, balanced placement, roads, City Hold")}</span>
             </div>
             <div>
-              <strong>Generator step</strong>
-              <span>normalizes presets into zones, connections, guard values, layouts, and support blocks</span>
+              <strong>{t("Generator step")}</strong>
+              <span>{t("normalizes presets into zones, connections, guard values, layouts, and support blocks")}</span>
             </div>
             <div>
-              <strong>Exported .rmg.json</strong>
-              <span>top-level metadata, gameRules, one variant, named layouts, content groups, and limits</span>
+              <strong>{t("Exported .rmg.json")}</strong>
+              <span>{t("top-level metadata, gameRules, one variant, named layouts, content groups, and limits")}</span>
             </div>
           </div>
-          <p className="reference-note">
-            If you open raw JSON expecting keys like topology or contentPreset, you will not find them. Those are builder-side conveniences.
-          </p>
+          <p className="reference-note">{t("If you open raw JSON expecting keys like topology or contentPreset, you will not find them. Those are builder-side conveniences.")}</p>
         </section>
 
         <section id="template-anatomy" className="reference-section">
           <div className="reference-section__heading">
             <span className="reference-section__icon"><FileJson size={18} /></span>
             <div>
-              <h2>Template Anatomy</h2>
-              <p>The outer structure, map terms, and high-impact edits worth learning first.</p>
+              <h2>{t("Template Anatomy")}</h2>
+              <p>{t("The outer structure, map terms, and high-impact edits worth learning first.")}</p>
             </div>
           </div>
           <div className="reference-grid">
             <Card>
               <CardHeader>
                 <div>
-                  <CardTitle>Top-Level Template Shape</CardTitle>
-                  <CardDescription>The generator&apos;s stable outer structure and the purpose of each section.</CardDescription>
+                  <CardTitle>{t("Top-Level Template Shape")}</CardTitle>
+                  <CardDescription>{t("The generator's stable outer structure and the purpose of each section.")}</CardDescription>
                 </div>
               </CardHeader>
               <CardContent>
@@ -474,7 +464,7 @@ export function RmgJsonReferencePage(): JSX.Element {
                   {topLevelKeys.map(([key, detail]) => (
                     <div key={key} className="reference-key-grid__row">
                       <dt>{key}</dt>
-                      <dd>{detail}</dd>
+                      <dd>{t(detail)}</dd>
                     </div>
                   ))}
                 </dl>
@@ -484,16 +474,16 @@ export function RmgJsonReferencePage(): JSX.Element {
             <Card>
               <CardHeader>
                 <div>
-                  <CardTitle>Plain English Map Terms</CardTitle>
-                  <CardDescription>Read these first if the raw JSON names feel too technical.</CardDescription>
+                  <CardTitle>{t("Plain English Map Terms")}</CardTitle>
+                  <CardDescription>{t("Read these first if the raw JSON names feel too technical.")}</CardDescription>
                 </div>
               </CardHeader>
               <CardContent>
                 <dl className="reference-key-grid">
                   {playerTranslations.map(([key, detail]) => (
                     <div key={key} className="reference-key-grid__row">
-                      <dt>{key}</dt>
-                      <dd>{detail}</dd>
+                      <dt>{t(key)}</dt>
+                      <dd>{t(detail)}</dd>
                     </div>
                   ))}
                 </dl>
@@ -504,12 +494,12 @@ export function RmgJsonReferencePage(): JSX.Element {
           <div className="reference-schema-grid reference-schema-grid--quick">
             {schemaSlices.map((slice) => (
               <section key={slice.title} className="reference-schema-card">
-                <h3>{slice.title}</h3>
+                <h3>{t(slice.title)}</h3>
                 <dl className="reference-key-grid reference-key-grid--compact">
                   {slice.rows.map(([key, detail]) => (
                     <div key={key} className="reference-key-grid__row">
                       <dt>{key}</dt>
-                      <dd>{detail}</dd>
+                      <dd>{t(detail)}</dd>
                     </div>
                   ))}
                 </dl>
@@ -518,17 +508,17 @@ export function RmgJsonReferencePage(): JSX.Element {
           </div>
 
           <div className="reference-subsection">
-            <h3>What Actually Changes The Match?</h3>
+            <h3>{t("What Actually Changes The Match?")}</h3>
             <ul className="reference-explainer-list">
-              {gameplayLevers.map((item) => <li key={item}>{item}</li>)}
+              {gameplayLevers.map((item) => <li key={item}>{t(item)}</li>)}
             </ul>
           </div>
 
           <div className="reference-schema-grid">
             {editLevers.map(([key, detail]) => (
               <section key={key} className="reference-schema-card">
-                <h3>{key}</h3>
-                <p>{detail}</p>
+                <h3>{t(key)}</h3>
+                <p>{t(detail)}</p>
               </section>
             ))}
           </div>
@@ -538,45 +528,45 @@ export function RmgJsonReferencePage(): JSX.Element {
           <div className="reference-section__heading reference-section__heading--with-control">
             <span className="reference-section__icon"><Search size={18} /></span>
             <div>
-              <h2>Field Directory</h2>
-              <p>Raw fields you may see in exported or imported templates, grouped by where they appear.</p>
+              <h2>{t("Field Directory")}</h2>
+              <p>{t("Raw fields you may see in exported or imported templates, grouped by where they appear.")}</p>
             </div>
             <label className="reference-search">
-              <span className="oe-field__label">Search fields</span>
+              <span className="oe-field__label">{t("Search fields")}</span>
               <Input
-                aria-label="Search reference fields"
+                aria-label={t("Search reference fields")}
                 value={fieldQuery}
-                placeholder="guard, cityHold, bans..."
+                placeholder={t("guard, cityHold, bans...")}
                 onChange={(event) => setFieldQuery(event.currentTarget.value)}
               />
             </label>
           </div>
-          <p className="reference-note" aria-live="polite">{visibleFieldCount} field rows shown.</p>
+          <p className="reference-note" aria-live="polite">{visibleFieldCount}{t(" field rows shown.")}</p>
           {filteredFieldDirectory.length > 0 ? (
             <div className="reference-schema-grid">
               {filteredFieldDirectory.map((slice) => (
                 <section key={slice.title} className="reference-schema-card">
-                  <h3>{slice.title}</h3>
+                  <h3>{t(slice.title)}</h3>
                   <dl className="reference-key-grid reference-key-grid--compact">
                     {slice.rows.map(([key, detail]) => (
                       <div key={key} className="reference-key-grid__row">
                         <dt>{key}</dt>
-                        <dd>{detail}</dd>
+                        <dd>{t(detail)}</dd>
                       </div>
                     ))}
                   </dl>
                 </section>
               ))}
             </div>
-          ) : <div className="empty-state">No reference fields match this search.</div>}
+          ) : <div className="empty-state">{t("No reference fields match this search.")}</div>}
         </section>
 
         <section id="official-patterns" className="reference-section">
           <div className="reference-section__heading">
             <span className="reference-section__icon"><Sparkles size={18} /></span>
             <div>
-              <h2>Official Template Patterns</h2>
-              <p>Compact notes from the bundled official templates. Use these as pattern references, not full copies.</p>
+              <h2>{t("Official Template Patterns")}</h2>
+              <p>{t("Compact notes from the bundled official templates. Use these as pattern references, not full copies.")}</p>
             </div>
           </div>
           <div className="reference-pattern-grid">
@@ -594,12 +584,12 @@ export function RmgJsonReferencePage(): JSX.Element {
             ))}
           </div>
           <div className="reference-subsection">
-            <h3>Glossary For Official Template Terms</h3>
+            <h3>{t("Glossary For Official Template Terms")}</h3>
             <dl className="reference-key-grid reference-key-grid--compact">
               {glossary.map(([key, detail]) => (
                 <div key={key} className="reference-key-grid__row">
                   <dt>{key}</dt>
-                  <dd>{detail}</dd>
+                  <dd>{t(detail)}</dd>
                 </div>
               ))}
             </dl>
@@ -610,32 +600,26 @@ export function RmgJsonReferencePage(): JSX.Element {
           <div className="reference-section__heading">
             <span className="reference-section__icon"><FileJson size={18} /></span>
             <div>
-              <h2>Examples</h2>
-              <p>Small snippets based on local golden fixtures. They show shape and intent without embedding full templates.</p>
+              <h2>{t("Examples")}</h2>
+              <p>{t("Small snippets based on local golden fixtures. They show shape and intent without embedding full templates.")}</p>
             </div>
           </div>
 
           <Card>
             <CardHeader>
               <div>
-                <CardTitle>Fixture Example: Ring Duel</CardTitle>
-                <CardDescription>Based on the bundled golden fixture for a standard generated duel template.</CardDescription>
+                <CardTitle>{t("Fixture Example: Ring Duel")}</CardTitle>
+                <CardDescription>{t("Based on the bundled golden fixture for a standard generated duel template.")}</CardDescription>
               </div>
             </CardHeader>
             <CardContent className="reference-example-card">
               <div className="reference-example-card__copy">
-                <p>
-                  This is the clearest baseline example for the default generated structure: classic win condition,
-                  one variant, named support blocks, and direct connections between spawn and neutral zones.
-                </p>
-                <p>
-                  In player terms, this means each side gets a start area, nearby neutral areas, and roads or borders that
-                  guide the early fight. The JSON is mostly naming those areas and saying how they are connected.
-                </p>
+                <p>{t("This is the clearest baseline example for the default generated structure: classic win condition, one variant, named support blocks, and direct connections between spawn and neutral zones.")}</p>
+                <p>{t("In player terms, this means each side gets a start area, nearby neutral areas, and roads or borders that guide the early fight. The JSON is mostly naming those areas and saying how they are connected.")}</p>
                 <ul className="reference-list">
-                  <li><strong>displayWinCondition</strong> is <code>win_condition_1</code> for classic play.</li>
-                  <li><strong>heroCountMin</strong> is serialized as 3 in the golden output.</li>
-                  <li><strong>mandatoryContent</strong> and <strong>contentCountLimits</strong> are referenced by name from the zone.</li>
+                  <li><strong>{t("displayWinCondition")}</strong>{t(" is ")}<code>win_condition_1</code>{t(" for classic play.")}</li>
+                  <li><strong>{t("heroCountMin")}</strong>{t(" is serialized as 3 in the golden output.")}</li>
+                  <li><strong>{t("mandatoryContent")}</strong>{t(" and ")}<strong>{t("contentCountLimits")}</strong>{t(" are referenced by name from the zone.")}</li>
                 </ul>
               </div>
               <pre className="reference-code"><code>{ringDuelSnippet}</code></pre>
@@ -645,24 +629,18 @@ export function RmgJsonReferencePage(): JSX.Element {
           <Card>
             <CardHeader>
               <div>
-                <CardTitle>Fixture Example: City Hold</CardTitle>
-                <CardDescription>Based on the bundled King of the Hill golden fixture.</CardDescription>
+                <CardTitle>{t("Fixture Example: City Hold")}</CardTitle>
+                <CardDescription>{t("Based on the bundled King of the Hill golden fixture.")}</CardDescription>
               </div>
             </CardHeader>
             <CardContent className="reference-example-card">
               <div className="reference-example-card__copy">
-                <p>
-                  City Hold is a good example of how the builder writes a user-facing rule into multiple raw fields:
-                  a displayed win condition, nested gameRules.winConditions values, and a designated hold city in the variant.
-                </p>
-                <p>
-                  For players, the important point is simple: one city becomes the objective, and the template tells the
-                  game how many days it must be held before that player wins.
-                </p>
+                <p>{t("City Hold is a good example of how the builder writes a user-facing rule into multiple raw fields: a displayed win condition, nested gameRules.winConditions values, and a designated hold city in the variant.")}</p>
+                <p>{t("For players, the important point is simple: one city becomes the objective, and the template tells the game how many days it must be held before that player wins.")}</p>
                 <ul className="reference-list">
-                  <li><strong>displayWinCondition</strong> switches to <code>win_condition_5</code>.</li>
-                  <li><strong>winConditions.cityHold</strong> and <strong>cityHoldDays</strong> carry the actual rule.</li>
-                  <li><strong>holdCityWinCon</strong> marks the concrete city object that satisfies the condition.</li>
+                  <li><strong>{t("displayWinCondition")}</strong>{t(" switches to ")}<code>win_condition_5</code>.</li>
+                  <li><strong>{t("winConditions.cityHold")}</strong>{t(" and ")}<strong>{t("cityHoldDays")}</strong>{t(" carry the actual rule.")}</li>
+                  <li><strong>{t("holdCityWinCon")}</strong>{t(" marks the concrete city object that satisfies the condition.")}</li>
                 </ul>
               </div>
               <pre className="reference-code"><code>{cityHoldSnippet}</code></pre>
@@ -674,21 +652,21 @@ export function RmgJsonReferencePage(): JSX.Element {
           <div className="reference-section__heading">
             <span className="reference-section__icon"><ShieldAlert size={18} /></span>
             <div>
-              <h2>Pitfalls and Export Path</h2>
-              <p>Checks that prevent broken imports, broken expectations, or files saved in the wrong place.</p>
+              <h2>{t("Pitfalls and Export Path")}</h2>
+              <p>{t("Checks that prevent broken imports, broken expectations, or files saved in the wrong place.")}</p>
             </div>
           </div>
           <div className="reference-grid">
             <Card>
               <CardHeader>
                 <div>
-                  <CardTitle>Common Pitfalls</CardTitle>
-                  <CardDescription>These are the mistakes most likely to break imports, validation, or expectations.</CardDescription>
+                  <CardTitle>{t("Common Pitfalls")}</CardTitle>
+                  <CardDescription>{t("These are the mistakes most likely to break imports, validation, or expectations.")}</CardDescription>
                 </div>
               </CardHeader>
               <CardContent>
                 <ul className="reference-list">
-                  {pitfalls.map((item) => <li key={item}>{item}</li>)}
+                  {pitfalls.map((item) => <li key={item}>{t(item)}</li>)}
                 </ul>
               </CardContent>
             </Card>
@@ -696,18 +674,16 @@ export function RmgJsonReferencePage(): JSX.Element {
             <Card>
               <CardHeader>
                 <div>
-                  <CardTitle><FolderOpen size={18} />Where Templates Belong</CardTitle>
-                  <CardDescription>When a file looks valid but does not appear in game, path issues are still the first thing to check.</CardDescription>
+                  <CardTitle><FolderOpen size={18} />{t("Where Templates Belong")}</CardTitle>
+                  <CardDescription>{t("When a file looks valid but does not appear in game, path issues are still the first thing to check.")}</CardDescription>
                 </div>
               </CardHeader>
               <CardContent className="reference-stack">
                 <div className="reference-callout">
-                  <strong>Standard install location</strong>
+                  <strong>{t("Standard install location")}</strong>
                   <code>{`<Olden Era install folder>\\HeroesOldenEra_Data\\StreamingAssets\\map_templates`}</code>
                 </div>
-                <p className="reference-note">
-                  Save Design creates a builder-focused .oetd.json file. Export creates the game-facing .rmg.json file.
-                </p>
+                <p className="reference-note">{t("Save Design creates a builder-focused .oetd.json file. Export creates the game-facing .rmg.json file.")}</p>
               </CardContent>
             </Card>
           </div>

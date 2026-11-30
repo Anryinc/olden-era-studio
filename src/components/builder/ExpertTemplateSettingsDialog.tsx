@@ -9,6 +9,7 @@ import { Dialog, DialogContent } from "@/components/ui/radix";
 import { RmgJsonEditor } from "@/components/builder/RmgJsonEditor";
 import { Alert, ConfigField, formatJsonInput, parseJsonInput, parseNumberInput } from "@/components/builder/formHelpers";
 
+import { t } from "@/i18n";
 interface JsonDraft {
   value: string;
   error?: string;
@@ -110,52 +111,52 @@ export function ExpertTemplateSettingsPanel({
     <>
       <div className="dialog-heading">
         <div>
-          <h3>Expert Settings</h3>
-          <p>Map orientation and border changes apply immediately. Global bans and JSON overrides are staged until you click Apply.</p>
+          <h3>{t("Expert Settings")}</h3>
+          <p>{t("Map orientation and border changes apply immediately. Global bans and JSON overrides are staged until you click Apply.")}</p>
         </div>
       </div>
         <div className="dialog-section">
-          <h3 className="dialog-section__heading">Map Orientation</h3>
+          <h3 className="dialog-section__heading">{t("Map Orientation")}</h3>
           <div className="form-grid form-grid--three">
-            <ConfigField configKey="global.orientation.zeroAngleZone" label="Zero Angle Zone">
+            <ConfigField configKey="global.orientation.zeroAngleZone" label={t("Zero Angle Zone")}>
               <Input value={design.orientation.zeroAngleZone ?? ""} onChange={(event) => updateOrientation("zeroAngleZone", event.currentTarget.value || undefined)} />
             </ConfigField>
-            <ConfigField configKey="global.orientation.baseAngleMin" label="Base Angle Min">
+            <ConfigField configKey="global.orientation.baseAngleMin" label={t("Base Angle Min")}>
               <SteppedValueSlider min={0} max={360} step={1} value={design.orientation.baseAngleMin} onChange={(event) => updateOrientation("baseAngleMin", Number(event.currentTarget.value))} />
             </ConfigField>
-            <ConfigField configKey="global.orientation.baseAngleMax" label="Base Angle Max">
+            <ConfigField configKey="global.orientation.baseAngleMax" label={t("Base Angle Max")}>
               <SteppedValueSlider min={0} max={360} step={1} value={design.orientation.baseAngleMax} onChange={(event) => updateOrientation("baseAngleMax", Number(event.currentTarget.value))} />
             </ConfigField>
           </div>
           <div className="form-grid form-grid--two">
-            <ConfigField configKey="global.orientation.randomAngleAmplitude" label="Random Angle Amplitude">
+            <ConfigField configKey="global.orientation.randomAngleAmplitude" label={t("Random Angle Amplitude")}>
               <SteppedValueSlider min={0} max={360} step={1} value={design.orientation.randomAngleAmplitude} onChange={(event) => updateOrientation("randomAngleAmplitude", Number(event.currentTarget.value))} />
             </ConfigField>
-            <ConfigField configKey="global.orientation.randomAngleStep" label="Random Angle Step">
+            <ConfigField configKey="global.orientation.randomAngleStep" label={t("Random Angle Step")}>
               <SteppedValueSlider min={0} max={360} step={1} value={design.orientation.randomAngleStep} onChange={(event) => updateOrientation("randomAngleStep", Number(event.currentTarget.value))} />
             </ConfigField>
           </div>
         </div>
         <div className="dialog-section">
-          <h3 className="dialog-section__heading">Map Borders</h3>
+          <h3 className="dialog-section__heading">{t("Map Borders")}</h3>
           <div className="form-grid form-grid--three">
-            <ConfigField configKey="global.border.cornerRadius" label="Corner Radius">
+            <ConfigField configKey="global.border.cornerRadius" label={t("Corner Radius")}>
               <SteppedValueSlider min={0} max={64} step={1} value={design.border.cornerRadius} onChange={(event) => updateBorder("cornerRadius", Number(event.currentTarget.value))} />
             </ConfigField>
-            <ConfigField configKey="global.border.obstaclesWidth" label="Obstacle Width">
+            <ConfigField configKey="global.border.obstaclesWidth" label={t("Obstacle Width")}>
               <SteppedValueSlider min={0} max={32} step={1} value={design.border.obstaclesWidth} onChange={(event) => updateBorder("obstaclesWidth", Number(event.currentTarget.value))} />
             </ConfigField>
-            <ConfigField configKey="global.border.waterWidth" label="Water Width">
+            <ConfigField configKey="global.border.waterWidth" label={t("Water Width")}>
               <SteppedValueSlider min={0} max={32} step={1} value={design.border.waterWidth} onChange={(event) => updateBorder("waterWidth", Number(event.currentTarget.value))} />
             </ConfigField>
           </div>
           <div className="form-grid form-grid--three">
-            <ConfigField configKey="global.border.waterType" label="Water Type">
+            <ConfigField configKey="global.border.waterType" label={t("Water Type")}>
               <Input value={design.border.waterType} onChange={(event) => updateBorder("waterType", event.currentTarget.value)} />
             </ConfigField>
           </div>
           <div className="form-grid form-grid--two">
-            <ConfigField configKey="global.border.obstaclesNoise" label="Obstacle Noise">
+            <ConfigField configKey="global.border.obstaclesNoise" label={t("Obstacle Noise")}>
               <NoiseEntryEditor
                 entries={noiseEntries.obstacles}
                 onAdd={() => syncNoise("obstacles", [...noiseEntries.obstacles, { amp: 0.2, freq: 1 }])}
@@ -163,7 +164,7 @@ export function ExpertTemplateSettingsPanel({
                 onChange={(index, key, value) => updateNoiseEntry("obstacles", index, key, value)}
               />
             </ConfigField>
-            <ConfigField configKey="global.border.waterNoise" label="Water Noise">
+            <ConfigField configKey="global.border.waterNoise" label={t("Water Noise")}>
               <NoiseEntryEditor
                 entries={noiseEntries.water}
                 onAdd={() => syncNoise("water", [...noiseEntries.water, { amp: 0.2, freq: 1 }])}
@@ -174,24 +175,24 @@ export function ExpertTemplateSettingsPanel({
           </div>
         </div>
         <div className="dialog-section">
-          <h3 className="dialog-section__heading">Global Bans</h3>
+          <h3 className="dialog-section__heading">{t("Global Bans")}</h3>
           <div className="expert-ban-grid">
-            <ConfigField configKey="template.globalBans.items" label="Banned Items">
+            <ConfigField configKey="template.globalBans.items" label={t("Banned Items")}>
               <ItemBanPicker
                 ids={globalBansDraft.items}
                 onChange={(items) => setGlobalBansDraft((current) => ({ ...current, items }))}
               />
             </ConfigField>
-            <ConfigField configKey="template.globalBans.heroes" label="Banned Heroes">
+            <ConfigField configKey="template.globalBans.heroes" label={t("Banned Heroes")}>
               <HeroBanPicker
                 ids={globalBansDraft.heroes}
                 onChange={(heroes) => setGlobalBansDraft((current) => ({ ...current, heroes }))}
               />
             </ConfigField>
-            <ConfigField configKey="template.globalBans.magics" label="Banned Magics">
+            <ConfigField configKey="template.globalBans.magics" label={t("Banned Magics")}>
               <StringListEditor
                 values={globalBansDraft.magics}
-                emptyLabel="No banned magics."
+                emptyLabel={t("No banned magics.")}
                 addLabel="Add magic"
                 onAdd={() => setGlobalBansDraft((current) => ({ ...current, magics: [...current.magics, ""] }))}
                 onRemove={(index) => setGlobalBansDraft((current) => ({ ...current, magics: current.magics.filter((_value, valueIndex) => valueIndex !== index) }))}
@@ -204,9 +205,9 @@ export function ExpertTemplateSettingsPanel({
           </div>
         </div>
         <div className="dialog-section">
-          <h3 className="dialog-section__heading">JSON Overrides</h3>
+          <h3 className="dialog-section__heading">{t("JSON Overrides")}</h3>
           <div className="content-library-dialog__grid">
-            <ConfigField configKey="template.valueOverrides" label="Value Overrides JSON">
+            <ConfigField configKey="template.valueOverrides" label={t("Value Overrides JSON")}>
               <RmgJsonEditor
                 ariaLabel="Value Overrides JSON editor"
                 className="rmg-json-editor--compact"
@@ -216,17 +217,15 @@ export function ExpertTemplateSettingsPanel({
             </ConfigField>
           </div>
         </div>
-        {valueOverridesDraft.error ? <Alert tone="danger">Value Overrides JSON: {valueOverridesDraft.error}</Alert> : null}
+        {valueOverridesDraft.error ? <Alert tone="danger">{t("Value Overrides JSON: ")}{valueOverridesDraft.error}</Alert> : null}
         <div className="dialog-actions">
           <Button
             type="button"
             variant="ghost"
-            title="Close without applying the staged ban and JSON override edits. Orientation and border changes are already applied."
+            title={t("Close without applying the staged ban and JSON override edits. Orientation and border changes are already applied.")}
             onClick={onClose}
-          >
-            Discard Staged Changes
-          </Button>
-          <Button type="button" variant="blue" title="Apply the staged global bans and JSON overrides." onClick={handleApply}>Apply</Button>
+          >{t("Discard Staged Changes")}</Button>
+          <Button type="button" variant="blue" title={t("Apply the staged global bans and JSON overrides.")} onClick={handleApply}>{t("Apply")}</Button>
         </div>
     </>
   );
@@ -335,18 +334,16 @@ function HeroBanPicker({
                 addCustomHero();
               }
             }}
-            placeholder="Search heroes or add a custom hero ID"
-            aria-label="Search heroes or add a custom hero ID"
+            placeholder={t("Search heroes or add a custom hero ID")}
+            aria-label={t("Search heroes or add a custom hero ID")}
           />
         </label>
         <Button type="button" variant="blue" onClick={addCustomHero} disabled={!query.trim()}>
-          <Ban size={14} />Add hero
-        </Button>
+          <Ban size={14} />{t("Add hero")}</Button>
         <Button type="button" variant="ghost" onClick={() => commit([])} disabled={ids.length === 0}>
-          <X size={14} />Clear
-        </Button>
+          <X size={14} />{t("Clear")}</Button>
       </div>
-      <div className="filter-chip-row" aria-label="Hero faction filter">
+      <div className="filter-chip-row" aria-label={t("Hero faction filter")}>
         {factions.map((faction) => (
           <button
             key={faction}
@@ -359,8 +356,8 @@ function HeroBanPicker({
           </button>
         ))}
       </div>
-      <div className="catalog-ban-picker__selected" aria-label="Selected banned heroes">
-        {ids.length === 0 ? <span>No banned heroes selected.</span> : null}
+      <div className="catalog-ban-picker__selected" aria-label={t("Selected banned heroes")}>
+        {ids.length === 0 ? <span>{t("No banned heroes selected.")}</span> : null}
         {selectedCatalogHeroes.map((hero) => hero ? (
           <button
             key={hero.id}
@@ -478,19 +475,17 @@ function ItemBanPicker({
                 addCustomItem();
               }
             }}
-            placeholder="Search artifacts or add a custom item ID"
-            aria-label="Search artifacts or add a custom item ID"
+            placeholder={t("Search artifacts or add a custom item ID")}
+            aria-label={t("Search artifacts or add a custom item ID")}
           />
         </label>
         <Button type="button" variant="blue" onClick={addCustomItem} disabled={!query.trim()}>
-          <Ban size={14} />Add item
-        </Button>
+          <Ban size={14} />{t("Add item")}</Button>
         <Button type="button" variant="ghost" onClick={() => commit([])} disabled={ids.length === 0}>
-          <X size={14} />Clear
-        </Button>
+          <X size={14} />{t("Clear")}</Button>
       </div>
-      <div className="catalog-ban-picker__selected" aria-label="Selected banned items">
-        {ids.length === 0 ? <span>No banned items selected.</span> : null}
+      <div className="catalog-ban-picker__selected" aria-label={t("Selected banned items")}>
+        {ids.length === 0 ? <span>{t("No banned items selected.")}</span> : null}
         {selectedCatalogItems.map((item) => item ? (
           <button
             key={item.id}
@@ -547,7 +542,7 @@ function ItemBanGroup({
     <section className="item-ban-group">
       <div className="item-ban-group__heading">
         <strong>{rarity}</strong>
-        <span>{items.length} curated bans</span>
+        <span>{items.length}{t(" curated bans")}</span>
       </div>
       <div className="item-ban-grid">
         {items.map((item) => {
@@ -597,10 +592,10 @@ function StringListEditor({
       {values.map((value, index) => (
         <div key={`${addLabel}-${index}`} className="structured-list-editor__row">
           <Input value={value} onChange={(event) => onChange(index, event.currentTarget.value)} />
-          <Button type="button" size="sm" variant="danger" onClick={() => onRemove(index)}>Remove</Button>
+          <Button type="button" size="sm" variant="danger" onClick={() => onRemove(index)}>{t("Remove")}</Button>
         </div>
       ))}
-      <Button type="button" size="sm" variant="blue" onClick={onAdd}>{addLabel}</Button>
+      <Button type="button" size="sm" variant="blue" onClick={onAdd}>{t(addLabel)}</Button>
     </div>
   );
 }
@@ -618,15 +613,15 @@ function NoiseEntryEditor({
 }): JSX.Element {
   return (
     <div className="structured-list-editor">
-      {entries.length === 0 ? <div className="structured-list-editor__empty">No noise entries.</div> : null}
+      {entries.length === 0 ? <div className="structured-list-editor__empty">{t("No noise entries.")}</div> : null}
       {entries.map((entry, index) => (
         <div key={`noise-${index}`} className="structured-list-editor__row structured-list-editor__row--numbers">
           <NoiseNumberInput step="0.01" aria-label={`Noise amplitude ${index + 1}`} value={entry.amp} onValueChange={(value) => onChange(index, "amp", value)} />
           <NoiseNumberInput step="0.01" aria-label={`Noise frequency ${index + 1}`} value={entry.freq} onValueChange={(value) => onChange(index, "freq", value)} />
-          <Button type="button" size="sm" variant="danger" onClick={() => onRemove(index)}>Remove</Button>
+          <Button type="button" size="sm" variant="danger" onClick={() => onRemove(index)}>{t("Remove")}</Button>
         </div>
       ))}
-      <Button type="button" size="sm" variant="blue" onClick={onAdd}>Add entry</Button>
+      <Button type="button" size="sm" variant="blue" onClick={onAdd}>{t("Add entry")}</Button>
     </div>
   );
 }

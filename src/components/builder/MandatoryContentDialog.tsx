@@ -8,6 +8,7 @@ import { Checkbox, Dialog, DialogContent, ScrollArea } from "@/components/ui/rad
 import { RmgJsonEditor } from "@/components/builder/RmgJsonEditor";
 import { Alert, CheckField, ConfigField, currentJsonDraft, formatJsonInput, formatNumberInput, jsonDraftBase, LineListTextarea, parseJsonInput, parseNumberInput, removeIndexedDrafts, type JsonTextDraft } from "@/components/builder/formHelpers";
 
+import { t } from "@/i18n";
 export function MandatoryContentDialog({
   open,
   onOpenChange,
@@ -148,16 +149,16 @@ export function MandatoryContentPanel({
     <>
       <div className="dialog-heading">
         <div>
-          <h3>Mandatory Content</h3>
-          <p>Edit the named top-level mandatoryContent groups referenced by zones.</p>
+          <h3>{t("Mandatory Content")}</h3>
+          <p>{t("Edit the named top-level mandatoryContent groups referenced by zones.")}</p>
         </div>
-        <Button type="button" variant="gold" onClick={addGroup}><CirclePlus size={16} />Add Group</Button>
+        <Button type="button" variant="gold" onClick={addGroup}><CirclePlus size={16} />{t("Add Group")}</Button>
       </div>
         <ScrollArea className="content-limits-dialog__scroll">
-          {groups.length === 0 ? <div className="empty-state">No mandatory content groups yet.</div> : null}
+          {groups.length === 0 ? <div className="empty-state">{t("No mandatory content groups yet.")}</div> : null}
           {groups.length > 0 ? (
             <div className="content-limits-dialog__layout">
-              <nav className="content-limit-list" aria-label="Mandatory content groups">
+              <nav className="content-limit-list" aria-label={t("Mandatory content groups")}>
                 {groups.map((group, groupIndex) => (
                   <button
                     key={groupIndex}
@@ -167,23 +168,22 @@ export function MandatoryContentPanel({
                     onClick={() => setSelectedGroupIndex(groupIndex)}
                   >
                     <span>{group.name}</span>
-                    <small>{group.content?.length ?? 0} items</small>
+                    <small>{group.content?.length ?? 0}{t(" items")}</small>
                   </button>
                 ))}
               </nav>
               {selectedGroup && selectedIndex >= 0 ? (
                 <article key={selectedIndex} className="content-limit-group mandatory-content-group">
                   <div className="connection-title">
-                    <ConfigField configKey="mandatoryContent.name" label="Group Name">
+                    <ConfigField configKey="mandatoryContent.name" label={t("Group Name")}>
                       <Input value={selectedGroup.name} onChange={(event) => updateGroupName(selectedIndex, event.currentTarget.value)} />
                     </ConfigField>
-                    <Button type="button" size="sm" variant="danger" onClick={() => deleteGroup(selectedIndex)}><Trash2 size={14} />Delete</Button>
+                    <Button type="button" size="sm" variant="danger" onClick={() => deleteGroup(selectedIndex)}><Trash2 size={14} />{t("Delete")}</Button>
                   </div>
                   <div className="content-limit-group__heading">
-                    <strong>Content Items</strong>
+                    <strong>{t("Content Items")}</strong>
                     <Button type="button" size="sm" variant="blue" onClick={() => updateGroup(selectedIndex, (draft) => { draft.content = [...(draft.content ?? []), { sid: "new_content_sid" }]; })}>
-                      <CirclePlus size={14} />Add Item
-                    </Button>
+                      <CirclePlus size={14} />{t("Add Item")}</Button>
                   </div>
                   <div className="dialog-card-grid">
                     {(selectedGroup.content ?? []).map((item, itemIndex) => {
@@ -194,39 +194,39 @@ export function MandatoryContentPanel({
                       return (
                         <div key={itemIndex} className="content-limit-row dialog-card">
                           <div className="form-grid form-grid--three">
-                            <ConfigField configKey="contentItem.name" label="Name">
+                            <ConfigField configKey="contentItem.name" label={t("Name")}>
                               <Input value={item.name ?? ""} onChange={(event) => updateItem(selectedIndex, itemIndex, (draft) => { draft.name = emptyToUndefined(event.currentTarget.value); })} />
                             </ConfigField>
-                            <ConfigField configKey="contentItem.sid" label="SID">
+                            <ConfigField configKey="contentItem.sid" label={t("SID")}>
                               <Input value={item.sid ?? ""} onChange={(event) => updateItem(selectedIndex, itemIndex, (draft) => { draft.sid = emptyToUndefined(event.currentTarget.value); })} />
                             </ConfigField>
-                            <ConfigField configKey="contentItem.variant" label="Variant">
+                            <ConfigField configKey="contentItem.variant" label={t("Variant")}>
                               <Input type="number" value={formatNumberInput(item.variant)} onChange={(event) => updateItem(selectedIndex, itemIndex, (draft) => { draft.variant = parseNumberInput(event.currentTarget.value); })} />
                             </ConfigField>
                           </div>
                           <div className="checks checks--compact">
-                            <CheckField checked={item.isGuarded === true} onCheckedChange={(checked) => updateItem(selectedIndex, itemIndex, (draft) => { draft.isGuarded = checked; })}>Guarded</CheckField>
-                            <CheckField checked={item.isMine === true} onCheckedChange={(checked) => updateItem(selectedIndex, itemIndex, (draft) => { draft.isMine = checked; })}>Mine</CheckField>
-                            <CheckField checked={item.soloEncounter === true} onCheckedChange={(checked) => updateItem(selectedIndex, itemIndex, (draft) => { draft.soloEncounter = checked; })}>Solo encounter</CheckField>
-                            <CheckField checked={item.designatedEncounter === true} onCheckedChange={(checked) => updateItem(selectedIndex, itemIndex, (draft) => { draft.designatedEncounter = checked; })}>Designated encounter</CheckField>
+                            <CheckField checked={item.isGuarded === true} onCheckedChange={(checked) => updateItem(selectedIndex, itemIndex, (draft) => { draft.isGuarded = checked; })}>{t("Guarded")}</CheckField>
+                            <CheckField checked={item.isMine === true} onCheckedChange={(checked) => updateItem(selectedIndex, itemIndex, (draft) => { draft.isMine = checked; })}>{t("Mine")}</CheckField>
+                            <CheckField checked={item.soloEncounter === true} onCheckedChange={(checked) => updateItem(selectedIndex, itemIndex, (draft) => { draft.soloEncounter = checked; })}>{t("Solo encounter")}</CheckField>
+                            <CheckField checked={item.designatedEncounter === true} onCheckedChange={(checked) => updateItem(selectedIndex, itemIndex, (draft) => { draft.designatedEncounter = checked; })}>{t("Designated encounter")}</CheckField>
                             <label className="checkline">
                               <Checkbox checked={item.road === true} onCheckedChange={(value) => updateItem(selectedIndex, itemIndex, (draft) => { draft.road = value === true; })} />
-                              <span>Road</span>
+                              <span>{t("Road")}</span>
                             </label>
                           </div>
                           <div className="form-grid form-grid--three">
-                            <ConfigField configKey="contentItem.guardValue" label="Guard Value">
+                            <ConfigField configKey="contentItem.guardValue" label={t("Guard Value")}>
                               <Input type="number" value={formatNumberInput(item.guardValue)} onChange={(event) => updateItem(selectedIndex, itemIndex, (draft) => { draft.guardValue = parseNumberInput(event.currentTarget.value); })} />
                             </ConfigField>
-                            <ConfigField configKey="contentItem.owner" label="Owner">
+                            <ConfigField configKey="contentItem.owner" label={t("Owner")}>
                               <Input value={formatOwnerInput(item.owner)} onChange={(event) => updateItem(selectedIndex, itemIndex, (draft) => { draft.owner = parseOwnerInput(event.currentTarget.value); })} />
                             </ConfigField>
-                            <ConfigField configKey="contentItem.includeLists" label="Include Lists">
+                            <ConfigField configKey="contentItem.includeLists" label={t("Include Lists")}>
                               <LineListTextarea rows={2} values={item.includeLists} onValuesChange={(includeLists) => updateItem(selectedIndex, itemIndex, (draft) => { draft.includeLists = includeLists; })} />
                             </ConfigField>
                           </div>
                           <div className="form-grid form-grid--two mandatory-content-group__json-grid">
-                            <ConfigField configKey="contentItem.rules" label="Rules JSON">
+                            <ConfigField configKey="contentItem.rules" label={t("Rules JSON")}>
                               <RmgJsonEditor
                                 ariaLabel={`Rules JSON editor for ${item.sid ?? item.name ?? "content item"}`}
                                 className="rmg-json-editor--mini"
@@ -234,7 +234,7 @@ export function MandatoryContentPanel({
                                 onChange={(value) => updateJson<ContentPlacementRule[]>(rulesKey, value, item.rules, Array.isArray, "Use a JSON array of placement rules.", (parsed) => updateItem(selectedIndex, itemIndex, (draft) => { draft.rules = parsed; }))}
                               />
                             </ConfigField>
-                            <ConfigField configKey="contentItem.content" label="Advanced Content JSON">
+                            <ConfigField configKey="contentItem.content" label={t("Advanced Content JSON")}>
                               <RmgJsonEditor
                                 ariaLabel={`Advanced Content JSON editor for ${item.sid ?? item.name ?? "content item"}`}
                                 className="rmg-json-editor--mini"
@@ -243,12 +243,11 @@ export function MandatoryContentPanel({
                               />
                             </ConfigField>
                           </div>
-                          {rulesDraft?.error ? <Alert tone="danger">Rules JSON: {rulesDraft.error}</Alert> : null}
-                          {contentDraft?.error ? <Alert tone="danger">Advanced Content JSON: {contentDraft.error}</Alert> : null}
+                          {rulesDraft?.error ? <Alert tone="danger">{t("Rules JSON: ")}{rulesDraft.error}</Alert> : null}
+                          {contentDraft?.error ? <Alert tone="danger">{t("Advanced Content JSON: ")}{contentDraft.error}</Alert> : null}
                           <div className="dialog-actions dialog-actions--compact">
                             <Button type="button" size="sm" variant="danger" onClick={() => deleteItem(selectedIndex, itemIndex)}>
-                              <Trash2 size={14} />Delete Item
-                            </Button>
+                              <Trash2 size={14} />{t("Delete Item")}</Button>
                           </div>
                         </div>
                       );

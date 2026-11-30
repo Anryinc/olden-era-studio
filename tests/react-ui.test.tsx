@@ -639,22 +639,15 @@ describe("React UI shell", () => {
     expect(window.location.pathname).toBe("/reference");
   });
 
-  it("links to GitHub issues from the header menu", async () => {
+  it("shows the language switch instead of the upstream issue link in the header menu", async () => {
     const user = userEvent.setup();
-    const open = vi.spyOn(window, "open").mockImplementation(() => null);
     render(<AppShell />);
 
     await openHeaderMenu(user);
 
-    const issuesLink = screen.getByRole("link", { name: "Report bug or suggestion" });
-    expect(issuesLink.getAttribute("href")).toBe("https://github.com/embrisa/OldenEraMaps/issues");
-    expect(issuesLink.getAttribute("target")).toBe("_blank");
-    expect(issuesLink.getAttribute("rel")).toBe("noreferrer");
-
-    await user.click(issuesLink);
-
-    expect(open).toHaveBeenCalledWith("https://github.com/embrisa/OldenEraMaps/issues", "_blank", "noopener,noreferrer");
+    // Olden Era Studio: the upstream issue link is replaced by a RU/EN switch.
     expect(screen.queryByRole("link", { name: "Report bug or suggestion" })).toBeNull();
+    expect(screen.getByRole("button", { name: /Русский|English/ })).toBeTruthy();
   });
 
   it("navigates to the installation guide and shows OS and launcher paths", async () => {
@@ -2298,20 +2291,21 @@ describe("React UI shell", () => {
     fireEvent.blur(gladiatorCountDay);
 
     await chooseSelectOptionInContainer(user, dialog, "Victory", "Tournament");
-    expect(within(dialog).getByText("First Tournament Day")).toBeTruthy();
+    // Olden Era Studio: the tournament editor is written in Russian.
+    expect(within(dialog).getByText("День первого боя")).toBeTruthy();
     expect(within(dialog).getByText("Gladiator Start Delay")).toBeTruthy();
 
-    await user.click(within(dialog).getByRole("checkbox", { name: "Save tournament army" }));
+    await user.click(within(dialog).getByRole("checkbox", { name: "Армия сохраняется после турнирного боя" }));
 
-    const firstTournamentDay = getSliderValueInputForLabel(dialog, "First Tournament Day");
+    const firstTournamentDay = getSliderValueInputForLabel(dialog, "День первого боя");
     fireEvent.input(firstTournamentDay, { target: { value: "18" } });
     fireEvent.blur(firstTournamentDay);
 
-    const tournamentInterval = getSliderValueInputForLabel(dialog, "Tournament Interval");
+    const tournamentInterval = getSliderValueInputForLabel(dialog, "Интервал между боями (дней)");
     fireEvent.input(tournamentInterval, { target: { value: "5" } });
     fireEvent.blur(tournamentInterval);
 
-    const pointsToWin = getSliderValueInputForLabel(dialog, "Points To Win");
+    const pointsToWin = getSliderValueInputForLabel(dialog, "Очков до победы");
     fireEvent.input(pointsToWin, { target: { value: "3" } });
     fireEvent.blur(pointsToWin);
 

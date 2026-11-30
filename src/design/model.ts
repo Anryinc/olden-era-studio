@@ -3,6 +3,7 @@ import { buildAllContentCountLimits, buildHubZone, buildNeutralZone, buildSpawnZ
 import { normalizeBoardZonePositions } from "../boardSlots.ts";
 import { clamp, clampToStep } from "../math.ts";
 import { createDefaultSettings } from "../settings.ts";
+import type { SimpleSettings } from "./simpleSettings.ts";
 import type { AmbientPickupDistribution, BiomeSelector, ContentCountLimit, ContentItem, ContentPlacementRule, ElevationMode, GameEndConditions, GladiatorArenaRules, GlobalBans, GuardedEncounterResourceFractions, HeroSettings, JsonValue, MainObject, MandatoryContentGroup, NeutralZoneQuality, NoiseEntry, Point, TerrainTheme, TournamentRules, ValueOverride, Zone, ZoneLayout } from "../types.ts";
 
 export type DesignZoneRole = "Spawn" | "Neutral" | "Hub";
@@ -46,6 +47,8 @@ export interface TemplateDesign {
   importedGameRulesGlobalBans?: GlobalBans;
   zones: DesignZone[];
   connections: DesignConnection[];
+  /** Global "Простые настройки" multipliers applied on export (see simpleSettings.ts). */
+  simpleSettings?: SimpleSettings;
 }
 
 export interface DesignOrientation {

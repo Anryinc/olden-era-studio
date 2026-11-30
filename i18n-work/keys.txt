@@ -1,0 +1,1220 @@
+0	The player starts look well balanced by template-level metrics.
+1	Small
+2	Medium
+3	Large
+4	Huge (experimental)
+5	Duel
+6	Free-for-all
+7	Short
+8	Long
+9	Tame
+10	Normal
+11	Wild
+12	Classic
+13	City Hold
+14	Tournament
+15	Weak
+16	Strong
+17	Fortress
+18	Auto
+19	Ring
+20	Hub
+21	Shared Web
+22	Ladder
+23	Chain
+24	Triangle
+25	Template Builder
+26	Olden Era RMG Studio
+27	Main navigation
+28	Builder
+29	Browse
+30	Reference
+31	Install
+32	Public maps
+33	Ratings
+34	Avg score
+35	Open
+36	Save
+37	Preview PNG
+38	Share
+39	Export
+40	Header actions
+41	Header navigation
+42	New
+43	Report bug or suggestion
+44	Autosaved design available
+45	Recover
+46	Dismiss
+47	Dismiss error
+48	My maps
+49	Manage your uploaded map templates after signing in.
+50	Sign in
+51	Olden Era Maps footer
+52	Olden Era Maps
+53	Create, export, and share Heroes of Might and Magic: Olden Era map templates for the .rmg.json generator workflow.
+54	Footer navigation
+55	RMG Template Builder
+56	Browse Community Maps
+57	RMG JSON Reference Guide
+58	Installation Guide
+59	GitHub Project
+60	Fan-made tooling for Olden Era map creators. Exported templates still need in-game validation before competitive or public use.
+61	Export with validation errors?
+62	This file can be exported, but these issues may prevent it from working in game.
+63	Cancel
+64	Force Export
+65	Export checklist
+66	File name: 
+67	Warnings exist, but you can still export the JSON template.
+68	Preview PNG: 
+69	Preview freshness: 
+70	Refer to the
+71	for details on where to place the JSON and preview image files.
+72	Export PNG
+73	Export JSON
+74	Author name updated.
+75	Advanced Configuration
+76	Configure layout profiles, content pools, limits, expert settings, and mandatory content in one workspace.
+77	Advanced configuration sections
+78	Layout & Profiles
+79	Content Pools
+80	Count Limits
+81	Expert Settings
+82	Mandatory Content
+83	Balanced Random Map
+84	Simple generator for complete maps from a few player-facing choices, with advanced map-shaping controls still available when needed.
+85	Template Name
+86	Game Type
+87	Players
+88	Map Size
+89	Game Length
+90	Chaos Level
+91	Victory Condition
+92	Border Guards
+93	Seed (optional)
+94	Random every time
+95	Randomize seed
+96	Copy resolved seed
+97	Add water border
+98	Add natural expansion zones
+99	Allow extra random portals
+100	Use stronger neutral armies
+101	Advanced
+102	Neutral Zones
+103	Generation Preset
+104	Pace Override
+105	Topology
+106	Content Focus
+107	Terrain Theme
+108	Connection Style
+109	Max Portal Connections
+110	Direct Player Connections
+111	Allow direct routes
+112	Block direct routes
+113	Min Neutral Zones Between Players
+114	Match Player Castle Factions
+115	Match factions
+116	Do not match
+117	Neutral Low / No Castle
+118	Neutral Low / Castle
+119	Neutral Medium / No Castle
+120	Neutral Medium / Castle
+121	Neutral High / No Castle
+122	Neutral High / Castle
+123	Balanced random map summary
+124	 total zones
+125	Seed 
+126	Generate Simple Map
+127	Biome JSON must be valid JSON.
+128	Zones
+129	Paths
+130	Builder workspace view
+131	Design Board
+132	Validation & JSON
+133	Template Layout
+134	Design board actions
+135	Undo last design change
+136	Undo last design change (Ctrl+Z)
+137	Spawn
+138	Neutral
+139	Toggle connection handles on the design board
+140	Road Mode
+141	Connections
+142	Advanced Settings
+143	Advanced settings actions
+144	Layout Profiles
+145	Content Limits
+146	Content Library
+147	Simple Generator
+148	Add paths between zones. Portal connections travel one way from From to To; add a reverse portal for return travel.
+149	Add Connection
+150	No connections yet.
+151	Connection Name
+152	Connection name
+153	Delete
+154	Connection quick toggles
+155	Road
+156	Sim-turn squad
+157	From
+158	To
+159	Type
+160	Guard Value
+161	Guard Zone
+162	Default
+163	(missing: 
+164	Guard Weekly Increment
+165	Guard Randomization
+166	Guard Match Group
+167	Guards can escape
+168	Portal Rules From (JSON)
+169	Portal Rules To (JSON)
+170	Portal Rules From: 
+171	Portal Rules To: 
+172	Advanced Content Library
+173	Edit expert-level top-level contentPools and contentLists blocks as JSON arrays.
+174	Content Pools JSON
+175	Content Lists JSON
+176	Content Pools JSON: 
+177	Content Lists JSON: 
+178	Apply
+179	Advanced Content Limits
+180	Edit the named top-level contentCountLimits blocks used by zones.
+181	Add Limit
+182	No content limits yet.
+183	Content limit groups
+184	 SID limits
+185	Limit Name
+186	Player Min
+187	Player Max
+188	SID Limits
+189	Add SID
+190	SID
+191	Variant
+192	Max Count
+193	Include Lists
+194	Content JSON
+195	Content JSON: 
+196	Delete SID
+197	Show IDs
+198	Available References
+199	None
+200	Peasant Dwelling
+201	Halfling Dwelling
+202	Kittenhorn Dwelling
+203	Couatl Dwelling
+204	Giant Frog Dwelling
+205	World Watcher Dwelling
+206	Faerie Dragon Dwelling
+207	Dragon Lich Dwelling
+208	Dwelling Settings
+209	Guaranteed random-hire dwellings for 
+210	Dwelling settings mode
+211	Generated Mix
+212	Specific Dwellings
+213	Generated Mix removes the 
+214	 specific dwelling 
+215	; the low/high-tier counts stay.
+216	Keep Specific Dwellings
+217	Remove Picks & Switch
+218	Low-tier dwellings
+219	High-tier dwellings
+220	Search dwellings or IDs
+221	Search dwellings
+222	Clear
+223	Dwelling faction filter
+224	Selected dwellings
+225	No specific dwellings selected.
+226	 \u00b7 Tier 
+227	Dwelling export preview
+228	No generated dwelling entries.
+229	Map orientation and border changes apply immediately. Global bans and JSON overrides are staged until you click Apply.
+230	Map Orientation
+231	Zero Angle Zone
+232	Base Angle Min
+233	Base Angle Max
+234	Random Angle Amplitude
+235	Random Angle Step
+236	Map Borders
+237	Corner Radius
+238	Obstacle Width
+239	Water Width
+240	Water Type
+241	Obstacle Noise
+242	Water Noise
+243	Global Bans
+244	Banned Items
+245	Banned Heroes
+246	Banned Magics
+247	No banned magics.
+248	JSON Overrides
+249	Value Overrides JSON
+250	Value Overrides JSON: 
+251	Close without applying the staged ban and JSON override edits. Orientation and border changes are already applied.
+252	Discard Staged Changes
+253	Apply the staged global bans and JSON overrides.
+254	Search heroes or add a custom hero ID
+255	Add hero
+256	Hero faction filter
+257	Selected banned heroes
+258	No banned heroes selected.
+259	Search artifacts or add a custom item ID
+260	Add item
+261	Selected banned items
+262	No banned items selected.
+263	 curated bans
+264	Remove
+265	No noise entries.
+266	Add entry
+267	Edit the named top-level zoneLayouts blocks referenced by zones.
+268	Add Profile
+269	No layout profiles yet.
+270	Layout profiles
+271	 elevation modes
+272	Layout Name
+273	Obstacles Fill
+274	Obstacles Fill Void
+275	Lakes Fill
+276	Min Lake Area
+277	Elevation Cluster Scale
+278	Road Cluster Area
+279	Elevation Modes JSON
+280	Elevation Modes JSON: 
+281	Guarded Encounter Fractions JSON
+282	Guarded Encounter Fractions JSON: 
+283	Ambient Pickup Distribution JSON
+284	Ambient Pickup Distribution JSON: 
+285	Main Objects
+286	Custom Main Objects
+287	Use custom main objects
+288	Add Main Object
+289	No custom main objects.
+290	Main Object 
+291	Owner
+292	Guard Chance
+293	Initial Unit Increment
+294	Buildings Construction SID
+295	Placement
+296	Faction Selector JSON
+297	Factions Selector JSON
+298	Placement Args JSON
+299	Remove guard if has owner
+300	Hold City win condition
+301	Enable weekly unit increment
+302	Is key object
+303	Faction Selector JSON: 
+304	Factions Selector JSON: 
+305	Placement Args JSON: 
+306	Edit the named top-level mandatoryContent groups referenced by zones.
+307	Add Group
+308	No mandatory content groups yet.
+309	Mandatory content groups
+310	Group Name
+311	Content Items
+312	Add Item
+313	Name
+314	Guarded
+315	Mine
+316	Solo encounter
+317	Designated encounter
+318	Rules JSON
+319	Advanced Content JSON
+320	Rules JSON: 
+321	Advanced Content JSON: 
+322	Delete Item
+323	Ban Spells
+324	Wiki spell catalog, local spell art, and custom magic IDs.
+325	Search spells or IDs
+326	Search spells
+327	Spell category filter
+328	Custom spell ban ID
+329	Add ID
+330	Selected banned spells
+331	No spell bans selected.
+332	Template Settings
+333	Core output settings for the generated .rmg.json file.
+334	Template identity
+335	Template Description
+336	Game setup
+337	Basics & Players
+338	Core match flow
+339	Pick the top-level game mode, open advanced rules, and tune the player count from one place.
+340	Game Mode
+341	Rules & Victory
+342	Map size
+343	Dimensions & Size
+344	Template dimensions
+345	Width and height are written straight into the exported template. Use presets for common competitive sizes or fine-tune with the sliders.
+346	Width
+347	Height
+348	Lock width and height together
+349	Victory conditions, match tuning, terrain defaults, and advanced rules.
+350	Game End Conditions
+351	Terrain Default
+352	Victory
+353	City Hold Days
+354	Lost Start City Day
+355	Lose when starting city is lost
+356	Lose when starting hero is lost
+357	Gladiator Rules
+358	Enable Gladiator rules
+359	Gladiator Start Delay
+360	Gladiator Count Day
+361	Tournament Rules
+362	Hero Rules
+363	Initial Hero Cap
+364	Max Hero Cap
+365	Increase / Castle
+366	Faction Laws XP %
+367	Astrology XP %
+368	Movement Bonus
+369	Ban hiring extra heroes
+370	Enable encounter holes
+371	Banned Spells
+372	Banned spell preview
+373	Builder validation
+374	Fix builder errors to push a fresh JSON snapshot. Until then the JSON editor is read-only and shows the last valid builder JSON.
+375	JSON edits will auto-apply as soon as they parse and validate.
+376	Troubleshooting
+377	Map analysis
+378	Starts
+379	Castles
+380	Treasure
+381	Resources
+382	Findings
+383	Player Starts
+384	No warnings. Template balance is looking optimal!
+385	No player starts available for analysis.
+386	 Start Wealth
+387	 Expansion Value
+388	 Opponent Distance
+389	 Castle Proximity
+390	Degree (paths count)
+391	Treasure Value
+392	Resource Value
+393	Show Less 
+394	Show All (
+395	Zone Inspector
+396	Add a zone to begin.
+397	Selected zone configuration.
+398	Duplicate
+399	Transfer
+400	General
+401	Guards & Rules
+402	Content
+403	Role
+404	Quality
+405	Player
+406	Size
+407	Crossroads
+408	Terrain
+409	Layout
+410	Biome Overrides
+411	Zone Biome
+412	Content Biome
+413	Meta Objects Biome
+414	Generate roads in this zone
+415	Include remote foothold content
+416	Mark as City Hold target
+417	Mark as natural expansion
+418	Match adjacent neutral castles
+419	Make this zone's castles ruins
+420	Guard Settings
+421	Guard Reaction Distribution
+422	Zone Rules
+423	Encounter Holes
+424	Configure encounter holes for this zone
+425	Random Hire Growth
+426	Enable weekly random hire unit increment
+427	Random Hire Initial Increment
+428	Set initial random hire unit increment
+429	Affected Encounters
+430	Two-Hole Encounters
+431	Density & Value
+432	Dwellings
+433	Configured Dwellings
+434	Low-tier
+435	Count: 
+436	High-tier
+437	Guarded Content Pool
+438	Unguarded Content Pool
+439	Resources Content Pool
+440	References
+441	Content Count Limits
+442	Transfer Settings
+443	Choose a zone to receive this zone's configuration.
+444	Target Zone
+445	Transfer settings target
+446	Suggested values
+447	Steam
+448	Best fit for Steam libraries, Steam Deck, Proton, Remote Play, Steam Cloud, and workshop-like Steam features when available.
+449	Ubisoft Store
+450	Best fit if you keep Ubisoft-published games in Ubisoft Connect or want to buy directly from Ubisoft.
+451	Olden Era installation guide page
+452	Installation guide sections
+453	Guide
+454	Install Olden Era, find the game's map template folder, then copy exported 
+455	 files into
+456	. The exact library root changes by launcher and operating system; the folder inside the game install stays the same.
+457	Installation steps
+458	Buy and install the game from an official store.
+459	Open the install location from Steam or Ubisoft Connect.
+460	Copy exported templates and matching preview images into the map template folder.
+461	Restart the game and select the template in Random Map setup.
+462	Where to Buy and Install
+463	Official store listings can change. Check the store page before buying, especially for supported operating systems, launcher requirements, regional availability, and Early Access notes.
+464	Current platform stance
+465	The official listed requirement is Windows 10 64-bit or newer. Linux and Steam Deck players should treat the Steam version as a Proton compatibility setup. macOS does not have a native release listed, but players have reported good results with the Steam version through CrossOver Games.
+466	Windows: Steam and Ubisoft Connect
+467	On Windows, use the launcher to open the game's install folder instead of guessing the drive. Steam users can right-click the game, then choose Manage and Browse local files. Ubisoft Connect users can use the game properties or installation details to open the local folder.
+468	PowerShell check
+469	Custom Steam libraries
+470	In Steam, open Settings, Storage, select the library drive, then browse the game files. Custom drives often use 
+471	Linux: Steam with Proton
+472	Install through Steam, enable Steam Play or a Proton version if Steam asks for it, then locate the same
+473	 folder inside your Steam library. The most common library roots are below.
+474	Terminal search inside known Steam roots
+475	Steam Deck
+476	Use Desktop Mode for template files. Install the game from Steam, open Dolphin, then browse to the internal Steam library or your microSD library. The final folder is still
+477	Internal storage
+478	microSD storage
+479	File transfer
+480	Download the exported template in Desktop Mode, then move it into 
+481	Olden Era does not list a native macOS version, but Mac players can run the Windows Steam version through CrossOver Games. Install Steam inside the CrossOver bottle, install Olden Era there, then copy templates into the game folder inside that bottle's virtual Windows drive.
+482	CrossOver Games notes
+483	If your bottle is named something other than 
+484	, replace that folder name in the path above. You can also use CrossOver's bottle tools to open the C: drive, then browse to
+485	Map Preview Images
+486	Olden Era stores template preview images in the same 
+487	 folder as the template JSON. To install a preview, copy the downloaded 
+488	 next to the matching 
+489	 file and keep both files named with the same template title.
+490	Template file:
+491	Preview image:
+492	Install folder:
+493	After copying:
+494	 restart the game so the template list reloads the image.
+495	Community map downloads
+496	When downloading from Browse, use the template download for the 
+497	 and the image download for the matching 
+498	. Put both files directly in 
+499	, not in a subfolder.
+500	Verify the Template
+501	A copied file should end in 
+502	 and sit directly inside 
+503	, not inside a zip file or extra folder. Restart Olden Era after copying. If it does not appear, check the file extension, JSON validity, and whether you copied it into the active Steam or Ubisoft library.
+504	Correct file:
+505	Wrong file:
+506	Correct folder:
+507	 restart the game before checking the Random Map template list.
+508	Restart required
+509	Olden Era reads map templates when the game starts. If you copy, replace, or rename a 
+510	 file while the game is open, fully close and restart the game before checking the Random Map template list.
+511	 Template compatibility
+512	OldenEraMaps validates exported JSON shape, but final playability still needs in-game validation because the game's random map generator is the authority.
+513	variants[0]
+514	zone objects
+515	template root
+516	border noise
+517	zone content values
+518	zone biome and roads
+519	roads and endpoints
+520	placement rules
+521	valueOverrides and bans
+522	Blitz-style pressure
+523	A compact SingleHero template that combines one-hero play, hero hiring bans, fast loss pressure, Gladiator Arena timing, value overrides, and targeted item bans.
+524	Jebus Cross-style contest center
+525	A familiar competitive shape: player starts build toward richer middle territory through guarded lanes. The important JSON idea is repeated zone roles with comparable connections.
+526	Anarchy-style special economy
+527	Uses overrides and bans to push the template toward a specific balance envelope while keeping the main structure recognizable.
+528	King of the Hill / City Hold objective
+529	City Hold is not one field. The badge, win-condition flags, day count, and a marked city object must line up.
+530	RMG JSON reference guide page
+531	Reference sections
+532	A practical guide to the raw .rmg.json template shape used by Heroes of Might and Magic: Olden Era, grounded in this app's generator, parser, golden fixtures, and bundled official templates.
+533	OldenEraMaps edits two layers at once: a friendly builder model and the raw template JSON the game reads. This page focuses on the raw export format, but explains it in terms the builder already uses.
+534	You do not need to understand every JSON field to make useful templates. Start with zones, connections, guards, rewards, and win conditions; those are the parts players feel most clearly in a match.
+535	Builder To Export
+536	Use the builder to decide behavior; use raw JSON to inspect and fine-tune the generated result.
+537	Builder to export flow
+538	Builder settings
+539	topology, terrain theme, balanced placement, roads, City Hold
+540	Generator step
+541	normalizes presets into zones, connections, guard values, layouts, and support blocks
+542	Exported .rmg.json
+543	top-level metadata, gameRules, one variant, named layouts, content groups, and limits
+544	If you open raw JSON expecting keys like topology or contentPreset, you will not find them. Those are builder-side conveniences.
+545	Template Anatomy
+546	The outer structure, map terms, and high-impact edits worth learning first.
+547	Top-Level Template Shape
+548	The generator's stable outer structure and the purpose of each section.
+549	Plain English Map Terms
+550	Read these first if the raw JSON names feel too technical.
+551	What Actually Changes The Match?
+552	Field Directory
+553	Raw fields you may see in exported or imported templates, grouped by where they appear.
+554	Search fields
+555	Search reference fields
+556	guard, cityHold, bans...
+557	 field rows shown.
+558	No reference fields match this search.
+559	Official Template Patterns
+560	Compact notes from the bundled official templates. Use these as pattern references, not full copies.
+561	Glossary For Official Template Terms
+562	Examples
+563	Small snippets based on local golden fixtures. They show shape and intent without embedding full templates.
+564	Fixture Example: Ring Duel
+565	Based on the bundled golden fixture for a standard generated duel template.
+566	This is the clearest baseline example for the default generated structure: classic win condition, one variant, named support blocks, and direct connections between spawn and neutral zones.
+567	In player terms, this means each side gets a start area, nearby neutral areas, and roads or borders that guide the early fight. The JSON is mostly naming those areas and saying how they are connected.
+568	 for classic play.
+569	 is serialized as 3 in the golden output.
+570	 are referenced by name from the zone.
+571	Fixture Example: City Hold
+572	Based on the bundled King of the Hill golden fixture.
+573	City Hold is a good example of how the builder writes a user-facing rule into multiple raw fields: a displayed win condition, nested gameRules.winConditions values, and a designated hold city in the variant.
+574	For players, the important point is simple: one city becomes the objective, and the template tells the game how many days it must be held before that player wins.
+575	 switches to 
+576	 carry the actual rule.
+577	 marks the concrete city object that satisfies the condition.
+578	Pitfalls and Export Path
+579	Checks that prevent broken imports, broken expectations, or files saved in the wrong place.
+580	Common Pitfalls
+581	These are the mistakes most likely to break imports, validation, or expectations.
+582	Where Templates Belong
+583	When a file looks valid but does not appear in game, path issues are still the first thing to check.
+584	Standard install location
+585	Save Design creates a builder-focused .oetd.json file. Export creates the game-facing .rmg.json file.
+586	Help
+587	Close
+588	Basics
+589	ID
+590	Theme
+591	Guards
+592	Strength
+593	Randomness
+594	Cutoff
+595	Multiplier
+596	Weekly Increment
+597	Diplomacy Modifier
+598	Reaction Distribution
+599	Rules
+600	Roads
+601	Footholds
+602	Hold City
+603	Natural Expansion
+604	Match Adjacent Neutral Castles
+605	Neutral Castles as Ruins
+606	Resources %
+607	Structures %
+608	Guarded Value
+609	Guarded Value / Area
+610	Unguarded Value
+611	Unguarded Value / Area
+612	Resources Value
+613	Resources Value / Area
+614	Guarded Pool
+615	Unguarded Pool
+616	Resources Pool
+617	Blank
+618	Clear this field
+619	Apply an opinionated identity bundle before any lower-level tuning.
+620	These presets combine map shape, rule flags, and pressure settings to mimic broad reference families. You can still adjust the lower-level controls afterward, but specialized formats such as encounter-hole maps should be treated as generator-assisted starting points rather than guaranteed in-game replicas.
+621	Single Hero
+622	Locks the map into a start-hero format with hiring banned and a one-hero cap
+623	Blitz-Like
+624	Small, fast-contact layout with stricter guard pressure and lighter economy
+625	Jebus-Like Objective
+626	Hub-centered city-hold contest with a jackpot-style middle
+627	Anarchy-Like
+628	Chaotic shared-web format with encounter holes and volatile routes
+629	PvE 1v2
+630	Three-player survival lane with one human-style start facing two opponents
+631	PvE 1v4
+632	Five-player pressure map with isolated starts, more neutrals, and natural expansion room
+633	PvE 1v7
+634	Large eight-player survival format with a broad shared web and long progression
+635	Islands
+636	Water-heavy ring map with portal support for sea-separated starts
+637	Deep Water
+638	Even stronger water identity with wider seas and more portal dependence
+639	Peaceful Economy
+640	Economic growth map with delayed contact and softer early guards
+641	Ascetic Survival
+642	Sparse, high-pressure duel with fewer resources and stronger neutral resistance
+643	Two Towns
+644	Duel preset where each player start begins with two city slots
+645	Hub Treasury
+646	Rich center-hub contest without forcing a City Hold win condition
+647	The display name for your template and the default filename when exporting.
+648	This is what players see in the map selection screen. Use a descriptive name like \"Two Player Duel\" or \"4P Ring of Fire\".
+649	1v1 template with two spawn zones facing each other
+650	Four spawns arranged in a ring with shared neutral zones
+651	Players race to capture and hold a central city
+652	Top-level game mode string written to the exported template.
+653	Most current examples use Classic. Keep imported custom values if you need to preserve a template variant exactly, or switch it deliberately when testing a different mode.
+654	Default mode used by the shipped example templates
+655	Reference-style mode used by specialized single-hero competitive templates
+656	Arena
+657	Example custom value when experimenting with alternate top-level modes
+658	Useful when preserving a hand-authored competitive template mode string
+659	The exact number of players and player start zones in the template.
+660	Changing this adds or removes spawn zones and keeps player assignments to one spawn per player.
+661	Horizontal map size in game tiles.
+662	Sizes snap to multiples of 16. Smaller maps (128) create tight, fast-paced games. Larger maps (240) suit 4+ players with room for exploration. Official templates cap at 240.
+663	128 tiles \u2014 tight maps for fast 1v1 games
+664	Standard
+665	160 tiles \u2014 balanced size for most player counts
+666	240 tiles \u2014 spacious maps for 4+ players or exploration-heavy games
+667	Vertical map size in game tiles.
+668	Keep equal to width for standard square maps. Rectangular maps (e.g. 240\u00d7128) are experimental and may cause layout issues.
+669	Starting hero cap before castle bonuses.
+670	This is how many heroes a player can have at game start. Castles can raise this limit further (see Hero Count Increment). Example: set to 3 for fast games, or 5 for multi-front play.
+671	Fast
+672	3 heroes \u2014 constrains early expansion for faster games
+673	4 heroes \u2014 standard starting cap used in most templates
+674	5 heroes \u2014 allows more scouting and multi-front play from the start
+675	The absolute maximum number of heroes a player can have.
+676	This is the hard ceiling no matter how many castles you own. A lower cap (6) keeps armies focused; a higher cap (12) enables epic late-game with many armies on the map.
+677	Tight
+678	6 heroes max \u2014 keeps late-game army count low and focused
+679	8 heroes max \u2014 standard ceiling for balanced games
+680	Epic
+681	12 heroes max \u2014 enables large-scale late-game with many armies
+682	Extra hero cap gained per castle owned.
+683	Each castle a player owns raises their hero limit by this amount. Set to 0 for a fixed cap, or 2 for strong snowball where capturing cities quickly translates to more armies.
+684	No bonus \u2014 hero cap stays fixed regardless of castles owned
+685	+1 per castle \u2014 rewards expansion with gradual army growth
+686	Castle-heavy
+687	+2 per castle \u2014 strong snowball from capturing cities
+688	Default biome strategy for zones without explicit overrides.
+689	\"Faction Matched\" makes each zone's terrain match its city's faction (e.g. Necropolis gets Deathland). \"Mixed\" adds visual variety. Individual zones can still override this.
+690	Faction
+691	Each zone's terrain matches the faction of its main city
+692	Mixed
+693	Zones get a mix of terrain types for visual variety
+694	Random
+695	Terrain is randomized per zone with no faction correlation
+696	How a player wins the game.
+697	\"Classic\" = defeat all opponents. \"City Hold\" = capture and hold a specific city for X days. \"Tournament\" enables competitive restrictions. Most casual templates use Classic.
+698	Standard victory \u2014 defeat all opponents to win
+699	Hold a designated city for a set number of days
+700	Competitive ruleset with tournament-specific restrictions
+701	Days a city must be held to win in City Hold mode.
+702	Only relevant when City Hold victory is enabled. 3 days forces aggressive defense, while 10 days demands sustained map control. The standard is 6 days.
+703	3 days \u2014 aggressive games where the hold city must be defended quickly
+704	6 days \u2014 gives opponents time to mount a counter-attack
+705	10 days \u2014 extended hold period demanding sustained map control
+706	XP percentage applied to Faction Laws rewards.
+707	100% keeps the default pacing. Lower values slow law-based progression, while higher values make Faction Laws more influential across the map.
+708	Low
+709	75% \u2014 softer faction-law progression
+710	100% \u2014 baseline rule pacing
+711	High
+712	125% \u2014 faster faction-law progression
+713	XP percentage applied to Astrology rewards.
+714	100% keeps astrology at normal strength. Lower values reduce its impact, while higher values make astrology-related progression arrive sooner.
+715	75% \u2014 gentler astrology progression
+716	100% \u2014 standard astrology pacing
+717	125% \u2014 stronger astrology progression
+718	Global hero movement bonus written through gameRules.bonuses.
+719	The builder emits this as the movementBonus parameter in the global bonuses array. Keep 0 to preserve current template pacing, or raise it to accelerate large-map movement.
+720	0 \u2014 preserve current generator output
+721	Moderate
+722	5 \u2014 noticeable global movement boost
+723	10 \u2014 fast global movement pacing
+724	Grace period before a player loses after their starting city falls.
+725	Short values make capture-town pressure immediate. Higher values create more comeback room after an early breach.
+726	Sudden
+727	1 day \u2014 almost immediate elimination pressure
+728	3 days \u2014 standard grace period
+729	Forgiving
+730	7 days \u2014 allows broader recovery windows
+731	Eliminate a player when they lose their starting city.
+732	Adds a sudden-death element: if an opponent captures your starting city, you're out. Great for aggressive templates where early defense matters.
+733	Off
+734	Losing your starting city does not eliminate you
+735	On
+736	Losing your starting city immediately eliminates you
+737	Eliminate a player when their starting hero dies.
+738	Adds high stakes to your main hero: losing them means losing the game. Creates a tense dynamic where protecting your starter is critical.
+739	Losing your starting hero does not eliminate you
+740	Losing your starting hero immediately eliminates you
+741	Prevent players from hiring extra heroes beyond their starting roster and cap rules.
+742	This writes the dedicated gameRules.heroHireBan flag. Useful for scenario-like or tightly competitive templates where hero chaining should be restricted.
+743	false \u2014 preserve current generator behavior
+744	true \u2014 disable extra hero hiring
+745	Enable the global encounter-holes rule without editing raw JSON.
+746	This controls the top-level gameRules.encounterHoles toggle. Use each zone's Rules tab for per-zone encounter-hole counts.
+747	true \u2014 enable the global encounter-holes toggle
+748	Zone name used as the orientation anchor for the generated variant.
+749	Leave this as the first zone for the current manual-builder default, or use an imported zone name when preserving a hand-authored template.
+750	Minimum base rotation angle for this map variant.
+751	The manual-builder default is 45, matching current exports.
+752	Maximum base rotation angle for this map variant.
+753	How much random rotation can be applied around the base angle.
+754	Use 0 for predictable manual layouts. Imported generated templates may use 360.
+755	Fixed
+756	0 \u2014 preserve the current manual-builder output
+757	Full
+758	360 \u2014 allow full rotation variance
+759	Step size for random rotation choices.
+760	Use 0 with fixed orientation, or a divisor of 360 for generated-style rotations.
+761	Corner rounding for the generated map border.
+762	0 preserves the current square-corner manual-builder output.
+763	Width of the obstacle band around the map edge.
+764	The current default is 3. Higher values create a thicker impassable edge.
+765	JSON noise array for obstacle border variation.
+766	Use an array of objects with numeric amp and freq fields, for example [{\"amp\":1,\"freq\":12}].
+767	Width of the water band around the map edge.
+768	0 preserves the current manual-builder output. Higher values add a visible water border.
+769	JSON noise array for water border variation.
+770	Water terrain type written to the map border settings.
+771	The current default is \"water grass\".
+772	Preserve the current manual-builder output
+773	How many days pass before Gladiator Arena battles begin.
+774	Use shorter delays for aggressive duel templates and longer delays when players need more time to build toward their champion fight.
+775	14 days \u2014 arena battles begin early
+776	30 days \u2014 current builder default
+777	Late
+778	45 days \u2014 gives more setup time before arena battles
+779	How often Gladiator Arena battle days are counted.
+780	Smaller values make arena pressure arrive more frequently. Larger values spread the arena cadence out.
+781	Frequent
+782	2 days \u2014 tight arena cadence
+783	3 days \u2014 current builder default
+784	Sparse
+785	5 days \u2014 slower arena cadence
+786	First day on which the opening tournament battle happens.
+787	This sets how long players get before the first announced tournament round resolves.
+788	7 days \u2014 rapid competitive schedule
+789	14 days \u2014 current builder default
+790	Slow
+791	21 days \u2014 more buildup before round one
+792	Days between later tournament rounds.
+793	Use lower intervals to keep tournament pressure constant, or higher intervals to leave larger recovery windows between rounds.
+794	4 days \u2014 fast repeat rounds
+795	7 days \u2014 current builder default
+796	Wide
+797	10 days \u2014 more breathing room between rounds
+798	How many wins are needed to finish the tournament.
+799	Lower values resolve quickly. Higher values create longer best-of style tournament sequences.
+800	1 point \u2014 single deciding round
+801	2 points \u2014 current builder default
+802	3 points \u2014 extended series
+803	Make neutral cities near a player match that player's faction.
+804	If a neutral zone connects to exactly one player, its city will be the same faction as that player's start. This makes nearby neutral cities more useful to capture early.
+805	Neutral castles choose from the default neutral faction list
+806	Single-player adjacent neutral castles match the adjacent player's faction
+807	Place neutral-zone castles as rebuildable ruins.
+808	Neutral zones still reserve the same castle slots and roads, but their city objects become ruins with an open faction list. City Hold targets remain cities.
+809	Neutral castle slots generate as cities
+810	Neutral castle slots generate as ruins with player-chosen factions
+811	A unique identifier for this zone in the template.
+812	Used by connections and content rules to reference this zone. Convention: \"Spawn-1\" for player starts, \"Neutral-3\" for contested areas, \"Hub\" for central zones.
+813	Naming convention for player starting zones (Spawn-1, Spawn-2, ...)
+814	Naming convention for contested neutral zones
+815	Central zone connecting multiple paths
+816	Determines what the zone generates \u2014 cities, heroes, and content profiles.
+817	\"Spawn\" places a city and starting hero for a player. \"Neutral\" generates unowned content with guards. \"Hub\" is a connecting zone, typically central with high-value rewards.
+818	Player starting zone \u2014 generates a city and starting hero
+819	Unowned zone with content and guards to fight over
+820	Central connecting zone, typically with high-value content
+821	Which player owns this spawn zone.
+822	Only applies to Spawn zones. Each player number (1\u20138) should appear exactly once. Neutral and Hub zones don't have an owner.
+823	Assign to Player 1
+824	Assign to Player 2
+825	Assign to Player 4 (for 4-player templates)
+826	Preset difficulty profile for neutral zones.
+827	Changing this resets the zone's content pools, guard strength, biome, and layout to match the chosen profile. Example: \"Low\" for buffer zones near spawns, \"High\" for late-game treasure areas.
+828	Weak guards and sparse rewards \u2014 early-game buffer zones
+829	Moderate guards and rewards \u2014 mid-game contested areas
+830	Strong guards and rich rewards \u2014 late-game objectives
+831	How many cities to place in this zone.
+832	Spawn zones need at least 1 city. City Hold target zones also need one. Set to 0 for pure terrain/content zones with no city.
+833	No city \u2014 zone has content and terrain only
+834	One city \u2014 standard for spawn and hold-city zones
+835	Double
+836	Two cities \u2014 extra city for large zones or special layouts
+837	Terrain biome for this specific zone.
+838	Overrides the global terrain theme. \"Faction Matched\" uses the zone's city faction. Or force a specific biome like Grass, Snow, Sand, Lava, or Deathland.
+839	Terrain matches the faction of this zone's main city
+840	Grass
+841	Force grassland terrain for this zone
+842	Snow
+843	Force snow terrain for this zone
+844	Controls the physical layout of obstacles, lakes, roads, and pickups.
+845	\"Spawn\" = open with clear paths from city. \"Treasure\" = dense obstacles funneling toward guarded rewards. \"Center\" = symmetric for hub zones. \"Side\" = elongated for edge zones.
+846	Open layout with clear paths from the starting city
+847	Side
+848	Elongated layout suited for zones along map edges
+849	Dense layout with obstacles funneling toward guarded rewards
+850	Center
+851	Symmetric layout designed for central hub zones
+852	Where the crossroads anchor point sits within the zone (0\u20131).
+853	0 places the crossroads at the zone edge near connections (most common). 0.5 centers it. 1 pushes it to the far interior.
+854	Outer
+855	0 \u2014 crossroads at the zone edge, close to connections
+856	Mid
+857	0.5 \u2014 crossroads centered within the zone
+858	Far
+859	1 \u2014 crossroads at the far interior of the zone
+860	Area multiplier that scales this zone's footprint.
+861	Larger values (1.6x) give more room for content and roads \u2014 good for hubs. Smaller values (0.75x) create tighter zones with less open space.
+862	Compact
+863	0.75x \u2014 tighter zone with less open space between content
+864	1x \u2014 standard zone size
+865	1.6x \u2014 spacious zone for hub areas or high content counts
+866	Advanced JSON biome selector for terrain painting.
+867	Leave blank to use the terrain dropdown above. For custom behavior, use JSON like {\"type\": \"MatchMainObject\"} to match the city's faction or {\"type\": \"FromList\", \"args\": [\"Grass\", \"Snow\"]} to randomly pick.
+868	Match city
+869	Terrain biome matches this zone's main city faction
+870	Match zone
+871	Terrain biome matches the zone's terrain theme setting
+872	Randomly pick either Grass or Snow biome
+873	Advanced JSON biome selector for content placement visuals.
+874	Controls which biome textures appear around placed content objects. Leave blank to inherit from zone terrain. Same JSON format as Zone Biome.
+875	Content visuals match this zone's main city faction
+876	Content visuals match the zone's terrain theme setting
+877	Randomly pick either Sand or Lava biome for content
+878	Advanced JSON biome selector for meta objects like roads.
+879	Controls biome textures for roads and placement helpers. Leave blank to inherit defaults. Same JSON format as Zone Biome.
+880	Meta objects match this zone's main city faction
+881	Meta objects match the zone's terrain theme setting
+882	Deathland
+883	Force Deathland biome for roads and meta objects
+884	Scales how many resource pickups appear in this zone.
+885	100% is standard. Lower values (75%) create resource-scarce zones that force players to fight. Higher values (150%) are good for spawn zones where early income matters.
+886	75% \u2014 fewer resources, suitable for buffer or contested zones
+887	100% \u2014 standard resource density
+888	Rich
+889	150% \u2014 abundant resources, good for spawn zones
+890	Scales how many buildings and structures appear in this zone.
+891	100% is standard. Lower values create more open terrain. Higher values (140%) fill the zone with structures \u2014 good for treasure zones players must explore thoroughly.
+892	75% \u2014 fewer structures, more open terrain
+893	100% \u2014 standard structure density
+894	140% \u2014 dense structures, good for treasure zones
+895	Total budget for guarded structures before map-size scaling.
+896	This controls how much guarded content (banks, pandoras, stat boosters, etc.) is placed. Example: 120k for light side zones, 480k for major objectives packed with rewards.
+897	120k \u2014 light guarded content for side zones or early-game areas
+898	240k \u2014 standard guarded content for neutral zones
+899	480k \u2014 heavy guarded content for high-value objectives
+900	Density of guarded content \u2014 budget per unit of zone area.
+901	Higher values pack more guarded encounters into available space. 1000/area = spread out, 3000/area = tightly packed. Works together with the total budget above.
+902	1000/area \u2014 spread out guarded encounters
+903	2000/area \u2014 balanced density for most zones
+904	3000/area \u2014 tightly packed guarded encounters
+905	Total budget for free (unguarded) pickups before map-size scaling.
+906	These are rewards players can grab without fighting. Low values (25k) force combat; high values (80k) give generous freebies, good for spawn zones.
+907	25k \u2014 minimal free pickups, forces players to fight guards
+908	50k \u2014 standard free pickup budget
+909	80k \u2014 generous free pickups for spawn or exploration zones
+910	Density of free pickups \u2014 budget per unit of zone area.
+911	Keep lower than guarded density so players are incentivized to fight guards rather than just collect free items.
+912	200/area \u2014 scattered free pickups
+913	400/area \u2014 standard free pickup density
+914	620/area \u2014 dense free pickups near starting areas
+915	Total budget for resource pickups and mines before map-size scaling.
+916	Controls the zone's economic value. 30k for resource-poor zones that force early aggression; 90k for rich zones with diverse mines and strong income.
+917	Poor
+918	30k \u2014 low resource income, forces early aggression
+919	55k \u2014 balanced resource income for neutral zones
+920	90k \u2014 high resource income for spawn or key economy zones
+921	Density of resource content \u2014 budget per unit of zone area.
+922	Higher values place more mines and resource piles per area. Use 240/area for sparse zones or 600/area for packed economy zones.
+923	240/area \u2014 sparse resource spots
+924	420/area \u2014 standard resource density
+925	600/area \u2014 packed resource spots for economy zones
+926	Guaranteed dwelling count for this zone.
+927	Controls how many random-hire dwelling entries are written into this zone's generated mandatory content. Use Dwelling Settings for low/high tier mixes or asset-backed specific random hires. Content pools can still add additional random hire locations independently.
+928	No guaranteed dwellings in this zone
+929	One guaranteed dwelling, matching current generated output
+930	Three guaranteed dwellings for creature-heavy zones
+931	Content pool IDs used when generating guarded encounters.
+932	One pool ID per line. Pools define what rewards can appear behind guards \u2014 items, pandora boxes, hire locations, banks, stat boosters, and magic shrines. Higher tiers (T4/T5) give more powerful rewards.
+933	Tier 2 pools \u2014 items, pandoras, hires, banks, stats, magic for early-game zones
+934	Tier 3 pools \u2014 same categories at mid-game power level
+935	Tier 4+5 pools \u2014 powerful late-game content for high-value zones
+936	Content pool IDs used for free (unguarded) pickups.
+937	One pool ID per line. Similar to guarded pools but these rewards have no guards. Use lower tiers near spawns and higher tiers in dangerous zones.
+938	Tier 2 unguarded \u2014 free pickups at early-game power level
+939	Tier 3 unguarded \u2014 free pickups at mid-game power level
+940	Tier 4+5 unguarded \u2014 powerful free pickups for rich zones
+941	Content pool ID controlling which mines and resources appear.
+942	\"Poor\" = basic mines and limited gold. \"Medium\" = standard mine variety. \"Rich\" = diverse mines and strong income generation.
+943	Low-tier resource pool \u2014 basic mines and limited gold
+944	Mid-tier resource pool \u2014 standard mine variety
+945	High-tier resource pool \u2014 diverse mines and strong income
+946	Preset rules that prevent too many objects from appearing in this zone.
+947	These built-in presets keep neutral areas from being overfilled with rewards, buildings, and pickups. Most templates can leave this alone unless a zone should use the same object-count rules as a specific player border.
+948	Standard Neutral
+949	Default object-count preset for a neutral area
+950	Between P1 and P2
+951	Use the preset for the neutral area between Player 1 and Player 2
+952	Every Player Border
+953	Add every player-to-player neutral area preset
+954	Scales how tough neutral guards are in this zone.
+955	100% is baseline. 75% makes guards easier (good near spawns for early clearing). 150% creates dangerous zones requiring larger armies.
+956	Soft
+957	75% \u2014 weaker guards, easier to clear early
+958	100% \u2014 standard guard strength
+959	Hard
+960	150% \u2014 stronger guards requiring bigger armies
+961	How much randomness is applied to guard strength.
+962	Lower = more predictable and competitive (2% for tournaments). Higher = more variance and surprises (25% for casual play where unpredictable encounters add excitement).
+963	2% \u2014 very consistent guards, minimal RNG for competitive play
+964	5% \u2014 slight variation while staying predictable
+965	Swingy
+966	25% \u2014 high guard variance, less predictable encounters
+967	Rewards below this value may skip guard placement.
+968	Low-value content under this threshold can appear unguarded. A higher cutoff (5000) leaves more content unguarded; a lower cutoff (1000) ensures almost everything has guards.
+969	1000 \u2014 only the cheapest rewards skip guards
+970	2000 \u2014 standard cutoff, most content gets guards
+971	Strict
+972	5000 \u2014 generous cutoff, more content left unguarded
+973	Base multiplier applied to all guard strength in this zone.
+974	1x is standard for spawn zones. 1.4x makes a moderately harder neutral zone. 1.8x creates tough late-game areas. Stacks with weekly increment growth.
+975	1x \u2014 base guard strength, typical for starting zones
+976	1.4x \u2014 moderately tougher guards for neutral zones
+977	1.8x \u2014 strong guards for late-game or high-value zones
+978	How much guards grow stronger each in-game week.
+979	Guards get tougher over time by this percentage per week. 10% rewards early clearing; 35% punishes players who wait too long to explore.
+980	10% weekly growth \u2014 slow scaling, rewards early clearing
+981	20% weekly growth \u2014 moderate pressure to clear on time
+982	35% weekly growth \u2014 guards ramp fast, punishes late exploration
+983	Affects how hostile neutral creatures are to diplomacy attempts.
+984	-1 = very hostile (hard to negotiate). 0 = baseline behavior. Negative values make it harder to recruit or bribe neutral stacks.
+985	-1 \u2014 diplomacy penalty, neutrals are hostile and harder to negotiate with
+986	-0.5 \u2014 slight diplomacy penalty, standard difficulty
+987	0 \u2014 no modifier, neutrals have baseline diplomacy behavior
+988	Six comma-separated weights controlling guard aggression behavior.
+989	The six values control reaction probabilities from passive to aggressive. Example: \"60, 20, 10, 10, 2, 0\" = mostly friendly (spawn zones). \"0, 10, 10, 20, 10, 0\" = aggressive (dangerous zones).
+990	Mostly friendly \u2014 60% passive, low aggression for starting areas
+991	Evenly distributed \u2014 no passive guards, balanced aggression
+992	Skewed aggressive \u2014 heavier mid-aggression for dangerous zones
+993	Whether roads are generated in this zone.
+994	Roads connect content and zone exits, making travel faster. Disable for wilderness zones where you want slower, more exploratory gameplay.
+995	No roads generated in this zone
+996	Generate roads connecting content and zone exits
+997	Place remote foothold content for forward bases.
+998	Footholds let players establish presence in distant zones. Enable for neutral zones where you want to encourage forward expansion into enemy territory.
+999	No foothold content placed in this zone
+1000	Place remote footholds for forward bases in enemy territory
+1001	Designate this zone's city as the City Hold target.
+1002	Only one zone can be the hold target. Required when City Hold victory is enabled. The zone must have at least one city (castleCount \u2265 1).
+1003	This zone's city is not the hold target
+1004	Designate this zone's city as the City Hold target
+1005	Treat this neutral zone as a player's natural expansion.
+1006	The zone must connect to exactly one spawn zone. Its first city will match that player's starting faction, and additional cities match the first city.
+1007	This zone is a normal neutral zone
+1008	Match this zone's castles to its adjacent spawn player
+1009	Match this neutral zone's castles to its one adjacent spawn zone.
+1010	Only applies when the zone connects to exactly one spawn zone. The first city matches that spawn's faction and additional cities match the first city.
+1011	This zone keeps normal neutral castle factions
+1012	Make this neutral zone's castle slots rebuildable ruins.
+1013	Only applies to neutral zones. The zone keeps the same castle count and road anchors, but city main objects become ruins with an open faction list. City Hold targets remain cities.
+1014	This zone's castle slots generate as cities
+1015	This zone's castle slots generate as ruins
+1016	Whether to write per-zone encounter-hole settings.
+1017	Enable this only for zones that need explicit encounter-hole counts. Leaving it off omits encounterHolesSettings from exported zones.
+1018	Omit zone-level encounter-hole settings
+1019	Write affected and two-hole encounter counts for this zone
+1020	Number of encounters affected by the zone's encounter-hole rule.
+1021	This writes zone.encounterHolesSettings.affectedEncounters when encounter-hole settings are enabled for the zone.
+1022	No affected encounters
+1023	Light
+1024	A small number of affected encounters
+1025	Heavy
+1026	More encounters affected by the rule
+1027	Number of affected encounters that use two holes.
+1028	This writes zone.encounterHolesSettings.twoHoleEncounters when encounter-hole settings are enabled for the zone.
+1029	No two-hole encounters
+1030	Some
+1031	A few two-hole encounters
+1032	Many
+1033	More two-hole encounters
+1034	Enable weekly growth for random-hire unit counts in this zone.
+1035	This writes zone.randomHireEnableWeeklyUnitIncrement only after you explicitly toggle it. Leave untouched to preserve the builder's default output.
+1036	Explicitly disable weekly random-hire growth
+1037	Enable weekly random-hire growth
+1038	Whether to write an initial random-hire unit increment for this zone.
+1039	Enable this when the zone needs a fixed starting increment. Leaving it off omits randomHireInitialUnitIncrement from exported zones.
+1040	Unset
+1041	Omit the initial increment field
+1042	Set
+1043	Write a numeric initial increment
+1044	Initial unit increment for random-hire content in this zone.
+1045	This writes zone.randomHireInitialUnitIncrement once the initial-increment option is enabled.
+1046	No initial increment
+1047	Small starting increment
+1048	Larger starting increment
+1049	A unique name for this connection between two zones.
+1050	Used internally by the template. Convention: \"Path-1-3\" for a path between Spawn-1 and Neutral-3.
+1051	Connection between Spawn-1 and Neutral-3
+1052	Connection between Neutral-3 and Spawn-2
+1053	Connection leading to the central hub zone
+1054	The source zone for this connection.
+1055	For direct paths this is just one endpoint. For portal links, travel is from this zone to the To zone.
+1056	The destination zone for this connection.
+1057	For portal links, add a second reverse portal if heroes should be able to travel back.
+1058	How the two zones are linked \u2014 physical path, teleporter, or spatial adjacency.
+1059	\"Direct\" = walkable path between zones. \"Portal\" = one-way teleporter from From to To. Use two opposite portal connections for return travel. \"Proximity\" = zones are adjacent but no explicit path or validation.
+1060	Direct
+1061	Physical path between zones \u2014 validated for walkability
+1062	Portal
+1063	One-way teleporter link from From to To \u2014 validated but no terrain path
+1064	Proximity
+1065	Zones are spatially adjacent \u2014 no path or validation
+1066	How tough the guards are at this connection's border.
+1067	Controls the combat encounter when crossing between zones. 5k = passable early game. 30k = mid-game army needed. 120k = late-game boss gate.
+1068	5k \u2014 light guard, passable early in the game
+1069	30k \u2014 standard border guard requiring a mid-game army
+1070	Boss
+1071	120k \u2014 powerful gate guard blocking access until late game
+1072	Generate a road along this connection.
+1073	Creates a road between the two connected zones for faster travel. Both zones must have roads enabled for the road to appear.
+1074	No road along this connection
+1075	Generate a road between the connected zones
+1076	Override which zone owns or anchors the guard encounter for this connection.
+1077	Leave this blank to keep the builder's default inference. Set it explicitly when an asymmetric manual layout needs the guard tied to a different zone.
+1078	Weekly scaling applied to this connection's guard strength.
+1079	Leave blank to keep the current generated default for ordinary direct and portal links. Set a value when you want this guard to scale faster or slower over time.
+1080	Current generator default for manual direct and portal links
+1081	Flat
+1082	No weekly scaling
+1083	Steep
+1084	Faster weekly scaling
+1085	Per-connection guard randomization factor.
+1086	Use this when a border or portal guard should vary independently from the surrounding zone guards. Leave blank to use the connection's normal behavior.
+1087	Stable
+1088	No randomization
+1089	Moderate variation
+1090	Large guard variance
+1091	Optional shared group id for matching related guard encounters.
+1092	Leave blank to keep the builder's generated group name. Set a custom value when multiple links should share the same guard matching group.
+1093	Raw JSON placement rules for the portal entrance in the source zone.
+1094	This first iteration accepts a JSON array of placement-rule objects. Invalid JSON stays local in the textarea and will not overwrite the design.
+1095	Raw JSON placement rules for the portal entrance in the destination zone.
+1096	Spell IDs to ban from the generated match.
+1097	Writes top-level globalBans.magics. Use the spell picker for wiki-backed spell art or add custom IDs when needed.
+1098	Legacy generator settings files are no longer supported. Import a release .oetd.json design file or .rmg.json template.
+1099	Template name is required.
+1100	Player count must be an integer from 2 to 8.
+1101	Designs need 2 to 8 player start zones.
+1102	Templates support at most 48 zones.
+1103	Zone names must be unique.
+1104	Zone ids must be unique.
+1105	Connection names must be unique.
+1106	Every zone needs a name.
+1107	Every connection needs a name.
+1108	Map dimensions are required.
+1109	Spawn player numbers must be integers from 1 to 8.
+1110	Spawn player numbers must be unique.
+1111	Hero cap settings are required.
+1112	City Hold days is required.
+1113	Map orientation has incomplete numeric settings.
+1114	Map border has incomplete numeric settings.
+1115	Map dimensions must be at least 80x80.
+1116	Map dimensions must be divisible by 16.
+1117	Obstacle noise must be a JSON array of objects with numeric amp and freq values.
+1118	Water noise must be a JSON array of objects with numeric amp and freq values.
+1119	Water type is required.
+1120	Zone layouts must be a list.
+1121	Zone layout names must be unique.
+1122	Every zone layout needs a name.
+1123	Content count limits must be a list.
+1124	Content count limit names must be unique.
+1125	Every content count limit needs a name.
+1126	Mandatory content must be a list.
+1127	Mandatory content group names must be unique.
+1128	Every mandatory content group needs a name.
+1129	City Hold requires exactly one hold-city zone.
+1130	The hold-city zone must contain at least one city.
+1131	Tournament direct and portal connections must keep every zone attached to a player lane.
+1132	Direct and portal connections must connect every zone.
+1133	Official examples top out at 240x240. Larger or rectangular maps are experimental.
+1134	Fix the builder errors before editing JSON; the editor is showing an outdated snapshot.
+1135	Discard unsynced JSON edits?
+1136	The JSON editor has changes that have not been applied to the builder yet. Continue and discard those JSON edits?
+1137	Discard JSON edits
+1138	Discard unsaved changes?
+1139	The current builder design has unsaved changes. Continue and discard those changes?
+1140	Discard changes
+1141	214x214 is a suspicious size that has been observed to generate and then crash on load.
+1142	City Hold requires at least one real City main object.
+1143	City Hold requires exactly one City with holdCityWinCon: true.
+1144	Smaller maps create earlier contact and should be retested for guard scaling and objective pressure.
+1145	Larger maps can delay pressure and may require objective or reward pacing adjustments.
+1146	High-tier reward density is elevated, but the late-game guard scaling still looks low.
+1147	If logs crash before checksum output, the template likely generated invalid data. If logs reach checksum output first, generation likely succeeded and the failure is probably load or conversion related. Missing icon spam in Player.log is usually noise unless it mentions a custom object.
+1148	Custom
+1149	Free For All
+1150	King of the Hill
+1151	Empire Builder
+1152	Chaos
+1153	Quick
+1154	Competitive
+1155	Casual
+1156	High Resource
+1157	Low Resource
+1158	Balanced
+1159	Safe Lanes
+1160	Open Conflict
+1161	Chokepoints
+1162	Many Routes
+1163	Portal Heavy
+1164	Road Heavy
+1165	Road Light
+1166	Artifact Rich
+1167	Resource Rich
+1168	Creature Heavy
+1169	Town Focused
+1170	Treasure Sparse
+1171	High Risk High Reward
+1172	Faction Matched
+1173	Desert
+1174	Lava
+1175	Swamp
+1176	Defeat all enemies
+1177	Capture town
+1178	Gladiator Arena
+1179	Initial hero cap cannot be greater than max hero cap.
+1180	Map dimensions must be at least 96x96.
+1181	Generated templates support at most 32 zones.
+1182	Tournament mode requires exactly 2 players.
+1183	City Hold needs a hub, triangle center, or at least one neutral zone.
+1184	Random portals are enabled, but max portal connections is 0.
+1185	Player isolation may be impossible without neutral zones or a hub.
+1186	Pocket Dimension
+1187	Light Gate
+1188	Town Portal
+1189	Dimension Door
+1190	Shadow Form
+1191	Invalid RMG template: expected top-level JSON object.
+1192	Invalid RMG template: required field \"name\" must be a non-empty string.
+1193	Invalid RMG template: required field \"sizeX\" must be a finite positive number.
+1194	Invalid RMG template: required field \"sizeZ\" must be a finite positive number.
+1195	Invalid RMG template: field \"variants\" must be an array when present.
+1196	Neutral ruins
+1197	Cities
+1198	Hold city
+1199	This zone is marked as the City Hold objective.
+1200	Natural expansion
+1201	Neutral city faction can match an adjacent spawn.
+1202	No roads
+1203	Road generation is disabled inside this zone.
+1204	No footholds
+1205	Remote foothold content is disabled for this zone.
+1206	Biome override
+1207	One or more biome selectors are customized.
+1208	Standard size
+1209	Brutal guards
+1210	Tough guards
+1211	Light guards
+1212	Normal guards
+1213	Resource heavy
+1214	Rich resources
+1215	Resource light
+1216	Normal resources
+1217	Structure dense
+1218	Sparse structures
+1219	Normal structures

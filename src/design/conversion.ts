@@ -6,7 +6,7 @@ import { applyNeutralCastleRuinsToZone } from "../generator/topologyVariantBuild
 import { normalizeBoardZonePositions } from "../boardSlots.ts";
 import { createDefaultSettings } from "../settings.ts";
 import { matchZoneBiomeSelector, terrainSelector } from "../terrain.ts";
-import { parseRmgTemplate, type BiomeSelector, type Bonus, type Border, type Connection, type ContentCountLimit, type ContentItem, type ContentPlacementRule, type GlobalBans, type JsonValue, type MainObject, type MandatoryContentGroup, type NeutralZoneQuality, type NoiseEntry, type Orientation, type RmgTemplate, type TerrainTheme, type ValidationResult, type ValueOverride, type Zone, type ZoneLayout } from "../types.ts";
+import { parseRmgTemplate, type BiomeSelector, type Bonus, type Border, type Connection, type ContentCountLimit, type ContentItem, type ContentPlacementRule, type GlobalBans, type JsonValue, type MainObject, type MandatoryContentGroup, type NeutralZoneQuality, type NoiseEntry, type Orientation, type RmgTemplate, type TerrainTheme, type ValidationResult, type ValueOverride, type Zone, type ZoneLayout, type WinConditions, type GameRules, type TournamentRules } from "../types.ts";
 import {
   cloneSelector,
   clampPoint,
@@ -34,6 +34,8 @@ import {
   type TemplateDesign
 } from "./model.ts";
 import { validateDesign } from "./validation.ts";
+import { rulesFromTemplateArrays } from "../tournament.ts";
+import { applySimpleSettingsToConnection, applySimpleSettingsToZone, isDefaultSimpleSettings, normalizeSimpleSettings } from "./simpleSettings.ts";
 import { uniqueNearestSpawnName } from "./zoneOwnership.ts";
 
 export type ReleaseImportStrategy = "design_file" | "rmg_template";
@@ -199,6 +201,12 @@ export function designToTemplate(design: TemplateDesign, options: DesignToTempla
     }
     return templateConnection;
   });
+
+  const simpleSettings = normalizeSimpleSettings(design.simpleSettings);
+  if (!isDefaultSimpleSettings(simpleSettings)) {
+    zones.forEach((zone) => applySimpleSettingsToZone(zone, simpleSettings));
+    connections.forEach((connection) => applySimpleSettingsToConnection(connection, simpleSettings));
+  }
 
   const settings = createDefaultSettings();
   settings.templateName = design.templateName;
@@ -542,13 +550,7 @@ export function templateToDesign(template: RmgTemplate): TemplateDesign {
       daysDelayStart: winConditions?.gladiatorArenaDaysDelayStart ?? gameRules?.gladiatorArenaDaysDelayStart ?? defaults.gladiatorArenaRules.daysDelayStart,
       countDay: winConditions?.gladiatorArenaCountDay ?? gameRules?.gladiatorArenaCountDay ?? defaults.gladiatorArenaRules.countDay
     },
-    tournamentRules: {
-      enabled: winConditions?.tournament ?? gameRules?.tournamentRules ?? defaults.tournamentRules.enabled,
-      firstTournamentDay: inferFirstTournamentDay(winConditions?.tournamentDays, winConditions?.tournamentAnnounceDays, defaults.tournamentRules.firstTournamentDay),
-      interval: inferTournamentInterval(winConditions?.tournamentDays, winConditions?.tournamentAnnounceDays, defaults.tournamentRules.interval),
-      pointsToWin: winConditions?.tournamentPointsToWin ?? defaults.tournamentRules.pointsToWin,
-      saveArmy: winConditions?.tournamentSaveArmy ?? defaults.tournamentRules.saveArmy
-    },
+    tournamentRules: importTournamentRules(winConditions, gameRules, defaults.tournamentRules),
     orientation: importOrientation(variant?.orientation, zones[0]?.name ?? defaults.orientation.zeroAngleZone),
     border: importBorder(variant?.border),
     zoneLayouts: cloneZoneLayouts(template.zoneLayouts ?? defaults.zoneLayouts),
@@ -1127,6 +1129,28 @@ function inferMovementBonus(bonuses: Bonus[] | Bonus | undefined, fallback: numb
   if (value === undefined) return fallback;
   const parsed = Number(value);
   return Number.isFinite(parsed) ? Math.trunc(parsed) : fallback;
+}
+
+function importTournamentRules(
+  winConditions: WinConditions | undefined,
+  gameRules: GameRules | undefined,
+  defaults: TournamentRules
+): TournamentRules {
+  const pointsToWin = winConditions?.tournamentPointsToWin ?? defaults.pointsToWin;
+  const rules: TournamentRules = {
+    enabled: winConditions?.tournament ?? gameRules?.tournamentRules ?? defaults.enabled,
+    firstTournamentDay: inferFirstTournamentDay(winConditions?.tournamentDays, winConditions?.tournamentAnnounceDays, defaults.firstTournamentDay),
+    interval: inferTournamentInterval(winConditions?.tournamentDays, winConditions?.tournamentAnnounceDays, defaults.interval),
+    pointsToWin,
+    saveArmy: winConditions?.tournamentSaveArmy ?? defaults.saveArmy
+  };
+  const inferred = rulesFromTemplateArrays(winConditions?.tournamentAnnounceDays, winConditions?.tournamentDays, pointsToWin);
+  // Schedules the quick mode can reproduce stay in quick mode; anything else keeps its exact per-round days.
+  if (inferred && inferred.scheduleMode === "rounds") {
+    rules.scheduleMode = inferred.scheduleMode;
+    rules.rounds = inferred.rounds;
+  }
+  return rules;
 }
 
 // Battle i happens on tournamentAnnounceDays[i] + tournamentDays[i]. Exports announce on day 1 and on the day after the

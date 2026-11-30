@@ -8,6 +8,7 @@ import { Dialog, DialogContent, ScrollArea } from "@/components/ui/radix";
 import { RmgJsonEditor } from "@/components/builder/RmgJsonEditor";
 import { Alert, ConfigField, currentJsonDraft, formatJsonInput, formatNumberInput, jsonDraftBase, parseJsonInput, parseNumberInput, removeIndexedDrafts, type JsonTextDraft } from "@/components/builder/formHelpers";
 
+import { t } from "@/i18n";
 export function LayoutProfilesDialog({
   open,
   onOpenChange,
@@ -186,16 +187,16 @@ export function LayoutProfilesPanel({
     <>
       <div className="dialog-heading">
         <div>
-          <h3>Layout Profiles</h3>
-          <p>Edit the named top-level zoneLayouts blocks referenced by zones.</p>
+          <h3>{t("Layout Profiles")}</h3>
+          <p>{t("Edit the named top-level zoneLayouts blocks referenced by zones.")}</p>
         </div>
-        <Button type="button" variant="gold" onClick={addProfile}><CirclePlus size={16} />Add Profile</Button>
+        <Button type="button" variant="gold" onClick={addProfile}><CirclePlus size={16} />{t("Add Profile")}</Button>
       </div>
         <ScrollArea className="content-limits-dialog__scroll">
-          {design.zoneLayouts.length === 0 ? <div className="empty-state">No layout profiles yet.</div> : null}
+          {design.zoneLayouts.length === 0 ? <div className="empty-state">{t("No layout profiles yet.")}</div> : null}
           {design.zoneLayouts.length > 0 ? (
             <div className="content-limits-dialog__layout">
-              <nav className="content-limit-list" aria-label="Layout profiles">
+              <nav className="content-limit-list" aria-label={t("Layout profiles")}>
                 {design.zoneLayouts.map((profile, profileIndex) => (
                   <button
                     key={profileIndex}
@@ -205,43 +206,43 @@ export function LayoutProfilesPanel({
                     onClick={() => setSelectedProfileIndex(profileIndex)}
                   >
                     <span>{profile.name}</span>
-                    <small>{profile.elevationModes?.length ?? 0} elevation modes</small>
+                    <small>{profile.elevationModes?.length ?? 0}{t(" elevation modes")}</small>
                   </button>
                 ))}
               </nav>
               {selectedProfile && selectedIndex >= 0 ? (
                 <article key={selectedIndex} className="content-limit-group">
                   <div className="connection-title">
-                    <ConfigField configKey="zoneLayout.name" label="Layout Name">
+                    <ConfigField configKey="zoneLayout.name" label={t("Layout Name")}>
                       <Input value={selectedProfile.name} onChange={(event) => updateProfileName(selectedIndex, event.currentTarget.value)} />
                     </ConfigField>
-                    <Button type="button" size="sm" variant="danger" disabled={design.zoneLayouts.length <= 1} onClick={() => deleteProfile(selectedIndex)}><Trash2 size={14} />Delete</Button>
+                    <Button type="button" size="sm" variant="danger" disabled={design.zoneLayouts.length <= 1} onClick={() => deleteProfile(selectedIndex)}><Trash2 size={14} />{t("Delete")}</Button>
                   </div>
                   <div className="form-grid form-grid--two">
-                    <ConfigField configKey="zoneLayout.obstaclesFill" label="Obstacles Fill">
+                    <ConfigField configKey="zoneLayout.obstaclesFill" label={t("Obstacles Fill")}>
                       <Input type="number" step="0.01" value={formatNumberInput(selectedProfile.obstaclesFill)} onChange={(event) => updateProfile(selectedIndex, (profile) => { profile.obstaclesFill = parseNumberInput(event.currentTarget.value); })} />
                     </ConfigField>
-                    <ConfigField configKey="zoneLayout.obstaclesFillVoid" label="Obstacles Fill Void">
+                    <ConfigField configKey="zoneLayout.obstaclesFillVoid" label={t("Obstacles Fill Void")}>
                       <Input type="number" step="0.01" value={formatNumberInput(selectedProfile.obstaclesFillVoid)} onChange={(event) => updateProfile(selectedIndex, (profile) => { profile.obstaclesFillVoid = parseNumberInput(event.currentTarget.value); })} />
                     </ConfigField>
                   </div>
                   <div className="form-grid form-grid--two">
-                    <ConfigField configKey="zoneLayout.lakesFill" label="Lakes Fill">
+                    <ConfigField configKey="zoneLayout.lakesFill" label={t("Lakes Fill")}>
                       <Input type="number" step="0.01" value={formatNumberInput(selectedProfile.lakesFill)} onChange={(event) => updateProfile(selectedIndex, (profile) => { profile.lakesFill = parseNumberInput(event.currentTarget.value); })} />
                     </ConfigField>
-                    <ConfigField configKey="zoneLayout.minLakeArea" label="Min Lake Area">
+                    <ConfigField configKey="zoneLayout.minLakeArea" label={t("Min Lake Area")}>
                       <Input type="number" step="1" value={formatNumberInput(selectedProfile.minLakeArea)} onChange={(event) => updateProfile(selectedIndex, (profile) => { profile.minLakeArea = parseNumberInput(event.currentTarget.value); })} />
                     </ConfigField>
                   </div>
                   <div className="form-grid form-grid--two">
-                    <ConfigField configKey="zoneLayout.elevationClusterScale" label="Elevation Cluster Scale">
+                    <ConfigField configKey="zoneLayout.elevationClusterScale" label={t("Elevation Cluster Scale")}>
                       <Input type="number" step="0.001" value={formatNumberInput(selectedProfile.elevationClusterScale)} onChange={(event) => updateProfile(selectedIndex, (profile) => { profile.elevationClusterScale = parseNumberInput(event.currentTarget.value); })} />
                     </ConfigField>
-                    <ConfigField configKey="zoneLayout.roadClusterArea" label="Road Cluster Area">
+                    <ConfigField configKey="zoneLayout.roadClusterArea" label={t("Road Cluster Area")}>
                       <Input type="number" step="1" value={formatNumberInput(selectedProfile.roadClusterArea)} onChange={(event) => updateProfile(selectedIndex, (profile) => { profile.roadClusterArea = parseNumberInput(event.currentTarget.value); })} />
                     </ConfigField>
                   </div>
-                  <ConfigField configKey="zoneLayout.elevationModes" label="Elevation Modes JSON">
+                  <ConfigField configKey="zoneLayout.elevationModes" label={t("Elevation Modes JSON")}>
                     <RmgJsonEditor
                       ariaLabel="Elevation Modes JSON editor"
                       className="rmg-json-editor--mini"
@@ -249,8 +250,8 @@ export function LayoutProfilesPanel({
                       onChange={(value) => updateElevationModes(selectedIndex, value)}
                     />
                   </ConfigField>
-                  {elevationDraft?.error ? <Alert tone="danger">Elevation Modes JSON: {elevationDraft.error}</Alert> : null}
-                  <ConfigField configKey="zoneLayout.guardedEncounterResourceFractions" label="Guarded Encounter Fractions JSON">
+                  {elevationDraft?.error ? <Alert tone="danger">{t("Elevation Modes JSON: ")}{elevationDraft.error}</Alert> : null}
+                  <ConfigField configKey="zoneLayout.guardedEncounterResourceFractions" label={t("Guarded Encounter Fractions JSON")}>
                     <RmgJsonEditor
                       ariaLabel="Guarded Encounter Fractions JSON editor"
                       className="rmg-json-editor--mini"
@@ -258,8 +259,8 @@ export function LayoutProfilesPanel({
                       onChange={(value) => updateGuardedFractions(selectedIndex, value)}
                     />
                   </ConfigField>
-                  {guardedFractionsDraft?.error ? <Alert tone="danger">Guarded Encounter Fractions JSON: {guardedFractionsDraft.error}</Alert> : null}
-                  <ConfigField configKey="zoneLayout.ambientPickupDistribution" label="Ambient Pickup Distribution JSON">
+                  {guardedFractionsDraft?.error ? <Alert tone="danger">{t("Guarded Encounter Fractions JSON: ")}{guardedFractionsDraft.error}</Alert> : null}
+                  <ConfigField configKey="zoneLayout.ambientPickupDistribution" label={t("Ambient Pickup Distribution JSON")}>
                     <RmgJsonEditor
                       ariaLabel="Ambient Pickup Distribution JSON editor"
                       className="rmg-json-editor--mini"
@@ -267,7 +268,7 @@ export function LayoutProfilesPanel({
                       onChange={(value) => updateAmbientDistribution(selectedIndex, value)}
                     />
                   </ConfigField>
-                  {ambientDraft?.error ? <Alert tone="danger">Ambient Pickup Distribution JSON: {ambientDraft.error}</Alert> : null}
+                  {ambientDraft?.error ? <Alert tone="danger">{t("Ambient Pickup Distribution JSON: ")}{ambientDraft.error}</Alert> : null}
                 </article>
               ) : null}
             </div>

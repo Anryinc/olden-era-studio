@@ -6,6 +6,7 @@ import { Dialog, DialogContent } from "@/components/ui/radix";
 import { RmgJsonEditor } from "@/components/builder/RmgJsonEditor";
 import { Alert, ConfigField, formatJsonInput, parseJsonInput } from "@/components/builder/formHelpers";
 
+import { t } from "@/i18n";
 interface JsonDraft {
   value: string;
   error?: string;
@@ -76,12 +77,12 @@ export function ContentLibraryPanel({
     <>
       <div className="dialog-heading">
         <div>
-          <h3>Advanced Content Library</h3>
-          <p>Edit expert-level top-level contentPools and contentLists blocks as JSON arrays.</p>
+          <h3>{t("Advanced Content Library")}</h3>
+          <p>{t("Edit expert-level top-level contentPools and contentLists blocks as JSON arrays.")}</p>
         </div>
       </div>
         <div className="content-library-dialog__grid">
-          <ConfigField configKey="template.contentPools" label="Content Pools JSON">
+          <ConfigField configKey="template.contentPools" label={t("Content Pools JSON")}>
             <RmgJsonEditor
               ariaLabel="Content Pools JSON editor"
               className="rmg-json-editor--compact"
@@ -89,7 +90,7 @@ export function ContentLibraryPanel({
               onChange={(value) => setContentPoolsDraft({ value })}
             />
           </ConfigField>
-          <ConfigField configKey="template.contentLists" label="Content Lists JSON">
+          <ConfigField configKey="template.contentLists" label={t("Content Lists JSON")}>
             <RmgJsonEditor
               ariaLabel="Content Lists JSON editor"
               className="rmg-json-editor--compact"
@@ -98,11 +99,11 @@ export function ContentLibraryPanel({
             />
           </ConfigField>
         </div>
-        {contentPoolsDraft.error ? <Alert tone="danger">Content Pools JSON: {contentPoolsDraft.error}</Alert> : null}
-        {contentListsDraft.error ? <Alert tone="danger">Content Lists JSON: {contentListsDraft.error}</Alert> : null}
+        {contentPoolsDraft.error ? <Alert tone="danger">{t("Content Pools JSON: ")}{contentPoolsDraft.error}</Alert> : null}
+        {contentListsDraft.error ? <Alert tone="danger">{t("Content Lists JSON: ")}{contentListsDraft.error}</Alert> : null}
         <div className="dialog-actions">
-          <Button type="button" variant="ghost" onClick={onClose}>Cancel</Button>
-          <Button type="button" variant="blue" onClick={handleApply}>Apply</Button>
+          <Button type="button" variant="ghost" onClick={onClose}>{t("Cancel")}</Button>
+          <Button type="button" variant="blue" onClick={handleApply}>{t("Apply")}</Button>
         </div>
     </>
   );

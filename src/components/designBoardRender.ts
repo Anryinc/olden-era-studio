@@ -14,6 +14,7 @@ import {
 import type { PreviewDesign, PreviewDesignConnection, PreviewDesignZone } from "@/community/previewDesign";
 import type { DesignZone } from "@/design";
 import type { Point } from "@/types";
+import { t } from "@/i18n";
 import { zoneHintStyle } from "@/zoneHints";
 
 export interface BoardZoneColor {
@@ -172,7 +173,7 @@ export function renderSchematicBoardPlaceholder(
   ctx.font = "600 14px system-ui, sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText("Preview unavailable", width / 2, height / 2);
+  ctx.fillText(t("Preview unavailable"), width / 2, height / 2);
 }
 
 function drawBoardBackground(

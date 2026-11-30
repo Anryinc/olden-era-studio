@@ -159,12 +159,24 @@ export interface GladiatorArenaRules {
   countDay: number;
 }
 
+export interface TournamentRound {
+  /** Day the round is announced (tournamentAnnounceDays[i]). */
+  announceDay: number;
+  /** Days from the announcement to the battle (tournamentDays[i]). Battle day = announceDay + daysToBattle. */
+  daysToBattle: number;
+}
+
+export type TournamentScheduleMode = "interval" | "rounds";
+
 export interface TournamentRules {
   enabled: boolean;
   firstTournamentDay: number;
   interval: number;
   pointsToWin: number;
   saveArmy: boolean;
+  /** "interval" (default): first battle + fixed interval. "rounds": explicit per-round schedule. */
+  scheduleMode?: TournamentScheduleMode;
+  rounds?: TournamentRound[];
 }
 
 type JsonScalar = string | number | boolean | null;

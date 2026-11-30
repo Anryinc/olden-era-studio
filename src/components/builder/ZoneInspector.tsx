@@ -17,6 +17,8 @@ import {
   NumberListTextarea
 } from "@/components/builder/formHelpers";
 
+import { t } from "@/i18n";
+import { setZoneCastleCount } from "@/design/simpleSettings";
 export function ZoneInspector({
   zone,
   onDuplicate,
@@ -64,8 +66,8 @@ export function ZoneInspector({
   if (!zone) {
     return (
       <Card className="inspector-card">
-        <CardHeader><CardTitle>Zone Inspector</CardTitle></CardHeader>
-        <CardContent><div className="empty-state">Add a zone to begin.</div></CardContent>
+        <CardHeader><CardTitle>{t("Zone Inspector")}</CardTitle></CardHeader>
+        <CardContent><div className="empty-state">{t("Add a zone to begin.")}</div></CardContent>
       </Card>
     );
   }
@@ -74,8 +76,8 @@ export function ZoneInspector({
     <Card className="inspector-card">
       <CardHeader>
         <div>
-          <CardTitle>Zone Inspector</CardTitle>
-          <CardDescription>Selected zone configuration.</CardDescription>
+          <CardTitle>{t("Zone Inspector")}</CardTitle>
+          <CardDescription>{t("Selected zone configuration.")}</CardDescription>
         </div>
         <RoleBadge role={zone.role} />
       </CardHeader>
@@ -89,12 +91,11 @@ export function ZoneInspector({
             </span>
           </div>
           <div className="selected-title__actions">
-            <Button type="button" size="sm" variant="blue" disabled={duplicateDisabled} title={duplicateDisabled ? duplicateDisabledReason : undefined} onClick={() => onDuplicate(zone.id)}><Copy size={14} />Duplicate</Button>
-            <Button type="button" size="sm" variant="danger" onClick={() => onDelete(zone.id)}><Trash2 size={14} />Delete</Button>
+            <Button type="button" size="sm" variant="blue" disabled={duplicateDisabled} title={duplicateDisabled ? duplicateDisabledReason : undefined} onClick={() => onDuplicate(zone.id)}><Copy size={14} />{t("Duplicate")}</Button>
+            <Button type="button" size="sm" variant="danger" onClick={() => onDelete(zone.id)}><Trash2 size={14} />{t("Delete")}</Button>
             {transferTargetOptions.length > 0 ? (
               <Button type="button" size="sm" variant="default" onClick={() => setTransferDialogOpen(true)}>
-                <ArrowRightLeft size={14} />Transfer
-              </Button>
+                <ArrowRightLeft size={14} />{t("Transfer")}</Button>
             ) : null}
           </div>
         </div>
@@ -105,36 +106,30 @@ export function ZoneInspector({
             type="button"
             className={`analysis-tab-btn ${activeTab === "general" ? "active" : ""}`}
             onClick={() => setActiveTab("general")}
-          >
-            General
-          </button>
+          >{t("General")}</button>
           <button
             type="button"
             className={`analysis-tab-btn ${activeTab === "guardsRules" ? "active" : ""}`}
             onClick={() => setActiveTab("guardsRules")}
-          >
-            Guards &amp; Rules
-          </button>
+          >{t("Guards & Rules")}</button>
           <button
             type="button"
             className={`analysis-tab-btn ${activeTab === "content" ? "active" : ""}`}
             onClick={() => setActiveTab("content")}
-          >
-            Content
-          </button>
+          >{t("Content")}</button>
         </div>
 
         {/* Sections holding typed drafts are keyed by zone so a draft never carries over to the next selected zone. */}
         {activeTab === "general" && (
           <div className="tab-pane">
             <div className="zone-general-grid" key={`${zone.id}:general`}>
-              <ConfigField configKey="zone.name" label="Name" className="zone-general-grid__wide">
+              <ConfigField configKey="zone.name" label={t("Name")} className="zone-general-grid__wide">
                 <Input value={zone.name} onChange={(event) => {
                   const value = event.currentTarget.value;
                   onUpdate((draft) => { draft.name = value; });
                 }} />
               </ConfigField>
-              <ConfigField configKey="zone.role" label="Role">
+              <ConfigField configKey="zone.role" label={t("Role")}>
                 <NativeSelect value={zone.role} onChange={(event) => {
                   const value = event.currentTarget.value as DesignZoneRole;
                   onUpdate((draft) => {
@@ -154,7 +149,7 @@ export function ZoneInspector({
                   {["Spawn", "Neutral", "Hub"].map((value) => <option key={value} value={value}>{value}</option>)}
                 </NativeSelect>
               </ConfigField>
-              <ConfigField configKey="zone.quality" label="Quality">
+              <ConfigField configKey="zone.quality" label={t("Quality")}>
                 <NativeSelect value={zone.quality} onChange={(event) => {
                   const value = event.currentTarget.value as DesignZone["quality"];
                   onUpdate((draft) => {
@@ -166,27 +161,27 @@ export function ZoneInspector({
                   {["Low", "Medium", "High"].map((value) => <option key={value} value={value}>{value}</option>)}
                 </NativeSelect>
               </ConfigField>
-              <ConfigField configKey="zone.player" label="Player">
+              <ConfigField configKey="zone.player" label={t("Player")}>
                 <SteppedValueSlider min={1} max={8} disabled={zone.role !== "Spawn"} value={zone.player ?? 1} onChange={(event) => {
                   onUpdate((draft) => { draft.player = Number(event.currentTarget.value); });
                 }} />
               </ConfigField>
-              <ConfigField configKey="zone.castleCount" label="Castles">
+              <ConfigField configKey="zone.castleCount" label={t("Castles")}>
                 <SteppedValueSlider min={0} max={8} value={zone.castleCount} onChange={(event) => {
-                  onUpdate((draft) => { draft.castleCount = Number(event.currentTarget.value); });
+                  onUpdate((draft) => { setZoneCastleCount(draft, Number(event.currentTarget.value)); });
                 }} />
               </ConfigField>
-              <ConfigField configKey="zone.size" label="Size">
+              <ConfigField configKey="zone.size" label={t("Size")}>
                 <SteppedValueSlider min={0.25} max={3} step={0.05} value={zone.size} onChange={(event) => {
                   onUpdate((draft) => { draft.size = Number(event.currentTarget.value); });
                 }} />
               </ConfigField>
-              <ConfigField configKey="zone.crossroadsPosition" label="Crossroads">
+              <ConfigField configKey="zone.crossroadsPosition" label={t("Crossroads")}>
                 <SteppedValueSlider min={0} max={1} step={0.01} value={zone.crossroadsPosition} onChange={(event) => {
                   onUpdate((draft) => { draft.crossroadsPosition = Number(event.currentTarget.value); });
                 }} />
               </ConfigField>
-              <ConfigField configKey="zone.terrainTheme" label="Terrain">
+              <ConfigField configKey="zone.terrainTheme" label={t("Terrain")}>
                 <NativeSelect value={zone.terrainTheme} onChange={(event) => {
                   const value = event.currentTarget.value as DesignZone["terrainTheme"];
                   onUpdate((draft) => {
@@ -199,7 +194,7 @@ export function ZoneInspector({
                   {terrainOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
                 </NativeSelect>
               </ConfigField>
-              <ConfigField configKey="zone.layout" label="Layout" className="zone-general-grid__wide">
+              <ConfigField configKey="zone.layout" label={t("Layout")} className="zone-general-grid__wide">
                 <NativeSelect value={zone.layout} onChange={(event) => {
                   const value = event.currentTarget.value;
                   onUpdate((draft) => { draft.layout = value; });
@@ -210,24 +205,24 @@ export function ZoneInspector({
             </div>
 
             <div className="dialog-section" style={{ marginTop: "12px" }} key={`${zone.id}:biomes`}>
-              <h3 className="dialog-section__heading">Biome Overrides</h3>
-              <BiomeField label="Zone Biome" value={zone.zoneBiome} onChange={(value) => onUpdate((draft) => { draft.zoneBiome = value; })} />
-              <BiomeField label="Content Biome" value={zone.contentBiome} onChange={(value) => onUpdate((draft) => { draft.contentBiome = value; })} />
-              <BiomeField label="Meta Objects Biome" value={zone.metaObjectsBiome} onChange={(value) => onUpdate((draft) => { draft.metaObjectsBiome = value; })} />
+              <h3 className="dialog-section__heading">{t("Biome Overrides")}</h3>
+              <BiomeField label={t("Zone Biome")} value={zone.zoneBiome} onChange={(value) => onUpdate((draft) => { draft.zoneBiome = value; })} />
+              <BiomeField label={t("Content Biome")} value={zone.contentBiome} onChange={(value) => onUpdate((draft) => { draft.contentBiome = value; })} />
+              <BiomeField label={t("Meta Objects Biome")} value={zone.metaObjectsBiome} onChange={(value) => onUpdate((draft) => { draft.metaObjectsBiome = value; })} />
             </div>
 
             <div className="checks checks--vertical zone-inspector-checks" style={{ marginTop: "12px", marginBottom: "12px" }}>
-              <CheckField checked={zone.roads} onCheckedChange={(checked) => onUpdate((draft) => { draft.roads = checked; })}>Generate roads in this zone</CheckField>
-              <CheckField checked={zone.footholds} onCheckedChange={(checked) => onUpdate((draft) => { draft.footholds = checked; })}>Include remote foothold content</CheckField>
-              <CheckField checked={zone.holdCity} onCheckedChange={(checked) => onUpdate((draft) => { draft.holdCity = checked; })}>Mark as City Hold target</CheckField>
+              <CheckField checked={zone.roads} onCheckedChange={(checked) => onUpdate((draft) => { draft.roads = checked; })}>{t("Generate roads in this zone")}</CheckField>
+              <CheckField checked={zone.footholds} onCheckedChange={(checked) => onUpdate((draft) => { draft.footholds = checked; })}>{t("Include remote foothold content")}</CheckField>
+              <CheckField checked={zone.holdCity} onCheckedChange={(checked) => onUpdate((draft) => { draft.holdCity = checked; })}>{t("Mark as City Hold target")}</CheckField>
               {zone.role === "Neutral" ? (
-                <CheckField checked={zone.naturalExpansion} onCheckedChange={(checked) => onUpdate((draft) => { draft.naturalExpansion = checked; })}>Mark as natural expansion</CheckField>
+                <CheckField checked={zone.naturalExpansion} onCheckedChange={(checked) => onUpdate((draft) => { draft.naturalExpansion = checked; })}>{t("Mark as natural expansion")}</CheckField>
               ) : null}
               {zone.role === "Neutral" ? (
-                <CheckField checked={zone.matchAdjacentNeutralCastleFactions} onCheckedChange={(checked) => onUpdate((draft) => { draft.matchAdjacentNeutralCastleFactions = checked; })}>Match adjacent neutral castles</CheckField>
+                <CheckField checked={zone.matchAdjacentNeutralCastleFactions} onCheckedChange={(checked) => onUpdate((draft) => { draft.matchAdjacentNeutralCastleFactions = checked; })}>{t("Match adjacent neutral castles")}</CheckField>
               ) : null}
               {zone.role === "Neutral" ? (
-                <CheckField checked={zone.neutralCastlesAsRuins} onCheckedChange={(checked) => onUpdate((draft) => { draft.neutralCastlesAsRuins = checked; })}>Make this zone's castles ruins</CheckField>
+                <CheckField checked={zone.neutralCastlesAsRuins} onCheckedChange={(checked) => onUpdate((draft) => { draft.neutralCastlesAsRuins = checked; })}>{t("Make this zone's castles ruins")}</CheckField>
               ) : null}
             </div>
             <MainObjectsEditor zone={zone} onUpdate={onUpdate} />
@@ -237,7 +232,7 @@ export function ZoneInspector({
         {activeTab === "guardsRules" && (
           <div className="tab-pane" key={`${zone.id}:guards`}>
             <div className="dialog-section">
-              <h3 className="dialog-section__heading">Guard Settings</h3>
+              <h3 className="dialog-section__heading">{t("Guard Settings")}</h3>
               <NumberGrid zone={zone} fields={[
                 ["neutralStackStrengthPercent", "Guard Strength %", 25, 300],
                 ["guardRandomizationPercent", "Guard Random %", 0, 50],
@@ -247,7 +242,7 @@ export function ZoneInspector({
                 ["diplomacyModifier", "Diplomacy Modifier", -5, 5]
               ]} onUpdate={onUpdate} />
               <div style={{ marginTop: "8px" }}>
-                <ConfigField configKey="zone.guardReactionDistribution" label="Guard Reaction Distribution" className="zone-general-grid__wide">
+                <ConfigField configKey="zone.guardReactionDistribution" label={t("Guard Reaction Distribution")} className="zone-general-grid__wide">
                   <NumberListTextarea rows={2} values={zone.guardReactionDistribution} onValuesChange={(value) => {
                     onUpdate((draft) => { draft.guardReactionDistribution = value; });
                   }} />
@@ -255,29 +250,29 @@ export function ZoneInspector({
               </div>
             </div>
             <div className="dialog-section" style={{ marginTop: "12px" }}>
-              <h3 className="dialog-section__heading">Zone Rules</h3>
+              <h3 className="dialog-section__heading">{t("Zone Rules")}</h3>
               <div className="checks checks--vertical" style={{ gap: "6px", marginBottom: "8px" }}>
-                <ConfigField configKey="zone.encounterHolesSettings" label="Encounter Holes">
+                <ConfigField configKey="zone.encounterHolesSettings" label={t("Encounter Holes")}>
                   <CheckField checked={zone.encounterHolesSettings != null} onCheckedChange={(checked) => onUpdate((draft) => {
                     draft.encounterHolesSettings = checked ? {
                       affectedEncounters: draft.encounterHolesSettings?.affectedEncounters ?? 0,
                       twoHoleEncounters: draft.encounterHolesSettings?.twoHoleEncounters ?? 0
                     } : undefined;
-                  })}>Configure encounter holes for this zone</CheckField>
+                  })}>{t("Configure encounter holes for this zone")}</CheckField>
                 </ConfigField>
-                <ConfigField configKey="zone.randomHireEnableWeeklyUnitIncrement" label="Random Hire Growth">
+                <ConfigField configKey="zone.randomHireEnableWeeklyUnitIncrement" label={t("Random Hire Growth")}>
                   <CheckField checked={zone.randomHireEnableWeeklyUnitIncrement === true} onCheckedChange={(checked) => onUpdate((draft) => {
                     draft.randomHireEnableWeeklyUnitIncrement = checked;
-                  })}>Enable weekly random hire unit increment</CheckField>
+                  })}>{t("Enable weekly random hire unit increment")}</CheckField>
                 </ConfigField>
-                <ConfigField configKey="zone.randomHireInitialUnitIncrement" label="Random Hire Initial Increment">
+                <ConfigField configKey="zone.randomHireInitialUnitIncrement" label={t("Random Hire Initial Increment")}>
                   <CheckField checked={zone.randomHireInitialUnitIncrement != null} onCheckedChange={(checked) => onUpdate((draft) => {
                     draft.randomHireInitialUnitIncrement = checked ? (draft.randomHireInitialUnitIncrement ?? 0) : undefined;
-                  })}>Set initial random hire unit increment</CheckField>
+                  })}>{t("Set initial random hire unit increment")}</CheckField>
                 </ConfigField>
               </div>
               <div className="form-grid form-grid--two">
-                <ConfigField configKey="zone.encounterHolesSettings.affectedEncounters" label="Affected Encounters">
+                <ConfigField configKey="zone.encounterHolesSettings.affectedEncounters" label={t("Affected Encounters")}>
                   <SteppedValueSlider min={0} max={100} disabled={zone.encounterHolesSettings == null} value={zone.encounterHolesSettings?.affectedEncounters ?? 0} onChange={(event) => {
                     onUpdate((draft) => {
                       draft.encounterHolesSettings = {
@@ -287,7 +282,7 @@ export function ZoneInspector({
                     });
                   }} />
                 </ConfigField>
-                <ConfigField configKey="zone.encounterHolesSettings.twoHoleEncounters" label="Two-Hole Encounters">
+                <ConfigField configKey="zone.encounterHolesSettings.twoHoleEncounters" label={t("Two-Hole Encounters")}>
                   <SteppedValueSlider min={0} max={100} disabled={zone.encounterHolesSettings == null} value={zone.encounterHolesSettings?.twoHoleEncounters ?? 0} onChange={(event) => {
                     onUpdate((draft) => {
                       draft.encounterHolesSettings = {
@@ -297,7 +292,7 @@ export function ZoneInspector({
                     });
                   }} />
                 </ConfigField>
-                <ConfigField configKey="zone.randomHireInitialUnitIncrementValue" label="Initial Unit Increment">
+                <ConfigField configKey="zone.randomHireInitialUnitIncrementValue" label={t("Initial Unit Increment")}>
                   <SteppedValueSlider min={0} max={100} disabled={zone.randomHireInitialUnitIncrement == null} value={zone.randomHireInitialUnitIncrement ?? 0} onChange={(event) => {
                     onUpdate((draft) => { draft.randomHireInitialUnitIncrement = Number(event.currentTarget.value); });
                   }} />
@@ -310,10 +305,10 @@ export function ZoneInspector({
         {activeTab === "content" && settings && (
           <div className="tab-pane">
             <div className="dialog-section" key={`${zone.id}:density`}>
-              <h3 className="dialog-section__heading">Density &amp; Value</h3>
+              <h3 className="dialog-section__heading">{t("Density & Value")}</h3>
               
               <div className="zone-dwellings-summary">
-                <ConfigField configKey="zone.dwellingCount" label="Dwellings">
+                <ConfigField configKey="zone.dwellingCount" label={t("Dwellings")}>
                   <SteppedValueSlider min={0} max={8} value={zone.dwellingCount} onChange={(event) => {
                     onUpdate((draft) => {
                       draft.dwellingCount = Number(event.currentTarget.value);
@@ -323,19 +318,18 @@ export function ZoneInspector({
                   }} />
                 </ConfigField>
                 <Button type="button" variant="gold" onClick={() => setDwellingSettingsDialogOpen(true)}>
-                  <Castle size={14} />Dwelling Settings
-                </Button>
+                  <Castle size={14} />{t("Dwelling Settings")}</Button>
               </div>
 
-              <div className="dialog-section__subheading zone-dwellings-heading">Configured Dwellings</div>
+              <div className="dialog-section__subheading zone-dwellings-heading">{t("Configured Dwellings")}</div>
               <div className="dwelling-cards-list">
                 {/* Generated low/high-tier dwellings are exported in both modes, so always list them. */}
                 {settings.lowTierCount > 0 && (
                   <div className="dwelling-card-summary">
                     <Home size={14} className="text-gold" />
                     <div className="dwelling-card-summary__body">
-                      <span className="dwelling-card-summary__title">Low-tier</span>
-                      <span className="dwelling-card-summary__count">Count: {settings.lowTierCount}</span>
+                      <span className="dwelling-card-summary__title">{t("Low-tier")}</span>
+                      <span className="dwelling-card-summary__count">{t("Count: ")}{settings.lowTierCount}</span>
                     </div>
                   </div>
                 )}
@@ -343,8 +337,8 @@ export function ZoneInspector({
                   <div className="dwelling-card-summary">
                     <Castle size={14} className="text-gold" />
                     <div className="dwelling-card-summary__body">
-                      <span className="dwelling-card-summary__title">High-tier</span>
-                      <span className="dwelling-card-summary__count">Count: {settings.highTierCount}</span>
+                      <span className="dwelling-card-summary__title">{t("High-tier")}</span>
+                      <span className="dwelling-card-summary__count">{t("Count: ")}{settings.highTierCount}</span>
                     </div>
                   </div>
                 )}
@@ -358,18 +352,18 @@ export function ZoneInspector({
                         <span className="dwelling-card-summary__title" title={entry.title}>
                           {entry.title}
                         </span>
-                        <span className="dwelling-card-summary__count">Count: {entry.count}</span>
+                        <span className="dwelling-card-summary__count">{t("Count: ")}{entry.count}</span>
                       </div>
                     </div>
                   );
                 })}
                 {dwellingCountFromSettings(settings) === 0 && (
-                  <span className="dwelling-card-summary__empty">{settings.mode === "Generated" ? "No generated dwellings." : "No specific dwellings."}</span>
+                  <span className="dwelling-card-summary__empty">{t(settings.mode === "Generated" ? "No generated dwellings." : "No specific dwellings.")}</span>
                 )}
               </div>
 
               <div style={{ marginBottom: "12px" }}>
-                <ConfigField configKey="zone.resourcesValue" label="Resources" className="zone-general-grid__wide">
+                <ConfigField configKey="zone.resourcesValue" label={t("Resources")} className="zone-general-grid__wide">
                   <SteppedValueSlider min={0} max={120000} step={2500} value={zone.resourcesValue} onChange={(event) => {
                     const value = Number(event.currentTarget.value);
                     onUpdate((draft) => { setZoneResourceBudget(draft, value); });
@@ -388,22 +382,22 @@ export function ZoneInspector({
               ]} onUpdate={onUpdate} />
             </div>
             <div className="dialog-section" style={{ marginTop: "12px" }}>
-              <h3 className="dialog-section__heading">Content Pools</h3>
-              <ContentPoolField label="Guarded Content Pool" configKey="zone.guardedContentPool" values={zone.guardedContentPool} onChange={(values) => onUpdate((draft) => { draft.guardedContentPool = values; })} />
-              <ContentPoolField label="Unguarded Content Pool" configKey="zone.unguardedContentPool" values={zone.unguardedContentPool} onChange={(values) => onUpdate((draft) => { draft.unguardedContentPool = values; })} />
-              <ContentPoolField label="Resources Content Pool" configKey="zone.resourcesContentPool" values={zone.resourcesContentPool} onChange={(values) => onUpdate((draft) => { draft.resourcesContentPool = values; })} />
+              <h3 className="dialog-section__heading">{t("Content Pools")}</h3>
+              <ContentPoolField label={t("Guarded Content Pool")} configKey="zone.guardedContentPool" values={zone.guardedContentPool} onChange={(values) => onUpdate((draft) => { draft.guardedContentPool = values; })} />
+              <ContentPoolField label={t("Unguarded Content Pool")} configKey="zone.unguardedContentPool" values={zone.unguardedContentPool} onChange={(values) => onUpdate((draft) => { draft.unguardedContentPool = values; })} />
+              <ContentPoolField label={t("Resources Content Pool")} configKey="zone.resourcesContentPool" values={zone.resourcesContentPool} onChange={(values) => onUpdate((draft) => { draft.resourcesContentPool = values; })} />
             </div>
             <div className="dialog-section" style={{ marginTop: "12px" }}>
-              <h3 className="dialog-section__heading">References</h3>
+              <h3 className="dialog-section__heading">{t("References")}</h3>
               <SidListField
-                label="Mandatory Content"
+                label={t("Mandatory Content")}
                 configKey="zone.mandatoryContent"
                 values={zone.mandatoryContent}
                 options={contentReferenceOptions(mandatoryContentNames, zone.mandatoryContent, "mandatory_content_")}
                 onChange={(values) => onUpdate((draft) => { draft.mandatoryContent = values; })}
               />
               <SidListField
-                label="Content Count Limits"
+                label={t("Content Count Limits")}
                 configKey="zone.contentCountLimits"
                 values={zone.contentCountLimits}
                 options={contentReferenceOptions(contentCountLimitNames, zone.contentCountLimits, "content_limits_")}
@@ -419,13 +413,13 @@ export function ZoneInspector({
         <DialogContent className="transfer-settings-dialog">
           <div className="dialog-heading">
             <div>
-              <DialogTitle>Transfer Settings</DialogTitle>
-              <DialogDescription>Choose a zone to receive this zone's configuration.</DialogDescription>
+              <DialogTitle>{t("Transfer Settings")}</DialogTitle>
+              <DialogDescription>{t("Choose a zone to receive this zone's configuration.")}</DialogDescription>
             </div>
           </div>
-          <ConfigField configKey="zone.transferTarget" label="Target Zone">
+          <ConfigField configKey="zone.transferTarget" label={t("Target Zone")}>
             <NativeSelect
-              aria-label="Transfer settings target"
+              aria-label={t("Transfer settings target")}
               value={transferTargetId}
               onChange={(event) => setTransferTargetId(event.currentTarget.value)}
             >
@@ -435,7 +429,7 @@ export function ZoneInspector({
             </NativeSelect>
           </ConfigField>
           <div className="dialog-actions">
-            <Button type="button" variant="ghost" onClick={() => setTransferDialogOpen(false)}>Cancel</Button>
+            <Button type="button" variant="ghost" onClick={() => setTransferDialogOpen(false)}>{t("Cancel")}</Button>
             <Button
               type="button"
               disabled={!transferTargetId}
@@ -444,8 +438,7 @@ export function ZoneInspector({
                 setTransferDialogOpen(false);
               }}
             >
-              <ArrowRightLeft size={14} />Transfer Settings
-            </Button>
+              <ArrowRightLeft size={14} />{t("Transfer Settings")}</Button>
           </div>
         </DialogContent>
       </Dialog>

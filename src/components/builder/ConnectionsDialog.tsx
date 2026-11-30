@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle, ScrollArea } fro
 import { RmgJsonEditor } from "@/components/builder/RmgJsonEditor";
 import { Alert, CheckField, ConfigField, currentJsonDraft, formatJsonInput, formatNumberInput, jsonDraftBase, parseJsonInput, parseNumberInput, type JsonTextDraft } from "@/components/builder/formHelpers";
 
+import { t } from "@/i18n";
 type PortalRuleField = "from" | "to";
 
 export function ConnectionsDialog({
@@ -93,14 +94,14 @@ export function ConnectionsDialog({
       <DialogContent>
         <div className="dialog-heading">
           <div>
-            <DialogTitle>Connections</DialogTitle>
-            <DialogDescription>Add paths between zones. Portal connections travel one way from From to To; add a reverse portal for return travel.</DialogDescription>
+            <DialogTitle>{t("Connections")}</DialogTitle>
+            <DialogDescription>{t("Add paths between zones. Portal connections travel one way from From to To; add a reverse portal for return travel.")}</DialogDescription>
           </div>
-          <Button type="button" variant="violet" onClick={onAdd}><CirclePlus size={16} />Add Connection</Button>
+          <Button type="button" variant="violet" onClick={onAdd}><CirclePlus size={16} />{t("Add Connection")}</Button>
         </div>
         <ScrollArea className="connection-scroll">
           {design.connections.length === 0 ? (
-            <div className="empty-state">No connections yet.</div>
+            <div className="empty-state">{t("No connections yet.")}</div>
           ) : (
             <div className="dialog-card-grid">
               {design.connections.map((connection) => (
@@ -114,17 +115,17 @@ export function ConnectionsDialog({
                   data-selected={selectedConnectionId === connection.id ? "true" : undefined}
                 >
                   <div className="connection-row__header">
-                    <ConfigField configKey="connection.name" label="Connection Name" className="connection-row__name-field">
-                      <Input value={connection.name} aria-label="Connection name" onChange={(event) => {
+                    <ConfigField configKey="connection.name" label={t("Connection Name")} className="connection-row__name-field">
+                      <Input value={connection.name} aria-label={t("Connection name")} onChange={(event) => {
                         const value = event.currentTarget.value;
                         onUpdate(connection.id, (draft) => { draft.name = value; });
                       }} />
                     </ConfigField>
                     <div className="connection-row__badges">
                       <Badge>{connection.type}</Badge>
-                      <Badge>{Math.round(connection.guardStrength).toLocaleString()} guard</Badge>
+                      <Badge>{Math.round(connection.guardStrength).toLocaleString()}{t(" guard")}</Badge>
                     </div>
-                    <Button type="button" size="sm" variant="danger" onClick={() => onDelete(connection.id)}><Trash2 size={14} />Delete</Button>
+                    <Button type="button" size="sm" variant="danger" onClick={() => onDelete(connection.id)}><Trash2 size={14} />{t("Delete")}</Button>
                   </div>
                   <div
                     className={`connection-visual connection-visual--${connection.type.toLowerCase()} ${connection.road ? "connection-visual--road" : "connection-visual--plain"}`}
@@ -134,19 +135,19 @@ export function ConnectionsDialog({
                     <div className="connection-visual__rail">
                       <span className="connection-visual__line" aria-hidden="true" />
                       <span className="connection-visual__label">
-                        {connection.type === "Portal" ? "Portal jump" : connection.road ? "Road lane" : "Wild lane"}
+                        {t(connection.type === "Portal" ? "Portal jump" : connection.road ? "Road lane" : "Wild lane")}
                       </span>
                     </div>
                     <ConnectionEndpoint name={zoneNameById(connection.to)} role={zoneRoleById(connection.to)} />
                   </div>
-                  <div className="connection-row__quick-toggles" aria-label="Connection quick toggles">
+                  <div className="connection-row__quick-toggles" aria-label={t("Connection quick toggles")}>
                     <button
                       type="button"
                       className="connection-toggle"
                       aria-pressed={connection.road}
                       onClick={() => onUpdate(connection.id, (draft) => { draft.road = !draft.road; })}
                     >
-                      <span>Road</span>
+                      <span>{t("Road")}</span>
                       <strong>{connection.road ? "On" : "Off"}</strong>
                     </button>
                     {connection.type === "Direct" ? (
@@ -156,7 +157,7 @@ export function ConnectionsDialog({
                         aria-pressed={connection.simTurnSquad ?? true}
                         onClick={() => onUpdate(connection.id, (draft) => { draft.simTurnSquad = !(draft.simTurnSquad ?? true); })}
                       >
-                        <span>Sim-turn squad</span>
+                        <span>{t("Sim-turn squad")}</span>
                         <strong>{(connection.simTurnSquad ?? true) ? "On" : "Off"}</strong>
                       </button>
                     ) : null}
@@ -168,12 +169,12 @@ export function ConnectionsDialog({
                         disabled={hasReversePortal(connection)}
                         onClick={() => onAddReversePortal(connection.id)}
                       >
-                        <ArrowRightLeft size={14} />{hasReversePortal(connection) ? "Reverse Portal Exists" : "Add Reverse Portal"}
+                        <ArrowRightLeft size={14} />{t(hasReversePortal(connection) ? "Reverse Portal Exists" : "Add Reverse Portal")}
                       </Button>
                     ) : null}
                   </div>
                   <div className="form-grid form-grid--three">
-                    <ConfigField configKey="connection.from" label="From">
+                    <ConfigField configKey="connection.from" label={t("From")}>
                       <NativeSelect value={connection.from} onChange={(event) => {
                         const value = event.currentTarget.value;
                         onUpdate(connection.id, (draft) => { draft.from = value; });
@@ -181,7 +182,7 @@ export function ConnectionsDialog({
                         {design.zones.map((zone) => <option key={zone.id} value={zone.id}>{zone.name}</option>)}
                       </NativeSelect>
                     </ConfigField>
-                    <ConfigField configKey="connection.to" label="To">
+                    <ConfigField configKey="connection.to" label={t("To")}>
                       <NativeSelect value={connection.to} onChange={(event) => {
                         const value = event.currentTarget.value;
                         onUpdate(connection.id, (draft) => { draft.to = value; });
@@ -189,7 +190,7 @@ export function ConnectionsDialog({
                         {design.zones.map((zone) => <option key={zone.id} value={zone.id}>{zone.name}</option>)}
                       </NativeSelect>
                     </ConfigField>
-                    <ConfigField configKey="connection.type" label="Type">
+                    <ConfigField configKey="connection.type" label={t("Type")}>
                       <NativeSelect value={connection.type} onChange={(event) => {
                         const value = event.currentTarget.value as DesignConnectionType;
                         onUpdate(connection.id, (draft) => { draft.type = value; });
@@ -199,29 +200,29 @@ export function ConnectionsDialog({
                     </ConfigField>
                   </div>
                   <div className="form-grid">
-                    <ConfigField configKey="connection.guardStrength" label="Guard Value">
+                    <ConfigField configKey="connection.guardStrength" label={t("Guard Value")}>
                       <SteppedValueSlider min={0} max={200000} step={1000} value={connection.guardStrength} onChange={(event) => {
                         onUpdate(connection.id, (draft) => { draft.guardStrength = Number(event.currentTarget.value); });
                       }} />
                     </ConfigField>
                   </div>
                   <details className="raw-details">
-                    <summary>Advanced</summary>
+                    <summary>{t("Advanced")}</summary>
                     <div className="form-grid form-grid--three">
-                      <ConfigField configKey="connection.guardZone" label="Guard Zone">
+                      <ConfigField configKey="connection.guardZone" label={t("Guard Zone")}>
                         <NativeSelect value={connection.guardZone ?? ""} onChange={(event) => {
                           const value = event.currentTarget.value;
                           onUpdate(connection.id, (draft) => { draft.guardZone = value || undefined; });
                         }}>
-                          <option value="">Default</option>
+                          <option value="">{t("Default")}</option>
                           {/* A stale name is still exported: show it instead of silently displaying "Default". */}
                           {connection.guardZone && !design.zones.some((zone) => zone.name === connection.guardZone) ? (
-                            <option value={connection.guardZone}>(missing: {connection.guardZone})</option>
+                            <option value={connection.guardZone}>{t("(missing: ")}{connection.guardZone})</option>
                           ) : null}
                           {design.zones.map((zone) => <option key={zone.id} value={zone.name}>{zone.name}</option>)}
                         </NativeSelect>
                       </ConfigField>
-                      <ConfigField configKey="connection.guardWeeklyIncrement" label="Guard Weekly Increment">
+                      <ConfigField configKey="connection.guardWeeklyIncrement" label={t("Guard Weekly Increment")}>
                         <Input
                           type="number"
                           step="0.01"
@@ -231,7 +232,7 @@ export function ConnectionsDialog({
                           }}
                         />
                       </ConfigField>
-                      <ConfigField configKey="connection.guardRandomization" label="Guard Randomization">
+                      <ConfigField configKey="connection.guardRandomization" label={t("Guard Randomization")}>
                         <Input
                           type="number"
                           step="0.01"
@@ -243,7 +244,7 @@ export function ConnectionsDialog({
                       </ConfigField>
                     </div>
                     <div className="form-grid form-grid--two">
-                      <ConfigField configKey="connection.guardMatchGroup" label="Guard Match Group">
+                      <ConfigField configKey="connection.guardMatchGroup" label={t("Guard Match Group")}>
                         <Input
                           value={connection.guardMatchGroup ?? ""}
                           onChange={(event) => {
@@ -259,9 +260,9 @@ export function ConnectionsDialog({
                       </ConfigField>
                     </div>
                     <div className="checks checks--vertical">
-                      <CheckField checked={connection.guardEscape ?? false} onCheckedChange={(checked) => onUpdate(connection.id, (draft) => { draft.guardEscape = checked; })}>Guards can escape</CheckField>
+                      <CheckField checked={connection.guardEscape ?? false} onCheckedChange={(checked) => onUpdate(connection.id, (draft) => { draft.guardEscape = checked; })}>{t("Guards can escape")}</CheckField>
                       {connection.type === "Direct" ? (
-                        <CheckField checked={connection.simTurnSquad ?? true} onCheckedChange={(checked) => onUpdate(connection.id, (draft) => { draft.simTurnSquad = checked; })}>Sim-turn squad</CheckField>
+                        <CheckField checked={connection.simTurnSquad ?? true} onCheckedChange={(checked) => onUpdate(connection.id, (draft) => { draft.simTurnSquad = checked; })}>{t("Sim-turn squad")}</CheckField>
                       ) : null}
                     </div>
                     {connection.type === "Portal" ? (() => {
@@ -270,7 +271,7 @@ export function ConnectionsDialog({
                       return (
                         <>
                           <div className="form-grid form-grid--two">
-                            <ConfigField configKey="connection.portalPlacementRulesFrom" label="Portal Rules From (JSON)">
+                            <ConfigField configKey="connection.portalPlacementRulesFrom" label={t("Portal Rules From (JSON)")}>
                               <RmgJsonEditor
                                 ariaLabel={`Portal Rules From JSON editor for ${connection.name}`}
                                 className="rmg-json-editor--mini"
@@ -278,7 +279,7 @@ export function ConnectionsDialog({
                                 onChange={(value) => updatePortalRules(connection, "from", value)}
                               />
                             </ConfigField>
-                            <ConfigField configKey="connection.portalPlacementRulesTo" label="Portal Rules To (JSON)">
+                            <ConfigField configKey="connection.portalPlacementRulesTo" label={t("Portal Rules To (JSON)")}>
                               <RmgJsonEditor
                                 ariaLabel={`Portal Rules To JSON editor for ${connection.name}`}
                                 className="rmg-json-editor--mini"
@@ -287,8 +288,8 @@ export function ConnectionsDialog({
                               />
                             </ConfigField>
                           </div>
-                          {fromDraft.error ? <Alert tone="danger">Portal Rules From: {fromDraft.error}</Alert> : null}
-                          {toDraft.error ? <Alert tone="danger">Portal Rules To: {toDraft.error}</Alert> : null}
+                          {fromDraft.error ? <Alert tone="danger">{t("Portal Rules From: ")}{fromDraft.error}</Alert> : null}
+                          {toDraft.error ? <Alert tone="danger">{t("Portal Rules To: ")}{toDraft.error}</Alert> : null}
                         </>
                       );
                     })() : null}

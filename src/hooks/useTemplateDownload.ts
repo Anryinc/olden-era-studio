@@ -7,6 +7,7 @@ import type { ValidationResult } from "@/types";
 import type { RmgDiagnosticSummary } from "@/rmgDiagnostics";
 import type { ButtonProps } from "@/components/ui/button";
 
+import { t } from "@/i18n";
 interface PendingConfirmation {
   title: string;
   message: string;
@@ -62,9 +63,9 @@ export function useTemplateDownload({
       }
 
       requestConfirmation({
-        title: "Discard unsaved changes?",
-        message: "The current builder design has unsaved changes. Continue and discard those changes?",
-        confirmLabel: "Discard changes",
+        title: t("Discard unsaved changes?"),
+        message: t("The current builder design has unsaved changes. Continue and discard those changes?"),
+        confirmLabel: t("Discard changes"),
         confirmVariant: "danger",
         onConfirm: action
       });

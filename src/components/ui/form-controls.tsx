@@ -1,8 +1,11 @@
+import { Children } from "react";
 import { ChevronDown } from "lucide-react";
 import * as React from "react";
 import { cn } from "@/lib/utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/radix";
 
+import { t } from "@/i18n";
+import { translateChildren } from "@/i18n/react";
 export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(
   ({ className, ...props }, ref) => <input ref={ref} className={cn("oe-input", className)} {...props} />
 );
@@ -17,11 +20,11 @@ export function HelpIcon({ tooltip, detail }: { tooltip: string; detail?: string
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <span className="oe-help" role="img" aria-label="Help" tabIndex={0}>?</span>
+        <span className="oe-help" role="img" aria-label={t("Help")} tabIndex={0}>?</span>
       </TooltipTrigger>
       <TooltipContent className="oe-tooltip--rich">
-        <p className="oe-tooltip__summary">{tooltip}</p>
-        {detail ? <p className="oe-tooltip__detail">{detail}</p> : null}
+        <p className="oe-tooltip__summary">{t(tooltip)}</p>
+        {detail ? <p className="oe-tooltip__detail">{t(detail)}</p> : null}
       </TooltipContent>
     </Tooltip>
   );
@@ -50,7 +53,7 @@ export function Field({
   return (
     <div className={cn("oe-field", className)}>
       <span id={labelId} className="oe-field__label">
-        {label}
+        {translateChildren(label)}
         {help ? <HelpIcon tooltip={help} detail={helpDetail} /> : null}
       </span>
       {content}
@@ -64,7 +67,7 @@ export function NativeSelect(props: React.SelectHTMLAttributes<HTMLSelectElement
   return (
     <div className="oe-select-shell">
       <select className={cn("oe-select", className)} role="combobox" {...rest}>
-        {children}
+        {Children.map(children, (child) => translateChildren(child))}
       </select>
       <span className="oe-select__icon" aria-hidden="true">
         <ChevronDown size={15} />

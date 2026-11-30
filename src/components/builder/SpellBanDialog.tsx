@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/form-controls";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, ScrollArea } from "@/components/ui/radix";
 import { parseLineList } from "@/components/builder/formHelpers";
 
+import { t } from "@/i18n";
 export function SpellBanDialog({
   open,
   onOpenChange,
@@ -64,8 +65,8 @@ export function SpellBanDialog({
       <DialogContent className="spell-ban-dialog">
         <div className="dialog-heading">
           <div>
-            <DialogTitle>Ban Spells</DialogTitle>
-            <DialogDescription>Wiki spell catalog, local spell art, and custom magic IDs.</DialogDescription>
+            <DialogTitle>{t("Ban Spells")}</DialogTitle>
+            <DialogDescription>{t("Wiki spell catalog, local spell art, and custom magic IDs.")}</DialogDescription>
           </div>
           <div className="spell-ban-dialog__count">
             <Ban size={15} />{bannedSpellIds.length}
@@ -74,13 +75,12 @@ export function SpellBanDialog({
         <div className="spell-ban-toolbar">
           <label className="spell-ban-search">
             <Search size={15} aria-hidden="true" />
-            <Input value={query} onChange={(event) => setQuery(event.currentTarget.value)} placeholder="Search spells or IDs" aria-label="Search spells" />
+            <Input value={query} onChange={(event) => setQuery(event.currentTarget.value)} placeholder={t("Search spells or IDs")} aria-label={t("Search spells")} />
           </label>
           <Button type="button" variant="ghost" disabled={bannedSpellIds.length === 0} onClick={() => commitIds([])}>
-            <X size={14} />Clear
-          </Button>
+            <X size={14} />{t("Clear")}</Button>
         </div>
-        <div className="filter-chip-row" aria-label="Spell category filter">
+        <div className="filter-chip-row" aria-label={t("Spell category filter")}>
           {(["All", "Adventure", "Combat"] as const).map((cat) => (
             <button
               key={cat}
@@ -103,13 +103,13 @@ export function SpellBanDialog({
                 addCustomIds();
               }
             }}
-            placeholder="custom_magic_id"
-            aria-label="Custom spell ban ID"
+            placeholder={t("custom_magic_id")}
+            aria-label={t("Custom spell ban ID")}
           />
-          <Button type="button" variant="blue" onClick={addCustomIds}><Plus size={14} />Add ID</Button>
+          <Button type="button" variant="blue" onClick={addCustomIds}><Plus size={14} />{t("Add ID")}</Button>
         </div>
-        <div className="spell-ban-selected" aria-label="Selected banned spells">
-          {bannedSpellIds.length === 0 ? <span>No spell bans selected.</span> : null}
+        <div className="spell-ban-selected" aria-label={t("Selected banned spells")}>
+          {bannedSpellIds.length === 0 ? <span>{t("No spell bans selected.")}</span> : null}
           {selectedCatalogSpells.map((spell) => spell ? (
             <button key={spell.id} type="button" className="spell-ban-chip" onClick={() => toggleSpell(spell.id)} aria-label={`Remove ${spell.title}`}>
               <img src={spell.image} alt="" />

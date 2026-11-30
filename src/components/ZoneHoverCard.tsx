@@ -2,6 +2,7 @@ import type { CSSProperties, JSX } from "react";
 import { createPortal } from "react-dom";
 import { zoneHoverSections } from "@/components/zoneHoverContent";
 import type { DesignZone } from "@/design";
+import { t } from "@/i18n";
 import type { Point } from "@/types";
 
 export interface ZoneHoverState {
@@ -34,7 +35,7 @@ export function ZoneHoverCard({ zone, hover, anchorRect }: ZoneHoverCardProps): 
           <strong>{zone.name}</strong>
           <span>{zone.role} · {zone.quality}</span>
         </div>
-        <span>{zone.castleCount} {zone.neutralCastlesAsRuins && zone.role === "Neutral" ? (zone.castleCount === 1 ? "ruin" : "ruins") : (zone.castleCount === 1 ? "city" : "cities")}</span>
+        <span>{zone.castleCount} {t(zone.neutralCastlesAsRuins && zone.role === "Neutral" ? (zone.castleCount === 1 ? "ruin" : "ruins") : (zone.castleCount === 1 ? "city" : "cities"))}</span>
       </header>
       <div className="zone-hover-card__sections">
         {sections.map((section) => (

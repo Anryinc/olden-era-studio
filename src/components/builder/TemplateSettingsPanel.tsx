@@ -10,7 +10,9 @@ import { HelpIcon, Input, NativeSelect, SteppedValueSlider, Textarea } from "@/c
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/radix";
 import { CheckField, ConfigField } from "@/components/builder/formHelpers";
 import { SpellBanDialog } from "@/components/builder/SpellBanDialog";
+import { TournamentScheduleEditor } from "@/components/builder/TournamentScheduleEditor";
 
+import { t } from "@/i18n";
 export function TemplateSettingsPanel({
   design,
   onGlobal,
@@ -51,8 +53,8 @@ export function TemplateSettingsPanel({
     <Card className="template-settings-card">
       <CardHeader className="template-settings-card__header">
         <div>
-          <CardTitle><FileJson size={17} />Template Settings</CardTitle>
-          <CardDescription>Core output settings for the generated .rmg.json file.</CardDescription>
+          <CardTitle><FileJson size={17} />{t("Template Settings")}</CardTitle>
+          <CardDescription>{t("Core output settings for the generated .rmg.json file.")}</CardDescription>
         </div>
         <div className="resource-icons" aria-hidden="true">
           {["resource-wood", "resource-ore", "resource-crystals", "resource-mercury", "resource-chest"].map((name) => (
@@ -61,68 +63,67 @@ export function TemplateSettingsPanel({
         </div>
       </CardHeader>
       <CardContent className="compact-form template-settings-card__content">
-        <section className="template-settings-card__panel" aria-label="Template identity">
+        <section className="template-settings-card__panel" aria-label={t("Template identity")}>
           <div className="template-settings-card__identity-grid">
             <div className="template-settings-card__field-shell">
-              <ConfigField configKey="global.templateName" label="Template Name" className="template-settings-card__field">
+              <ConfigField configKey="global.templateName" label={t("Template Name")} className="template-settings-card__field">
                 <Input value={design.templateName} onChange={(event) => onGlobal("templateName", event.currentTarget.value)} />
               </ConfigField>
             </div>
             <div className="template-settings-card__field-shell">
-              <ConfigField configKey="global.templateDescription" label="Template Description" className="template-settings-card__field">
+              <ConfigField configKey="global.templateDescription" label={t("Template Description")} className="template-settings-card__field">
                 <Textarea rows={4} value={design.templateDescription} onChange={(event) => onGlobal("templateDescription", event.currentTarget.value)} />
               </ConfigField>
             </div>
           </div>
         </section>
-        <section className="template-settings-card__panel" aria-label="Game setup">
+        <section className="template-settings-card__panel" aria-label={t("Game setup")}>
           <PanelHeading
-            title="Basics & Players"
+            title={t("Basics & Players")}
             icon={<Users size={16} />}
-            help="Core match flow"
-            detail="Pick the top-level game mode, open advanced rules, and tune the player count from one place."
+            help={t("Core match flow")}
+            detail={t("Pick the top-level game mode, open advanced rules, and tune the player count from one place.")}
           />
           <div className="template-settings-card__setup-grid form-grid form-grid--two">
             <div className="template-settings-card__field-shell">
-              <ConfigField configKey="global.gameMode" label="Game Mode" className="template-settings-card__field template-settings-card__field--mode">
+              <ConfigField configKey="global.gameMode" label={t("Game Mode")} className="template-settings-card__field template-settings-card__field--mode">
                 <NativeSelect value={design.gameMode} onChange={(event) => onGlobal("gameMode", event.currentTarget.value)}>
                   {gameModeOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
                 </NativeSelect>
               </ConfigField>
             </div>
             <div className="template-settings-card__field-shell">
-              <ConfigField configKey="global.playerCount" label="Players" className="template-settings-card__field template-settings-card__field--player">
+              <ConfigField configKey="global.playerCount" label={t("Players")} className="template-settings-card__field template-settings-card__field--player">
                 <SteppedValueSlider min={2} max={8} value={design.playerCount} onChange={(event) => onPlayerCount(Number(event.currentTarget.value))} defaultValue={2} badgeColor="gold" />
               </ConfigField>
             </div>
             <Button type="button" variant="blue" className="template-settings-card__rules-button" onClick={() => setRulesDialogOpen(true)}>
-              <Settings2 size={16} />Rules &amp; Victory
-            </Button>
+              <Settings2 size={16} />{t("Rules & Victory")}</Button>
           </div>
         </section>
-        <section className="template-settings-card__panel" aria-label="Map size">
+        <section className="template-settings-card__panel" aria-label={t("Map size")}>
           <PanelHeading
-            title="Dimensions & Size"
+            title={t("Dimensions & Size")}
             icon={<Maximize2 size={16} />}
-            help="Template dimensions"
-            detail="Width and height are written straight into the exported template. Use presets for common competitive sizes or fine-tune with the sliders."
+            help={t("Template dimensions")}
+            detail={t("Width and height are written straight into the exported template. Use presets for common competitive sizes or fine-tune with the sliders.")}
           />
           <div className={`template-settings-card__map-grid form-grid ${design.lockMapDimensions ? "template-settings-card__map-grid--locked" : "form-grid--two template-settings-card__map-grid--unlocked"}`}>
             <div className="template-settings-card__field-shell template-settings-card__dimension">
-              <ConfigField configKey="global.mapWidth" label="Width" className="template-settings-card__field template-settings-card__field--dimension">
+              <ConfigField configKey="global.mapWidth" label={t("Width")} className="template-settings-card__field template-settings-card__field--dimension">
                 <SteppedValueSlider min={96} max={512} step={16} value={design.mapWidth} onChange={(event) => onMapDimension("mapWidth", Number(event.currentTarget.value))} defaultValue={160} badgeColor="gold" />
               </ConfigField>
             </div>
             {!design.lockMapDimensions && (
               <div className="template-settings-card__field-shell template-settings-card__dimension">
-                <ConfigField configKey="global.mapHeight" label="Height" className="template-settings-card__field template-settings-card__field--dimension">
+                <ConfigField configKey="global.mapHeight" label={t("Height")} className="template-settings-card__field template-settings-card__field--dimension">
                   <SteppedValueSlider min={96} max={512} step={16} value={design.mapHeight} onChange={(event) => onMapDimension("mapHeight", Number(event.currentTarget.value))} defaultValue={160} badgeColor="gold" />
                 </ConfigField>
               </div>
             )}
             <div className="template-settings-card__map-actions">
               <div className="checks">
-                <CheckField checked={design.lockMapDimensions} onCheckedChange={onLockMapDimensions}>Lock width and height together</CheckField>
+                <CheckField checked={design.lockMapDimensions} onCheckedChange={onLockMapDimensions}>{t("Lock width and height together")}</CheckField>
               </div>
             </div>
           </div>
@@ -132,53 +133,55 @@ export function TemplateSettingsPanel({
         <DialogContent className="rules-victory-dialog">
           <div className="dialog-heading">
             <div>
-              <DialogTitle>Rules &amp; Victory</DialogTitle>
-              <DialogDescription>Victory conditions, match tuning, terrain defaults, and advanced rules.</DialogDescription>
+              <DialogTitle>{t("Rules & Victory")}</DialogTitle>
+              <DialogDescription>{t("Victory conditions, match tuning, terrain defaults, and advanced rules.")}</DialogDescription>
             </div>
           </div>
           <div className="dialog-section">
             <h3 className="dialog-section__heading">
-              <Trophy size={16} />
-              Game End Conditions
-            </h3>
+              <Trophy size={16} />{t("Game End Conditions")}</h3>
             <div className="form-grid form-grid--three">
-              <ConfigField configKey="global.terrainTheme" label="Terrain Default">
+              <ConfigField configKey="global.terrainTheme" label={t("Terrain Default")}>
                 <NativeSelect value={design.terrainTheme} onChange={(event) => onGlobal("terrainTheme", event.currentTarget.value as TemplateDesign["terrainTheme"])}>
                   {terrainOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
                 </NativeSelect>
               </ConfigField>
-              <ConfigField configKey="global.victoryCondition" label="Victory">
+              <ConfigField configKey="global.victoryCondition" label={t("Victory")}>
                 <NativeSelect value={design.gameEndConditions.victoryCondition} onChange={(event) => onGameEnd("victoryCondition", event.currentTarget.value)}>
-                  {[...victoryOptions, { value: "win_condition_6", label: "Tournament" }].map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+                  {[...victoryOptions, { value: "win_condition_6", label: t("Tournament") }].map((option) => (
+                    <option key={option.value} value={option.value} disabled={option.value === "win_condition_6" && design.playerCount !== 2 && design.gameEndConditions.victoryCondition !== "win_condition_6"}>
+                      {option.label}{option.value === "win_condition_6" && design.playerCount !== 2 ? t(" (2 players only)") : ""}
+                    </option>
+                  ))}
                 </NativeSelect>
               </ConfigField>
               {showCityHoldDays ? (
-                <ConfigField configKey="global.cityHoldDays" label="City Hold Days">
+                <ConfigField configKey="global.cityHoldDays" label={t("City Hold Days")}>
                   <SteppedValueSlider min={1} max={30} value={design.gameEndConditions.cityHoldDays} onChange={(event) => onGameEnd("cityHoldDays", Number(event.currentTarget.value))} defaultValue={6} badgeColor="gold" />
                 </ConfigField>
               ) : null}
               {showLostStartCityDay ? (
-                <ConfigField configKey="global.lostStartCityDay" label="Lost Start City Day">
+                <ConfigField configKey="global.lostStartCityDay" label={t("Lost Start City Day")}>
                   <SteppedValueSlider min={1} max={30} value={design.gameEndConditions.lostStartCityDay} onChange={(event) => onGameEnd("lostStartCityDay", Number(event.currentTarget.value))} defaultValue={3} badgeColor="gold" />
                 </ConfigField>
               ) : null}
             </div>
             <div className="checks template-settings-card__rule-checks">
-              <CheckField checked={design.gameEndConditions.lostStartCity} onCheckedChange={(checked) => onGameEnd("lostStartCity", checked)}>Lose when starting city is lost</CheckField>
-              <CheckField checked={design.gameEndConditions.lostStartHero} onCheckedChange={(checked) => onGameEnd("lostStartHero", checked)}>Lose when starting hero is lost</CheckField>
+              <CheckField checked={design.gameEndConditions.lostStartCity} onCheckedChange={(checked) => onGameEnd("lostStartCity", checked)}>{t("Lose when starting city is lost")}</CheckField>
+              <CheckField checked={design.gameEndConditions.lostStartHero} onCheckedChange={(checked) => onGameEnd("lostStartHero", checked)}>{t("Lose when starting hero is lost")}</CheckField>
             </div>
 
             {showGladiatorRules ? (
               <div className="dialog-sub-section">
-                <h4 className="dialog-section__subheading">Gladiator Rules</h4>
+                <h4 className="dialog-section__subheading">{t("Gladiator Rules")}</h4>
                 <div className="checks template-settings-card__rule-checks">
-                  <CheckField checked={design.gladiatorArenaRules.enabled} onCheckedChange={(checked) => onGlobal("gladiatorArenaRules", { ...design.gladiatorArenaRules, enabled: checked })}>Enable Gladiator rules</CheckField>
+                  <CheckField checked={design.gladiatorArenaRules.enabled} onCheckedChange={(checked) => onGlobal("gladiatorArenaRules", { ...design.gladiatorArenaRules, enabled: checked })}>{t("Enable Gladiator rules")}</CheckField>
                 </div>
                 <div className="form-grid form-grid--two">
-                  <ConfigField configKey="global.gladiatorArenaRules.daysDelayStart" label="Gladiator Start Delay">
+                  <ConfigField configKey="global.gladiatorArenaRules.daysDelayStart" label={t("Gladiator Start Delay")}>
                     <SteppedValueSlider min={1} max={60} value={design.gladiatorArenaRules.daysDelayStart} onChange={(event) => onGlobal("gladiatorArenaRules", { ...design.gladiatorArenaRules, daysDelayStart: Number(event.currentTarget.value) })} defaultValue={30} badgeColor="gold" />
                   </ConfigField>
-                  <ConfigField configKey="global.gladiatorArenaRules.countDay" label="Gladiator Count Day">
+                  <ConfigField configKey="global.gladiatorArenaRules.countDay" label={t("Gladiator Count Day")}>
                     <SteppedValueSlider min={1} max={30} value={design.gladiatorArenaRules.countDay} onChange={(event) => onGlobal("gladiatorArenaRules", { ...design.gladiatorArenaRules, countDay: Number(event.currentTarget.value) })} defaultValue={3} badgeColor="gold" />
                   </ConfigField>
                 </div>
@@ -187,63 +190,50 @@ export function TemplateSettingsPanel({
 
             {showTournamentRules ? (
               <div className="dialog-sub-section">
-                <h4 className="dialog-section__subheading">Tournament Rules</h4>
-                <div className="checks template-settings-card__rule-checks">
-                  <CheckField checked={design.tournamentRules.enabled} onCheckedChange={(checked) => onGlobal("tournamentRules", { ...design.tournamentRules, enabled: checked })}>Enable Tournament rules</CheckField>
-                  <CheckField checked={design.tournamentRules.saveArmy} onCheckedChange={(checked) => onGlobal("tournamentRules", { ...design.tournamentRules, saveArmy: checked })}>Save tournament army</CheckField>
-                </div>
-                <div className="form-grid form-grid--three">
-                  <ConfigField configKey="global.tournamentRules.firstTournamentDay" label="First Tournament Day">
-                    <SteppedValueSlider min={3} max={60} value={design.tournamentRules.firstTournamentDay} onChange={(event) => onGlobal("tournamentRules", { ...design.tournamentRules, firstTournamentDay: Number(event.currentTarget.value) })} defaultValue={14} badgeColor="gold" />
-                  </ConfigField>
-                  <ConfigField configKey="global.tournamentRules.interval" label="Tournament Interval">
-                    <SteppedValueSlider min={3} max={30} value={design.tournamentRules.interval} onChange={(event) => onGlobal("tournamentRules", { ...design.tournamentRules, interval: Number(event.currentTarget.value) })} defaultValue={7} badgeColor="gold" />
-                  </ConfigField>
-                  <ConfigField configKey="global.tournamentRules.pointsToWin" label="Points To Win">
-                    <SteppedValueSlider min={1} max={10} value={design.tournamentRules.pointsToWin} onChange={(event) => onGlobal("tournamentRules", { ...design.tournamentRules, pointsToWin: Number(event.currentTarget.value) })} defaultValue={2} badgeColor="gold" />
-                  </ConfigField>
-                </div>
+                <h4 className="dialog-section__subheading">{t("Tournament Rules")}</h4>
+                <TournamentScheduleEditor
+                  rules={design.tournamentRules}
+                  playerCount={design.playerCount}
+                  onChange={(next) => onGlobal("tournamentRules", next)}
+                />
               </div>
             ) : null}
           </div>
           <div className="dialog-section">
             <h3 className="dialog-section__heading">
-              <Swords size={16} />
-              Hero Rules
-            </h3>
+              <Swords size={16} />{t("Hero Rules")}</h3>
             <div className="form-grid form-grid--three">
-              <ConfigField configKey="global.heroCountMin" label="Initial Hero Cap">
+              <ConfigField configKey="global.heroCountMin" label={t("Initial Hero Cap")}>
                 <SteppedValueSlider min={1} max={12} value={design.heroSettings.heroCountMin} onChange={(event) => onHero("heroCountMin", Number(event.currentTarget.value))} defaultValue={4} badgeColor="violet" />
               </ConfigField>
-              <ConfigField configKey="global.heroCountMax" label="Max Hero Cap">
+              <ConfigField configKey="global.heroCountMax" label={t("Max Hero Cap")}>
                 <SteppedValueSlider min={1} max={12} value={design.heroSettings.heroCountMax} onChange={(event) => onHero("heroCountMax", Number(event.currentTarget.value))} defaultValue={8} badgeColor="violet" />
               </ConfigField>
-              <ConfigField configKey="global.heroCountIncrement" label="Increase / Castle">
+              <ConfigField configKey="global.heroCountIncrement" label={t("Increase / Castle")}>
                 <SteppedValueSlider min={0} max={10} value={design.heroSettings.heroCountIncrement} onChange={(event) => onHero("heroCountIncrement", Number(event.currentTarget.value))} defaultValue={1} badgeColor="violet" />
               </ConfigField>
-              <ConfigField configKey="global.factionLawsExpPercent" label="Faction Laws XP %">
+              <ConfigField configKey="global.factionLawsExpPercent" label={t("Faction Laws XP %")}>
                 <SteppedValueSlider min={25} max={200} step={5} value={design.factionLawsExpPercent} onChange={(event) => onGlobal("factionLawsExpPercent", Number(event.currentTarget.value))} defaultValue={100} badgeColor="violet" />
               </ConfigField>
-              <ConfigField configKey="global.astrologyExpPercent" label="Astrology XP %">
+              <ConfigField configKey="global.astrologyExpPercent" label={t("Astrology XP %")}>
                 <SteppedValueSlider min={25} max={200} step={5} value={design.astrologyExpPercent} onChange={(event) => onGlobal("astrologyExpPercent", Number(event.currentTarget.value))} defaultValue={100} badgeColor="violet" />
               </ConfigField>
-              <ConfigField configKey="global.movementBonus" label="Movement Bonus">
+              <ConfigField configKey="global.movementBonus" label={t("Movement Bonus")}>
                 <SteppedValueSlider min={-100} max={100} step={1} value={design.movementBonus} onChange={(event) => onGlobal("movementBonus", Number(event.currentTarget.value))} defaultValue={0} badgeColor="violet" />
               </ConfigField>
             </div>
             <div className="checks template-settings-card__rule-checks">
-              <CheckField checked={design.heroHireBan} onCheckedChange={(checked) => onGlobal("heroHireBan", checked)}>Ban hiring extra heroes</CheckField>
-              <CheckField checked={design.encounterHoles} onCheckedChange={(checked) => onGlobal("encounterHoles", checked)}>Enable encounter holes</CheckField>
+              <CheckField checked={design.heroHireBan} onCheckedChange={(checked) => onGlobal("heroHireBan", checked)}>{t("Ban hiring extra heroes")}</CheckField>
+              <CheckField checked={design.encounterHoles} onCheckedChange={(checked) => onGlobal("encounterHoles", checked)}>{t("Enable encounter holes")}</CheckField>
             </div>
             <div className="form-grid form-grid--two">
-              <ConfigField configKey="template.globalBans.magics" label="Banned Spells">
+              <ConfigField configKey="template.globalBans.magics" label={t("Banned Spells")}>
                 <div className="spell-ban-summary">
                   <Button type="button" variant="blue" onClick={() => setSpellBanDialogOpen(true)}>
-                    <Ban size={15} />Ban Spells
-                  </Button>
-                  <div className="spell-ban-summary__preview" aria-label="Banned spell preview">
+                    <Ban size={15} />{t("Ban Spells")}</Button>
+                  <div className="spell-ban-summary__preview" aria-label={t("Banned spell preview")}>
                     {bannedSpellPreview.map((spell) => spell ? <img key={spell.id} src={spell.image} alt={spell.title} /> : null)}
-                    <span>{bannedSpellIds.length === 0 ? "None" : `${bannedSpellIds.length} banned`}</span>
+                    <span>{bannedSpellIds.length === 0 ? t("None") : t("{n} banned", { n: bannedSpellIds.length })}</span>
                   </div>
                 </div>
               </ConfigField>

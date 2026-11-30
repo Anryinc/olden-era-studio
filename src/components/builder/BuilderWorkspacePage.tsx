@@ -5,6 +5,7 @@ import { AdvancedConfigurationDialog, type AdvancedConfigurationTab } from "@/co
 import { BalancedRandomMapDialog } from "@/components/builder/BalancedRandomMapDialog";
 import { DesignBoardCanvas } from "@/components/DesignBoardCanvas";
 import { ConnectionsDialog } from "@/components/builder/ConnectionsDialog";
+import { SimpleSettingsPanel } from "@/components/builder/SimpleSettingsPanel";
 import { TemplateSettingsPanel } from "@/components/builder/TemplateSettingsPanel";
 import { BuilderValidationMessages, ValidationOutputPanel } from "@/components/builder/ValidationOutputPanel";
 import { ZoneInspector } from "@/components/builder/ZoneInspector";
@@ -17,6 +18,7 @@ import type { RmgDiagnosticSummary } from "@/rmgDiagnostics";
 import type { TemplateAnalysis } from "@/analysis/templateAnalysis";
 import type { CommitDesign } from "@/hooks/useBuilderWorkspace";
 
+import { t } from "@/i18n";
 export type BuilderWorkspaceTab = "layout" | "json";
 
 interface BuilderWorkspacePageProps {
@@ -57,7 +59,7 @@ interface BuilderWorkspacePageProps {
   handleSelectConnection(connectionId: string): void;
   handleDeleteConnection(connectionId: string): void;
   handleEditConnection(connectionId: string): void;
-  handleGenerateBalancedRandomMap(settings: GeneratorSettings): boolean;
+  handleGenerateBalancedRandomMap(settings: GeneratorSettings, postProcess?: (next: TemplateDesign) => TemplateDesign): boolean;
   balancedRandomOpen: boolean;
   onBalancedRandomOpenChange(open: boolean): void;
   getMandatoryContentNames(): string[];
@@ -184,27 +186,25 @@ export function BuilderWorkspacePage({
                 <div className="topbar-stats">
                   <StatCard
                     compact
-                    label="Zones"
+                    label={t("Zones")}
                     value={design.zones.length}
                     icon={<MapPin className="stat-icon text-gold" size={14} />}
                   />
                   <StatCard
                     compact
-                    label="Paths"
+                    label={t("Paths")}
                     value={design.connections.length}
                     icon={<Activity className="stat-icon text-violet" size={14} />}
                   />
                 </div>
-                <TabsList aria-label="Builder workspace view" className="builder-workspace-tabs">
+                <TabsList aria-label={t("Builder workspace view")} className="builder-workspace-tabs">
                   <TabsTrigger value="layout" className="oe-tab--gold">
-                    <Sparkles size={15} />Design Board
-                  </TabsTrigger>
+                    <Sparkles size={15} />{t("Design Board")}</TabsTrigger>
                   <TabsTrigger
                     value="json"
                     className={`oe-tab--violet${jsonTabNeedsAttention ? " tab-pulse-glow" : ""}`}
                   >
-                    <FileJson size={15} />Validation & JSON
-                  </TabsTrigger>
+                    <FileJson size={15} />{t("Validation & JSON")}</TabsTrigger>
                 </TabsList>
               </div>
               <TabsContent
@@ -213,32 +213,38 @@ export function BuilderWorkspacePage({
                 className="builder-workspace-panel"
                 style={builderWorkspaceTab === "layout" ? undefined : { display: "none" }}
               >
+                <SimpleSettingsPanel
+                  design={design}
+                  updateDesign={updateDesign}
+                  onHero={handleHero}
+                  onGlobal={handleGlobal}
+                  onRebuildZones={handleGenerateBalancedRandomMap}
+                />
                 <Card className="design-board-shell">
                   <CardHeader className="design-board-shell__header">
-                    <CardTitle><Sparkles size={17} />Template Layout</CardTitle>
-                    <div className="board-widget-actions" aria-label="Design board actions">
+                    <CardTitle><Sparkles size={17} />{t("Template Layout")}</CardTitle>
+                    <div className="board-widget-actions" aria-label={t("Design board actions")}>
                       <Button
                         size="icon"
                         variant="blue"
                         disabled={!canUndoDesignChange}
-                        aria-label="Undo last design change"
-                        title="Undo last design change (Ctrl+Z)"
+                        aria-label={t("Undo last design change")}
+                        title={t("Undo last design change (Ctrl+Z)")}
                         onClick={undoDesignChange}
                       >
                         <RotateCcw size={16} />
                       </Button>
-                      <Button variant="blue" disabled={zoneLimitReached} title={zoneLimitMessage} onClick={() => handleAddZone("Spawn")}><Plus size={16} />Spawn</Button>
-                      <Button variant="gold" disabled={zoneLimitReached} title={zoneLimitMessage} onClick={() => handleAddZone("Neutral")}><Plus size={16} />Neutral</Button>
-                      <Button variant="green" disabled={zoneLimitReached} title={zoneLimitMessage} onClick={() => handleAddZone("Hub")}><Plus size={16} />Hub</Button>
+                      <Button variant="blue" disabled={zoneLimitReached} title={zoneLimitMessage} onClick={() => handleAddZone("Spawn")}><Plus size={16} />{t("Spawn")}</Button>
+                      <Button variant="gold" disabled={zoneLimitReached} title={zoneLimitMessage} onClick={() => handleAddZone("Neutral")}><Plus size={16} />{t("Neutral")}</Button>
+                      <Button variant="green" disabled={zoneLimitReached} title={zoneLimitMessage} onClick={() => handleAddZone("Hub")}><Plus size={16} />{t("Hub")}</Button>
                       <Button
                         variant="gold"
                         aria-pressed={roadMode}
-                        title="Toggle connection handles on the design board"
+                        title={t("Toggle connection handles on the design board")}
                         onClick={() => setRoadMode((enabled) => !enabled)}
                       >
-                        <Link2 size={16} />Road Mode
-                      </Button>
-                      <Button variant="violet" onClick={() => { handleSelectConnection(""); setConnectionsOpen(true); }}><Link2 size={16} />Connections</Button>
+                        <Link2 size={16} />{t("Road Mode")}</Button>
+                      <Button variant="violet" onClick={() => { handleSelectConnection(""); setConnectionsOpen(true); }}><Link2 size={16} />{t("Connections")}</Button>
                     </div>
                     {zoneLimitMessage ? <div className="builder-inline-notice">{zoneLimitMessage}</div> : null}
                   </CardHeader>
@@ -260,16 +266,16 @@ export function BuilderWorkspacePage({
                 </Card>
                 <Card className="advanced-settings-shell">
                   <CardHeader>
-                    <CardTitle><Compass size={17} />Advanced Settings</CardTitle>
+                    <CardTitle><Compass size={17} />{t("Advanced Settings")}</CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <div className="advanced-settings-actions" aria-label="Advanced settings actions">
-                      <Button variant="blue" onClick={() => openAdvancedConfiguration("layout")}><Compass size={16} />Layout Profiles</Button>
-                      <Button variant="blue" onClick={() => openAdvancedConfiguration("limits")}><ListChecks size={16} />Content Limits</Button>
-                      <Button variant="violet" onClick={() => openAdvancedConfiguration("content")}><FileJson size={16} />Content Library</Button>
-                      <Button variant="violet" onClick={() => openAdvancedConfiguration("expert")}><FileJson size={16} />Expert Settings</Button>
-                      <Button variant="green" onClick={() => openAdvancedConfiguration("mandatory")}><PackageCheck size={16} />Mandatory Content</Button>
-                      <Button variant="gold" onClick={() => onBalancedRandomOpenChange(true)}><Sparkles size={16} />Simple Generator</Button>
+                    <div className="advanced-settings-actions" aria-label={t("Advanced settings actions")}>
+                      <Button variant="blue" onClick={() => openAdvancedConfiguration("layout")}><Compass size={16} />{t("Layout Profiles")}</Button>
+                      <Button variant="blue" onClick={() => openAdvancedConfiguration("limits")}><ListChecks size={16} />{t("Content Limits")}</Button>
+                      <Button variant="violet" onClick={() => openAdvancedConfiguration("content")}><FileJson size={16} />{t("Content Library")}</Button>
+                      <Button variant="violet" onClick={() => openAdvancedConfiguration("expert")}><FileJson size={16} />{t("Expert Settings")}</Button>
+                      <Button variant="green" onClick={() => openAdvancedConfiguration("mandatory")}><PackageCheck size={16} />{t("Mandatory Content")}</Button>
+                      <Button variant="gold" onClick={() => onBalancedRandomOpenChange(true)}><Sparkles size={16} />{t("Simple Generator")}</Button>
                     </div>
                   </CardContent>
                 </Card>

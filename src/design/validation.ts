@@ -2,6 +2,7 @@ import { createDefaultSettings, validateSettings } from "../settings.ts";
 import type { AmbientPickupDistribution, GuardedEncounterResourceFractions, ValidationResult } from "../types.ts";
 import { type DesignBorder, type DesignOrientation, type DesignZone, type TemplateDesign, isFiniteNumber, isNoiseEntry } from "./model.ts";
 import { nearestSpawnNames } from "./zoneOwnership.ts";
+import { checkTournamentRules } from "../tournament.ts";
 
 export function validateDesign(design: TemplateDesign): ValidationResult {
   const errors: string[] = [];
@@ -103,6 +104,9 @@ export function validateDesign(design: TemplateDesign): ValidationResult {
     if (nearestSpawnNames(design, zone).length !== 1) errors.push(`${zone.name} natural expansion must connect to exactly one spawn zone.`);
   }
   if (isTournamentDesign(design)) {
+    const tournamentCheck = checkTournamentRules(design.tournamentRules, design.playerCount !== 2 ? design.playerCount : spawnCount);
+    errors.push(...tournamentCheck.errors);
+    warnings.push(...tournamentCheck.warnings);
     if (!hasValidTournamentLaneGraph(design)) errors.push("Tournament direct and portal connections must keep every zone attached to a player lane.");
   } else if (!isGraphConnected(design)) {
     errors.push("Direct and portal connections must connect every zone.");

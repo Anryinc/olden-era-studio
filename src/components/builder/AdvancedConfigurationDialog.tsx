@@ -7,6 +7,7 @@ import { LayoutProfilesPanel } from "@/components/builder/LayoutProfilesDialog";
 import { MandatoryContentPanel } from "@/components/builder/MandatoryContentDialog";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/radix";
 
+import { t } from "@/i18n";
 export type AdvancedConfigurationTab = "layout" | "content" | "limits" | "expert" | "mandatory";
 
 export function AdvancedConfigurationDialog({
@@ -31,17 +32,17 @@ export function AdvancedConfigurationDialog({
       <DialogContent className="advanced-configuration-dialog">
         <div className="dialog-heading">
           <div>
-            <DialogTitle>Advanced Configuration</DialogTitle>
-            <DialogDescription>Configure layout profiles, content pools, limits, expert settings, and mandatory content in one workspace.</DialogDescription>
+            <DialogTitle>{t("Advanced Configuration")}</DialogTitle>
+            <DialogDescription>{t("Configure layout profiles, content pools, limits, expert settings, and mandatory content in one workspace.")}</DialogDescription>
           </div>
         </div>
         <Tabs value={activeTab} onValueChange={(value) => onActiveTabChange(value as AdvancedConfigurationTab)} className="advanced-configuration">
-          <TabsList aria-label="Advanced configuration sections" className="advanced-configuration__tabs">
-            <TabsTrigger value="layout">Layout &amp; Profiles</TabsTrigger>
-            <TabsTrigger value="content">Content Pools</TabsTrigger>
-            <TabsTrigger value="limits">Count Limits</TabsTrigger>
-            <TabsTrigger value="expert">Expert Settings</TabsTrigger>
-            <TabsTrigger value="mandatory">Mandatory Content</TabsTrigger>
+          <TabsList aria-label={t("Advanced configuration sections")} className="advanced-configuration__tabs">
+            <TabsTrigger value="layout">{t("Layout & Profiles")}</TabsTrigger>
+            <TabsTrigger value="content">{t("Content Pools")}</TabsTrigger>
+            <TabsTrigger value="limits">{t("Count Limits")}</TabsTrigger>
+            <TabsTrigger value="expert">{t("Expert Settings")}</TabsTrigger>
+            <TabsTrigger value="mandatory">{t("Mandatory Content")}</TabsTrigger>
           </TabsList>
           {/* Panels stay mounted and reset their drafts only when the dialog opens, so switching tabs keeps unapplied edits. */}
           <div className="advanced-configuration__panel">

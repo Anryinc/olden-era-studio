@@ -3,6 +3,7 @@ import { configHelp } from "@/configHelp";
 import { LineListTextarea, parseLineList } from "@/components/builder/formHelpers";
 import { displayNameForSid } from "@/displayNames";
 
+import { t } from "@/i18n";
 interface ContentPoolCardOption {
   value: string;
   label: string;
@@ -46,7 +47,7 @@ export function ContentPoolField({ label, configKey, values, onChange }: { label
         ))}
       </div>
       <details className="raw-details">
-        <summary>Show IDs</summary>
+        <summary>{t("Show IDs")}</summary>
         <LineListTextarea rows={3} values={values} onValuesChange={onChange} />
       </details>
     </div>
@@ -73,7 +74,7 @@ export function SidListField({
       <span className="oe-field__label">{label}</span>
       <div className="content-pool-cards">
         <div className="content-pool-tier">
-          <span className="content-pool-tier__label">Available References</span>
+          <span className="content-pool-tier__label">{t("Available References")}</span>
           <div className="content-pool-tier__cards">
             {options.map((option) => {
               const optionValues = parseLineList(option.value);
@@ -96,10 +97,10 @@ export function SidListField({
         </div>
       </div>
       <div className="selected-sid-list" aria-label={`${label} selected values`}>
-        {values.length ? values.map((value) => <span key={value}>{displayNameForSid(value)}</span>) : <span>None</span>}
+        {values.length ? values.map((value) => <span key={value}>{displayNameForSid(value)}</span>) : <span>{t("None")}</span>}
       </div>
       <details className="raw-details">
-        <summary>Show IDs</summary>
+        <summary>{t("Show IDs")}</summary>
         <LineListTextarea rows={3} values={values} onValuesChange={onChange} />
       </details>
     </div>
@@ -149,7 +150,7 @@ function contentPoolSidLabel(sid: string): string {
     stat: "Stat",
     magic: "Magic"
   };
-  return categoryLabels[category] ?? category.replaceAll("_", " ");
+  return t(categoryLabels[category] ?? category.replaceAll("_", " "));
 }
 
 function contentPoolSidDescription(sid: string, tierLabel: string): string {
@@ -164,7 +165,7 @@ function contentPoolSidDescription(sid: string, tierLabel: string): string {
     stat: "hero stat bonuses",
     magic: "spell and magic rewards"
   };
-  return `${tierLabel} ${guarded ? "guarded" : "unguarded"} pool for ${categoryDescriptions[category] ?? category.replaceAll("_", " ")}.`;
+  return t(guarded ? "{tier} guarded pool for {what}." : "{tier} unguarded pool for {what}.", { tier: tierLabel, what: t(categoryDescriptions[category] ?? category.replaceAll("_", " ")) });
 }
 
 function contentPoolSidTier(sid: string): string | undefined {

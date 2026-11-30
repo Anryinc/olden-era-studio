@@ -22,15 +22,16 @@ import { RmgJsonEditor } from "@/components/builder/RmgJsonEditor";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert } from "@/components/builder/formHelpers";
 
+import { t } from "@/i18n";
 export function BuilderValidationMessages({ validation }: { validation: ValidationResult }): JSX.Element | null {
   if (validation.errors.length === 0 && validation.warnings.length === 0) return null;
 
   return (
-    <div className="builder-validation-summary messages" aria-label="Builder validation">
+    <div className="builder-validation-summary messages" aria-label={t("Builder validation")}>
       {validation.errors.map((message) => <Alert key={message} tone="danger">{message}</Alert>)}
       {validation.warnings.map((message) => <Alert key={message} tone="warning">{message}</Alert>)}
       {validation.errors.length > 0 ? (
-        <Alert tone="warning">Fix builder errors to push a fresh JSON snapshot. Until then the JSON editor is read-only and shows the last valid builder JSON.</Alert>
+        <Alert tone="warning">{t("Fix builder errors to push a fresh JSON snapshot. Until then the JSON editor is read-only and shows the last valid builder JSON.")}</Alert>
       ) : null}
     </div>
   );
@@ -68,23 +69,23 @@ export function ValidationOutputPanel({
   return (
     <Card>
       <CardHeader>
-        <CardTitle><FileJson size={17} />Validation & JSON</CardTitle>
+        <CardTitle><FileJson size={17} />{t("Validation & JSON")}</CardTitle>
       </CardHeader>
       <CardContent className="output-grid">
         <div className="messages">
           {showBuilderValidationMessages ? <BuilderValidationMessages validation={validation} /> : null}
           {diagErrors.map((diagnostic) => <Alert key={`diag-${diagnostic.code}-${diagnostic.message}`} tone="danger">{diagnostic.message}</Alert>)}
           {diagWarnings.map((diagnostic) => <Alert key={`diag-${diagnostic.code}-${diagnostic.message}`} tone="warning">{diagnostic.message}</Alert>)}
-          {jsonDirty ? <Alert tone="warning">JSON edits will auto-apply as soon as they parse and validate.</Alert> : null}
+          {jsonDirty ? <Alert tone="warning">{t("JSON edits will auto-apply as soon as they parse and validate.")}</Alert> : null}
           {jsonParseError ? <Alert tone="danger">{jsonParseError}</Alert> : null}
           {jsonApplyError ? <Alert tone="danger">{jsonApplyError}</Alert> : null}
           {jsonValidationErrors.map((message) => <Alert key={`json-${message}`} tone="danger">{message}</Alert>)}
           {readyToExport
-            ? <Alert tone="success">{diagWarnings.length > 0 ? "Ready to export with warnings." : "Ready to export."}</Alert>
+            ? <Alert tone="success">{t(diagWarnings.length > 0 ? "Ready to export with warnings." : "Ready to export.")}</Alert>
             : null}
           {diagInfos.length > 0 ? (
             <details className="diagnostic-details">
-              <summary>Troubleshooting</summary>
+              <summary>{t("Troubleshooting")}</summary>
               <div className="diagnostic-details__body">
                 {diagInfos.map((diagnostic) => <Alert key={`diag-${diagnostic.code}-${diagnostic.message}`} tone="info">{diagnostic.message}</Alert>)}
               </div>
@@ -132,7 +133,7 @@ function MapAnalysisPanel({ analysis }: { analysis: TemplateAnalysis }): JSX.Ele
   const maxExpansionValue = Math.max(...analysis.playerStarts.map((p) => p.expansionValue), 1);
 
   return (
-    <section className="map-analysis-panel" aria-label="Map analysis">
+    <section className="map-analysis-panel" aria-label={t("Map analysis")}>
       <div className="map-analysis-dashboard-header">
         <div className="radial-gauge-container">
           <svg className="radial-gauge" width="72" height="72" viewBox="0 0 72 72">
@@ -157,7 +158,7 @@ function MapAnalysisPanel({ analysis }: { analysis: TemplateAnalysis }): JSX.Ele
               />
             )}
           </svg>
-          <div className="radial-gauge-text" role="img" aria-label={`Balance score ${scoreLabel}`}>
+          <div className="radial-gauge-text" role="img" aria-label={t("Balance score {score}", { score: scoreLabel })}>
             {analysis.balanceScore === null ? (
               <span className="gauge-score">N/A</span>
             ) : (
@@ -171,17 +172,17 @@ function MapAnalysisPanel({ analysis }: { analysis: TemplateAnalysis }): JSX.Ele
 
         <div className="map-analysis-status">
           <div className="status-title-row">
-            <h3>Map analysis</h3>
+            <h3>{t("Map analysis")}</h3>
             {analysis.balanceScore !== null && (
               <span className={`balance-badge ${balanceColorClass}`}>
-                {balanceStatus}
+                {t(balanceStatus)}
               </span>
             )}
           </div>
           <span className="status-description">
             {analysis.balanceApplicable
-              ? "Template-level balance estimate based on starting wealth and distance"
-              : analysis.balanceInapplicableReason}
+              ? t("Template-level balance estimate based on starting wealth and distance")
+              : t(analysis.balanceInapplicableReason ?? "")}
           </span>
         </div>
       </div>
@@ -191,42 +192,42 @@ function MapAnalysisPanel({ analysis }: { analysis: TemplateAnalysis }): JSX.Ele
           <MapPin className="stat-icon text-gold" size={14} />
           <div className="stat-details">
             <span className="stat-value">{analysis.summary.zoneCount}</span>
-            <span className="stat-label">Zones</span>
+            <span className="stat-label">{t("Zones")}</span>
           </div>
         </div>
         <div className="stat-card">
           <Swords className="stat-icon text-red" size={14} />
           <div className="stat-details">
             <span className="stat-value">{analysis.summary.playerZoneCount}</span>
-            <span className="stat-label">Starts</span>
+            <span className="stat-label">{t("Starts")}</span>
           </div>
         </div>
         <div className="stat-card">
           <Castle className="stat-icon text-blue" size={14} />
           <div className="stat-details">
             <span className="stat-value">{analysis.summary.neutralCastleZoneCount}</span>
-            <span className="stat-label">Castles</span>
+            <span className="stat-label">{t("Castles")}</span>
           </div>
         </div>
         <div className="stat-card">
           <Activity className="stat-icon text-violet" size={14} />
           <div className="stat-details">
             <span className="stat-value">{analysis.summary.connectionCount}</span>
-            <span className="stat-label">Paths</span>
+            <span className="stat-label">{t("Paths")}</span>
           </div>
         </div>
         <div className="stat-card">
           <Coins className="stat-icon text-gold" size={14} />
           <div className="stat-details">
             <span className="stat-value">{formatValue(analysis.summary.totalTreasure)}</span>
-            <span className="stat-label">Treasure</span>
+            <span className="stat-label">{t("Treasure")}</span>
           </div>
         </div>
         <div className="stat-card">
           <TrendingUp className="stat-icon text-green" size={14} />
           <div className="stat-details">
             <span className="stat-value">{formatValue(analysis.summary.totalResources)}</span>
-            <span className="stat-label">Resources</span>
+            <span className="stat-label">{t("Resources")}</span>
           </div>
         </div>
       </div>
@@ -236,9 +237,7 @@ function MapAnalysisPanel({ analysis }: { analysis: TemplateAnalysis }): JSX.Ele
           type="button"
           className={`analysis-tab-btn ${activeTab === "findings" ? "active" : ""}`}
           onClick={() => setActiveTab("findings")}
-        >
-          Findings
-          {analysis.findings.length > 0 && (
+        >{t("Findings")}{analysis.findings.length > 0 && (
             <span className={`tab-badge ${warningsCount > 0 ? "badge-warning" : "badge-info"}`}>
               {analysis.findings.length}
             </span>
@@ -248,9 +247,7 @@ function MapAnalysisPanel({ analysis }: { analysis: TemplateAnalysis }): JSX.Ele
           type="button"
           className={`analysis-tab-btn ${activeTab === "starts" ? "active" : ""}`}
           onClick={() => setActiveTab("starts")}
-        >
-          Player Starts
-          {analysis.playerStarts.length > 0 && (
+        >{t("Player Starts")}{analysis.playerStarts.length > 0 && (
             <span className="tab-badge badge-neutral">
               {analysis.playerStarts.length}
             </span>
@@ -260,9 +257,7 @@ function MapAnalysisPanel({ analysis }: { analysis: TemplateAnalysis }): JSX.Ele
           type="button"
           className={`analysis-tab-btn ${activeTab === "zones" ? "active" : ""}`}
           onClick={() => setActiveTab("zones")}
-        >
-          Zones
-          <span className="tab-badge badge-neutral">
+        >{t("Zones")}<span className="tab-badge badge-neutral">
             {analysis.zoneRows.length}
           </span>
         </button>
@@ -274,7 +269,7 @@ function MapAnalysisPanel({ analysis }: { analysis: TemplateAnalysis }): JSX.Ele
             {analysis.findings.length === 0 ? (
               <div className="findings-empty-state">
                 <Sparkles size={22} className="text-gold" />
-                <p>No warnings. Template balance is looking optimal!</p>
+                <p>{t("No warnings. Template balance is looking optimal!")}</p>
               </div>
             ) : (
               <div className="findings-list">
@@ -290,7 +285,7 @@ function MapAnalysisPanel({ analysis }: { analysis: TemplateAnalysis }): JSX.Ele
                     </div>
                     <div className="finding-content">
                       <span className="finding-severity-label">{findingLabel(finding.severity)}</span>
-                      <p className="finding-message">{finding.message}</p>
+                      <p className="finding-message">{t(finding.message)}</p>
                     </div>
                   </div>
                 ))}
@@ -303,7 +298,7 @@ function MapAnalysisPanel({ analysis }: { analysis: TemplateAnalysis }): JSX.Ele
           <div className="tab-pane starts-pane">
             {analysis.playerStarts.length === 0 ? (
               <div className="findings-empty-state">
-                <p>No player starts available for analysis.</p>
+                <p>{t("No player starts available for analysis.")}</p>
               </div>
             ) : (
               <div className="starts-list">
@@ -323,8 +318,7 @@ function MapAnalysisPanel({ analysis }: { analysis: TemplateAnalysis }): JSX.Ele
                       <div className="player-metrics-grid">
                         <div className="player-metric-item">
                           <div className="player-metric-label">
-                            <Coins size={12} className="text-gold" /> Start Wealth
-                          </div>
+                            <Coins size={12} className="text-gold" />{t(" Start Wealth")}</div>
                           <div className="player-metric-value">{formatValue(start.startWealth)}</div>
                           <div className="metric-bar-bg" title={`${wealthPct}% of max player start wealth`}>
                             <div className="metric-bar-fill wealth-fill" style={{ width: `${wealthPct}%` }} />
@@ -333,8 +327,7 @@ function MapAnalysisPanel({ analysis }: { analysis: TemplateAnalysis }): JSX.Ele
 
                         <div className="player-metric-item">
                           <div className="player-metric-label">
-                            <TrendingUp size={12} className="text-green" /> Expansion Value
-                          </div>
+                            <TrendingUp size={12} className="text-green" />{t(" Expansion Value")}</div>
                           <div className="player-metric-value">{formatValue(start.expansionValue)}</div>
                           <div className="metric-bar-bg" title={`${expansionPct}% of max player expansion value`}>
                             <div className="metric-bar-fill expansion-fill" style={{ width: `${expansionPct}%` }} />
@@ -343,8 +336,7 @@ function MapAnalysisPanel({ analysis }: { analysis: TemplateAnalysis }): JSX.Ele
 
                         <div className="player-metric-item">
                           <div className="player-metric-label">
-                            <Swords size={12} className="text-red" /> Opponent Distance
-                          </div>
+                            <Swords size={12} className="text-red" />{t(" Opponent Distance")}</div>
                           <div className="player-metric-value">
                             {start.nearestOpponentDistance === null ? "None" : `${start.nearestOpponentDistance} hops`}
                           </div>
@@ -352,8 +344,7 @@ function MapAnalysisPanel({ analysis }: { analysis: TemplateAnalysis }): JSX.Ele
 
                         <div className="player-metric-item">
                           <div className="player-metric-label">
-                            <Castle size={12} className="text-blue" /> Castle Proximity
-                          </div>
+                            <Castle size={12} className="text-blue" />{t(" Castle Proximity")}</div>
                           <div className="player-metric-value">
                             {start.neutralCastleDistance === null ? "None" : `${start.neutralCastleDistance} hops`}
                           </div>
@@ -380,15 +371,15 @@ function MapAnalysisPanel({ analysis }: { analysis: TemplateAnalysis }): JSX.Ele
                   </div>
                   
                   <div className="zone-row-metrics">
-                    <div className="zone-row-metric" title="Degree (paths count)">
+                    <div className="zone-row-metric" title={t("Degree (paths count)")}>
                       <Activity size={11} className="text-violet" />
                       <span>{row.degree}</span>
                     </div>
-                    <div className="zone-row-metric" title="Treasure Value">
+                    <div className="zone-row-metric" title={t("Treasure Value")}>
                       <Coins size={11} className="text-gold" />
                       <span>{formatValue(row.treasure)}</span>
                     </div>
-                    <div className="zone-row-metric" title="Resource Value">
+                    <div className="zone-row-metric" title={t("Resource Value")}>
                       <TrendingUp size={11} className="text-green" />
                       <span>{formatValue(row.resources)}</span>
                     </div>
@@ -404,12 +395,10 @@ function MapAnalysisPanel({ analysis }: { analysis: TemplateAnalysis }): JSX.Ele
                 onClick={() => setShowAllZones(!showAllZones)}
               >
                 {showAllZones ? (
-                  <>
-                    Show Less <ChevronUp size={14} />
+                  <>{t("Show Less ")}<ChevronUp size={14} />
                   </>
                 ) : (
-                  <>
-                    Show All ({analysis.zoneRows.length}) <ChevronDown size={14} />
+                  <>{t("Show All (")}{analysis.zoneRows.length}) <ChevronDown size={14} />
                   </>
                 )}
               </button>
@@ -422,9 +411,9 @@ function MapAnalysisPanel({ analysis }: { analysis: TemplateAnalysis }): JSX.Ele
 }
 
 function findingLabel(severity: TemplateAnalysisFindingSeverity): string {
-  if (severity === "warning") return "Warning";
-  if (severity === "positive") return "Good";
-  return "Note";
+  if (severity === "warning") return t("Warning");
+  if (severity === "positive") return t("Good");
+  return t("Note");
 }
 
 function formatValue(value: number): string {

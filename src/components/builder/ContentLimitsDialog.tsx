@@ -8,6 +8,7 @@ import { Dialog, DialogContent, ScrollArea } from "@/components/ui/radix";
 import { RmgJsonEditor } from "@/components/builder/RmgJsonEditor";
 import { Alert, ConfigField, currentJsonDraft, formatJsonInput, formatNumberInput, jsonDraftBase, LineListTextarea, parseJsonInput, parseNumberInput, removeIndexedDrafts, type JsonTextDraft } from "@/components/builder/formHelpers";
 
+import { t } from "@/i18n";
 export function ContentLimitsDialog({
   open,
   onOpenChange,
@@ -142,16 +143,16 @@ export function ContentLimitsPanel({
     <>
       <div className="dialog-heading">
         <div>
-          <h3>Advanced Content Limits</h3>
-          <p>Edit the named top-level contentCountLimits blocks used by zones.</p>
+          <h3>{t("Advanced Content Limits")}</h3>
+          <p>{t("Edit the named top-level contentCountLimits blocks used by zones.")}</p>
         </div>
-        <Button type="button" variant="gold" onClick={addGroup}><CirclePlus size={16} />Add Limit</Button>
+        <Button type="button" variant="gold" onClick={addGroup}><CirclePlus size={16} />{t("Add Limit")}</Button>
       </div>
         <ScrollArea className="content-limits-dialog__scroll">
-          {design.contentCountLimits.length === 0 ? <div className="empty-state">No content limits yet.</div> : null}
+          {design.contentCountLimits.length === 0 ? <div className="empty-state">{t("No content limits yet.")}</div> : null}
           {design.contentCountLimits.length > 0 ? (
             <div className="content-limits-dialog__layout">
-              <nav className="content-limit-list" aria-label="Content limit groups">
+              <nav className="content-limit-list" aria-label={t("Content limit groups")}>
                 {design.contentCountLimits.map((group, groupIndex) => (
                   <button
                     key={groupIndex}
@@ -161,31 +162,30 @@ export function ContentLimitsPanel({
                     onClick={() => setSelectedGroupIndex(groupIndex)}
                   >
                     <span>{group.name}</span>
-                    <small>{group.limits?.length ?? 0} SID limits</small>
+                    <small>{group.limits?.length ?? 0}{t(" SID limits")}</small>
                   </button>
                 ))}
               </nav>
               {selectedGroup && selectedIndex >= 0 ? (
             <article key={selectedIndex} className="content-limit-group">
               <div className="connection-title">
-                <ConfigField configKey="contentCountLimit.name" label="Limit Name">
+                <ConfigField configKey="contentCountLimit.name" label={t("Limit Name")}>
                   <Input value={selectedGroup.name} onChange={(event) => updateGroupName(selectedIndex, event.currentTarget.value)} />
                 </ConfigField>
-                <Button type="button" size="sm" variant="danger" onClick={() => deleteGroup(selectedIndex)}><Trash2 size={14} />Delete</Button>
+                <Button type="button" size="sm" variant="danger" onClick={() => deleteGroup(selectedIndex)}><Trash2 size={14} />{t("Delete")}</Button>
               </div>
               <div className="form-grid form-grid--two">
-                <ConfigField configKey="contentCountLimit.playerMin" label="Player Min">
+                <ConfigField configKey="contentCountLimit.playerMin" label={t("Player Min")}>
                   <Input type="number" value={formatNumberInput(selectedGroup.playerMin)} onChange={(event) => updateGroup(selectedIndex, (draft) => { draft.playerMin = parseNumberInput(event.currentTarget.value); })} />
                 </ConfigField>
-                <ConfigField configKey="contentCountLimit.playerMax" label="Player Max">
+                <ConfigField configKey="contentCountLimit.playerMax" label={t("Player Max")}>
                   <Input type="number" value={formatNumberInput(selectedGroup.playerMax)} onChange={(event) => updateGroup(selectedIndex, (draft) => { draft.playerMax = parseNumberInput(event.currentTarget.value); })} />
                 </ConfigField>
               </div>
               <div className="content-limit-group__heading">
-                <strong>SID Limits</strong>
+                <strong>{t("SID Limits")}</strong>
                 <Button type="button" size="sm" variant="blue" onClick={() => updateGroup(selectedIndex, (draft) => { draft.limits = [...(draft.limits ?? []), { sid: "new_content_sid", maxCount: 1 }]; })}>
-                  <CirclePlus size={14} />Add SID
-                </Button>
+                  <CirclePlus size={14} />{t("Add SID")}</Button>
               </div>
               {(() => {
                 const maxMaxCount = Math.max(...(selectedGroup.limits ?? []).map((l) => l.maxCount ?? 0), 1);
@@ -197,13 +197,13 @@ export function ContentLimitsPanel({
                       return (
                         <div key={limitIndex} className="content-limit-row dialog-card">
                           <div className="form-grid form-grid--three">
-                            <ConfigField configKey="contentSidLimit.sid" label="SID">
+                            <ConfigField configKey="contentSidLimit.sid" label={t("SID")}>
                               <Input value={limit.sid} onChange={(event) => updateSidLimit(selectedIndex, limitIndex, (draft) => { draft.sid = event.currentTarget.value; })} />
                             </ConfigField>
-                            <ConfigField configKey="contentSidLimit.variant" label="Variant">
+                            <ConfigField configKey="contentSidLimit.variant" label={t("Variant")}>
                               <Input type="number" value={formatNumberInput(limit.variant)} onChange={(event) => updateSidLimit(selectedIndex, limitIndex, (draft) => { draft.variant = parseNumberInput(event.currentTarget.value); })} />
                             </ConfigField>
-                            <ConfigField configKey="contentSidLimit.maxCount" label="Max Count">
+                            <ConfigField configKey="contentSidLimit.maxCount" label={t("Max Count")}>
                               <Input type="number" value={formatNumberInput(limit.maxCount)} onChange={(event) => updateSidLimit(selectedIndex, limitIndex, (draft) => { draft.maxCount = parseNumberInput(event.currentTarget.value); })} />
                               <div className="metric-bar-bg" style={{ marginTop: "6px" }} title={`${limitPct}% of maximum limit in group`}>
                                 <div className={`metric-bar-fill ${limitPct >= 50 ? "expansion-fill" : "wealth-fill"}`} style={{ width: `${limitPct}%` }} />
@@ -211,10 +211,10 @@ export function ContentLimitsPanel({
                             </ConfigField>
                           </div>
                           <div className="form-grid form-grid--two content-limit-row__content-grid">
-                            <ConfigField configKey="contentSidLimit.includeLists" label="Include Lists">
+                            <ConfigField configKey="contentSidLimit.includeLists" label={t("Include Lists")}>
                               <LineListTextarea rows={3} values={limit.includeLists} onValuesChange={(includeLists) => updateSidLimit(selectedIndex, limitIndex, (draft) => { draft.includeLists = includeLists; })} />
                             </ConfigField>
-                            <ConfigField configKey="contentSidLimit.content" label="Content JSON">
+                            <ConfigField configKey="contentSidLimit.content" label={t("Content JSON")}>
                               <RmgJsonEditor
                                 ariaLabel={`Content JSON editor for ${limit.sid}`}
                                 className="rmg-json-editor--mini content-limit-row__json-editor"
@@ -223,11 +223,10 @@ export function ContentLimitsPanel({
                               />
                             </ConfigField>
                           </div>
-                          {contentDraft?.error ? <Alert tone="danger">Content JSON: {contentDraft.error}</Alert> : null}
+                          {contentDraft?.error ? <Alert tone="danger">{t("Content JSON: ")}{contentDraft.error}</Alert> : null}
                           <div className="dialog-actions dialog-actions--compact">
                             <Button type="button" size="sm" variant="danger" onClick={() => deleteSidLimit(selectedIndex, limitIndex)}>
-                              <Trash2 size={14} />Delete SID
-                            </Button>
+                              <Trash2 size={14} />{t("Delete SID")}</Button>
                           </div>
                         </div>
                       );

@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/form-controls";
 import { RmgJsonEditor } from "@/components/builder/RmgJsonEditor";
 import { Alert, CheckField, ConfigField, currentJsonDraft, formatJsonInput, formatNumberInput, jsonDraftBase, parseJsonInput, parseNumberInput, removeIndexedDrafts, type JsonTextDraft } from "@/components/builder/formHelpers";
 
+import { t } from "@/i18n";
 type MainObjectJsonField = "faction" | "factions" | "placementArgs";
 type MainObjectTextField = "spawn" | "buildingsConstructionSid" | "placement";
 
@@ -84,47 +85,47 @@ export function MainObjectsEditor({
 
   return (
     <details className="raw-details main-objects-editor">
-      <summary>Main Objects</summary>
+      <summary>{t("Main Objects")}</summary>
       <div className="checks checks--vertical">
-        <ConfigField configKey="zone.useCustomMainObjects" label="Custom Main Objects">
+        <ConfigField configKey="zone.useCustomMainObjects" label={t("Custom Main Objects")}>
           <CheckField checked={enabled} onCheckedChange={(checked) => onUpdate((draft) => {
             draft.useCustomMainObjects = checked;
             if (checked && draft.customMainObjects.length === 0) {
               draft.customMainObjects = [defaultMainObjectForZone(draft)];
             }
-          })}>Use custom main objects</CheckField>
+          })}>{t("Use custom main objects")}</CheckField>
         </ConfigField>
       </div>
       {enabled ? (
         <div className="main-objects-editor__body">
           <Button type="button" size="sm" variant="blue" onClick={() => onUpdate((draft) => {
             draft.customMainObjects = [...draft.customMainObjects, defaultMainObjectForZone(draft)];
-          })}><CirclePlus size={14} />Add Main Object</Button>
-          {mainObjects.length === 0 ? <div className="empty-state">No custom main objects.</div> : mainObjects.map((mainObject, index) => {
+          })}><CirclePlus size={14} />{t("Add Main Object")}</Button>
+          {mainObjects.length === 0 ? <div className="empty-state">{t("No custom main objects.")}</div> : mainObjects.map((mainObject, index) => {
             const factionDraft = jsonDraftFor(index, "faction", mainObject);
             const factionsDraft = jsonDraftFor(index, "factions", mainObject);
             const placementArgsDraft = jsonDraftFor(index, "placementArgs", mainObject);
             return (
               <article className="main-object-row" key={index}>
                 <div className="main-object-row__title">
-                  <strong>Main Object {index + 1}</strong>
-                  <Button type="button" size="sm" variant="danger" onClick={() => removeMainObject(index)}><Trash2 size={14} />Delete</Button>
+                  <strong>{t("Main Object ")}{index + 1}</strong>
+                  <Button type="button" size="sm" variant="danger" onClick={() => removeMainObject(index)}><Trash2 size={14} />{t("Delete")}</Button>
                 </div>
                 <div className="form-grid form-grid--three">
-                  <ConfigField configKey="zone.mainObjects.type" label="Type">
+                  <ConfigField configKey="zone.mainObjects.type" label={t("Type")}>
                     <Input value={mainObject.type} onChange={(event) => {
                       const value = event.currentTarget.value;
                       updateMainObject(index, (draft) => { draft.type = value; });
                     }} />
                   </ConfigField>
-                  <ConfigField configKey="zone.mainObjects.spawn" label="Spawn">
+                  <ConfigField configKey="zone.mainObjects.spawn" label={t("Spawn")}>
                     <Input
                       value={mainObject.spawn ?? ""}
                       onChange={(event) => updateTextField(index, "spawn", event.currentTarget.value)}
                       onBlur={(event) => trimTextField(index, "spawn", event.currentTarget.value)}
                     />
                   </ConfigField>
-                  <ConfigField configKey="zone.mainObjects.owner" label="Owner">
+                  <ConfigField configKey="zone.mainObjects.owner" label={t("Owner")}>
                     <Input
                       value={formatOwner(mainObject.owner)}
                       onChange={(event) => {
@@ -140,14 +141,14 @@ export function MainObjectsEditor({
                   </ConfigField>
                 </div>
                 <div className="form-grid form-grid--three">
-                  <NumberInput label="Guard Chance" value={mainObject.guardChance} onChange={(value) => updateMainObject(index, (draft) => { draft.guardChance = value; })} />
-                  <NumberInput label="Guard Value" value={mainObject.guardValue} onChange={(value) => updateMainObject(index, (draft) => { draft.guardValue = value; })} />
-                  <NumberInput label="Guard Randomization" value={mainObject.guardRandomization} onChange={(value) => updateMainObject(index, (draft) => { draft.guardRandomization = value; })} />
+                  <NumberInput label={t("Guard Chance")} value={mainObject.guardChance} onChange={(value) => updateMainObject(index, (draft) => { draft.guardChance = value; })} />
+                  <NumberInput label={t("Guard Value")} value={mainObject.guardValue} onChange={(value) => updateMainObject(index, (draft) => { draft.guardValue = value; })} />
+                  <NumberInput label={t("Guard Randomization")} value={mainObject.guardRandomization} onChange={(value) => updateMainObject(index, (draft) => { draft.guardRandomization = value; })} />
                 </div>
                 <div className="form-grid form-grid--three">
-                  <NumberInput label="Guard Weekly Increment" value={mainObject.guardWeeklyIncrement} onChange={(value) => updateMainObject(index, (draft) => { draft.guardWeeklyIncrement = value; })} />
-                  <NumberInput label="Initial Unit Increment" value={mainObject.initialUnitIncrement} onChange={(value) => updateMainObject(index, (draft) => { draft.initialUnitIncrement = value; })} />
-                  <ConfigField configKey="zone.mainObjects.buildingsConstructionSid" label="Buildings Construction SID">
+                  <NumberInput label={t("Guard Weekly Increment")} value={mainObject.guardWeeklyIncrement} onChange={(value) => updateMainObject(index, (draft) => { draft.guardWeeklyIncrement = value; })} />
+                  <NumberInput label={t("Initial Unit Increment")} value={mainObject.initialUnitIncrement} onChange={(value) => updateMainObject(index, (draft) => { draft.initialUnitIncrement = value; })} />
+                  <ConfigField configKey="zone.mainObjects.buildingsConstructionSid" label={t("Buildings Construction SID")}>
                     <Input
                       value={mainObject.buildingsConstructionSid ?? ""}
                       onChange={(event) => updateTextField(index, "buildingsConstructionSid", event.currentTarget.value)}
@@ -156,14 +157,14 @@ export function MainObjectsEditor({
                   </ConfigField>
                 </div>
                 <div className="form-grid form-grid--three">
-                  <ConfigField configKey="zone.mainObjects.placement" label="Placement">
+                  <ConfigField configKey="zone.mainObjects.placement" label={t("Placement")}>
                     <Input
                       value={mainObject.placement ?? ""}
                       onChange={(event) => updateTextField(index, "placement", event.currentTarget.value)}
                       onBlur={(event) => trimTextField(index, "placement", event.currentTarget.value)}
                     />
                   </ConfigField>
-                  <ConfigField configKey="zone.mainObjects.faction" label="Faction Selector JSON">
+                  <ConfigField configKey="zone.mainObjects.faction" label={t("Faction Selector JSON")}>
                     <RmgJsonEditor
                       ariaLabel={`Faction Selector JSON editor for main object ${index + 1}`}
                       className="rmg-json-editor--mini"
@@ -171,7 +172,7 @@ export function MainObjectsEditor({
                       onChange={(value) => updateJsonField(index, "faction", value)}
                     />
                   </ConfigField>
-                  <ConfigField configKey="zone.mainObjects.factions" label="Factions Selector JSON">
+                  <ConfigField configKey="zone.mainObjects.factions" label={t("Factions Selector JSON")}>
                     <RmgJsonEditor
                       ariaLabel={`Factions Selector JSON editor for main object ${index + 1}`}
                       className="rmg-json-editor--mini"
@@ -180,7 +181,7 @@ export function MainObjectsEditor({
                     />
                   </ConfigField>
                 </div>
-                <ConfigField configKey="zone.mainObjects.placementArgs" label="Placement Args JSON">
+                <ConfigField configKey="zone.mainObjects.placementArgs" label={t("Placement Args JSON")}>
                   <RmgJsonEditor
                     ariaLabel={`Placement Args JSON editor for main object ${index + 1}`}
                     className="rmg-json-editor--mini"
@@ -189,14 +190,14 @@ export function MainObjectsEditor({
                   />
                 </ConfigField>
                 <div className="checks checks--vertical">
-                  <CheckField checked={mainObject.removeGuardIfHasOwner === true} onCheckedChange={(checked) => updateMainObject(index, (draft) => { draft.removeGuardIfHasOwner = checked; })}>Remove guard if has owner</CheckField>
-                  <CheckField checked={mainObject.holdCityWinCon === true} onCheckedChange={(checked) => updateMainObject(index, (draft) => { draft.holdCityWinCon = checked; })}>Hold City win condition</CheckField>
-                  <CheckField checked={mainObject.enableWeeklyUnitIncrement === true} onCheckedChange={(checked) => updateMainObject(index, (draft) => { draft.enableWeeklyUnitIncrement = checked; })}>Enable weekly unit increment</CheckField>
-                  <CheckField checked={mainObject.isKeyObject === true} onCheckedChange={(checked) => updateMainObject(index, (draft) => { draft.isKeyObject = checked; })}>Is key object</CheckField>
+                  <CheckField checked={mainObject.removeGuardIfHasOwner === true} onCheckedChange={(checked) => updateMainObject(index, (draft) => { draft.removeGuardIfHasOwner = checked; })}>{t("Remove guard if has owner")}</CheckField>
+                  <CheckField checked={mainObject.holdCityWinCon === true} onCheckedChange={(checked) => updateMainObject(index, (draft) => { draft.holdCityWinCon = checked; })}>{t("Hold City win condition")}</CheckField>
+                  <CheckField checked={mainObject.enableWeeklyUnitIncrement === true} onCheckedChange={(checked) => updateMainObject(index, (draft) => { draft.enableWeeklyUnitIncrement = checked; })}>{t("Enable weekly unit increment")}</CheckField>
+                  <CheckField checked={mainObject.isKeyObject === true} onCheckedChange={(checked) => updateMainObject(index, (draft) => { draft.isKeyObject = checked; })}>{t("Is key object")}</CheckField>
                 </div>
-                {factionDraft.error ? <Alert tone="danger">Faction Selector JSON: {factionDraft.error}</Alert> : null}
-                {factionsDraft.error ? <Alert tone="danger">Factions Selector JSON: {factionsDraft.error}</Alert> : null}
-                {placementArgsDraft.error ? <Alert tone="danger">Placement Args JSON: {placementArgsDraft.error}</Alert> : null}
+                {factionDraft.error ? <Alert tone="danger">{t("Faction Selector JSON: ")}{factionDraft.error}</Alert> : null}
+                {factionsDraft.error ? <Alert tone="danger">{t("Factions Selector JSON: ")}{factionsDraft.error}</Alert> : null}
+                {placementArgsDraft.error ? <Alert tone="danger">{t("Placement Args JSON: ")}{placementArgsDraft.error}</Alert> : null}
               </article>
             );
           })}

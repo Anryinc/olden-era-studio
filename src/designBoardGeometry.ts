@@ -1,3 +1,4 @@
+import { getLocale, ruPlural, t } from "@/i18n";
 import type { DesignZone } from "./design";
 import type { Point } from "./types";
 import { clamp } from "./math";
@@ -168,7 +169,8 @@ export function boardZoneFooterName(name: string): string {
 
 /** Footer subtitle for castle count on the zone. */
 export function boardZoneFooterCityLabel(castleCount: number): string {
-  if (castleCount <= 0) return "No cities";
+  if (castleCount <= 0) return t("No cities");
+  if (getLocale() === "ru") return `${castleCount} ${ruPlural(castleCount, "город", "города", "городов")}`;
   return `${castleCount} ${castleCount === 1 ? "city" : "cities"}`;
 }
 

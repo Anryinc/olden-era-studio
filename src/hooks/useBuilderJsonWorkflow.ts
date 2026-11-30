@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import { applyRmgJsonToDesign, designToTemplate, type TemplateDesign } from "@/design";
 import { serializeRmgTemplate } from "@/types";
 
+import { t } from "@/i18n";
 function sameMessages(left: string[], right: string[]): boolean {
   return left.length === right.length && left.every((message, index) => message === right[index]);
 }
@@ -73,7 +74,7 @@ export function useBuilderJsonWorkflow({
 
   const applyJsonText = useCallback((text: string): void => {
     if (!jsonSnapshotCurrent) {
-      setJsonApplyError("Fix the builder errors before editing JSON; the editor is showing an outdated snapshot.");
+      setJsonApplyError(t("Fix the builder errors before editing JSON; the editor is showing an outdated snapshot."));
       return;
     }
     const result = applyRmgJsonToDesign(text, design);
