@@ -1,6 +1,6 @@
 import { useEffect, useState, type JSX, type ReactNode, type TextareaHTMLAttributes } from "react";
 import { configHelp } from "@/configHelp";
-import { Field, Textarea } from "@/components/ui/form-controls";
+import { Field, HelpIcon, Textarea } from "@/components/ui/form-controls";
 import { Checkbox, Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/radix";
 
 import { t } from "@/i18n";
@@ -36,12 +36,15 @@ export function ConfigField({ configKey, label, children, className }: { configK
   );
 }
 
-export function CheckField({ checked, onCheckedChange, children }: { checked: boolean; onCheckedChange(checked: boolean): void; children: ReactNode }): JSX.Element {
+export function CheckField({ checked, onCheckedChange, children, help }: { checked: boolean; onCheckedChange(checked: boolean): void; children: ReactNode; help?: string }): JSX.Element {
   return (
-    <label className="checkline">
-      <Checkbox checked={checked} onCheckedChange={(value) => onCheckedChange(value === true)} />
-      <span>{translateChildren(children)}</span>
-    </label>
+    <span className="checkline">
+      <label>
+        <Checkbox checked={checked} onCheckedChange={(value) => onCheckedChange(value === true)} />
+        <span>{translateChildren(children)}</span>
+      </label>
+      {help ? <HelpIcon tooltip={help} /> : null}
+    </span>
   );
 }
 

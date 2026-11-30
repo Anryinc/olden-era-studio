@@ -1,4 +1,4 @@
-import { directoryOf, fileNameOf } from "@/studio/steamPaths";
+import { selectRecursiveRmg } from "@/studio/libraryScan";
 
 export interface ListedRmg {
   name: string;
@@ -16,6 +16,8 @@ export interface StudioHost {
   exists(path: string): Promise<boolean>;
   remove(path: string): Promise<void>;
   listRmg(dir: string): Promise<ListedRmg[]>;
+  /** %USERPROFILE%\\AppData\\LocalLow\\Unfrozen\\HeroesOldenEra, when the shell can see it. */
+  userDataDir(): Promise<string | null>;
   indexDir(): Promise<string | null>;
   pickSavePath(suggestedPath: string): Promise<string | null>;
   confirm(title: string, message: string): Promise<boolean>;
@@ -84,11 +86,11 @@ function createBrowserHost(): StudioHost {
       writeBrowserStore(files);
     },
     async listRmg(dir) {
-      const normalized = dir.replace(/[\\/]+$/g, "");
-      return Object.keys(browserStore())
-        .filter((path) => path.toLowerCase().endsWith(".rmg.json") && directoryOf(path) === normalized)
-        .map((path) => ({ name: fileNameOf(path), path }))
-        .sort((left, right) => left.name.localeCompare(right.name, "ru"));
+      return selectRecursiveRmg(dir, Object.keys(browserStore()));
+    },
+    async userDataDir() {
+      const value = localStorage.getItem("olden-era-studio.user-data");
+      return value && value.trim() ? value.trim() : null;
     },
     async indexDir() {
       return null;
@@ -134,6 +136,9 @@ function createTauriHost(): StudioHost {
     },
     async listRmg(dir) {
       return invoke<ListedRmg[]>("list_rmg_json", { dir });
+    },
+    async userDataDir() {
+      return invoke<string | null>("user_data_dir");
     },
     async indexDir() {
       return invoke<string>("app_index_dir");

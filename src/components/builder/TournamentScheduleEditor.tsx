@@ -11,7 +11,7 @@ import {
   TOURNAMENT_TESTED_LIMITS
 } from "@/tournament";
 import { Button } from "@/components/ui/button";
-import { Field, Input, SteppedValueSlider } from "@/components/ui/form-controls";
+import { Field, HelpIcon, Input, SteppedValueSlider } from "@/components/ui/form-controls";
 import { Alert, CheckField } from "@/components/builder/formHelpers";
 
 /**
@@ -79,7 +79,7 @@ export function TournamentScheduleEditor({
             Включить турнир{twoPlayers ? "" : " (нужно ровно 2 игрока)"}
           </CheckField>
         ) : null}
-        <CheckField checked={rules.saveArmy} onCheckedChange={(checked) => update({ saveArmy: checked })}>Армия сохраняется после турнирного боя</CheckField>
+        <CheckField checked={rules.saveArmy} onCheckedChange={(checked) => update({ saveArmy: checked })} help="Герои сохраняют армию после турнирного боя и выходят с ней в следующий раунд. Если выключить, армия после боя не переносится.">Армия сохраняется после турнирного боя</CheckField>
       </div>
 
       <div className="tournament-editor__presets" aria-label="Заготовки турниров">
@@ -124,10 +124,10 @@ export function TournamentScheduleEditor({
       <table className="tournament-editor__table">
         <thead>
           <tr>
-            <th>Раунд</th>
-            <th title="tournamentAnnounceDays[i]">День объявления</th>
-            <th title="tournamentDays[i]">Дней до боя</th>
-            <th>День боя</th>
+            <th><span className="rmg__label">Раунд <HelpIcon tooltip="Номер боя в серии. Всего раундов 2 × очки до победы − 1. Это не число игроков." /></span></th>
+            <th><span className="rmg__label">День объявления <HelpIcon tooltip="День, когда игра объявляет следующий бой. В файле это tournamentAnnounceDays[i]." /></span></th>
+            <th><span className="rmg__label">Дней до боя <HelpIcon tooltip="Сколько дней после объявления длится подготовка. В файле это tournamentDays[i]." /></span></th>
+            <th><span className="rmg__label">День боя <HelpIcon tooltip="День самого боя: день объявления плюс дни до боя." /></span></th>
           </tr>
         </thead>
         <tbody>

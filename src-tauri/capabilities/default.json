@@ -15,6 +15,7 @@
     "allow-file-exists",
     "allow-remove-file",
     "allow-list-rmg-json",
+    "allow-user-data-dir",
     "allow-app-index-dir"
   ]
 }

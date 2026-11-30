@@ -62,6 +62,70 @@ fn remove_file(path: String) -> Result<(), String> {
     fs::remove_file(target).map_err(io_err)
 }
 
+/// Keep in sync with SKIP_DIR_NAMES in src/studio/libraryScan.ts.
+const SKIP_DIR_NAMES: &[&str] = &[
+    ".git",
+    "node_modules",
+    "target",
+    "dist",
+    "library",
+    "temp",
+    "logs",
+    "obj",
+    "bin",
+    "cache",
+    "gpucache",
+    "code cache",
+    "blob_storage",
+    "crashdumps",
+    "crashes",
+    "__pycache__",
+    "saves",
+    "campaign",
+];
+
+const MAX_SCAN_DEPTH: usize = 12;
+const MAX_SCAN_FILES: usize = 4000;
+
+fn is_skipped_dir(name: &str) -> bool {
+    SKIP_DIR_NAMES.iter().any(|skip| skip.eq_ignore_ascii_case(name))
+}
+
+fn walk_rmg(dir: &Path, entries: &mut Vec<RmgFileEntry>, depth: usize) -> Result<(), String> {
+    if depth > MAX_SCAN_DEPTH || entries.len() >= MAX_SCAN_FILES {
+        return Ok(());
+    }
+    let listing = match fs::read_dir(dir) {
+        Ok(listing) => listing,
+        Err(error) if depth == 0 => return Err(io_err(error)),
+        Err(_) => return Ok(()),
+    };
+    for item in listing {
+        let item = item.map_err(io_err)?;
+        let name = item.file_name().to_string_lossy().to_string();
+        if is_skipped_dir(&name) {
+            continue;
+        }
+        let file_type = match item.file_type() {
+            Ok(file_type) => file_type,
+            Err(_) => continue,
+        };
+        if file_type.is_symlink() {
+            continue;
+        }
+        let path = item.path();
+        if file_type.is_dir() {
+            walk_rmg(&path, entries, depth + 1)?;
+        } else if file_type.is_file() && name.to_ascii_lowercase().ends_with(".rmg.json") {
+            entries.push(RmgFileEntry {
+                name,
+                path: path.to_string_lossy().to_string(),
+            });
+        }
+    }
+    Ok(())
+}
+
 #[tauri::command]
 fn list_rmg_json(dir: String) -> Result<Vec<RmgFileEntry>, String> {
     let path = PathBuf::from(&dir);
@@ -69,18 +133,25 @@ fn list_rmg_json(dir: String) -> Result<Vec<RmgFileEntry>, String> {
         return Ok(Vec::new());
     }
     let mut entries = Vec::new();
-    for item in fs::read_dir(&path).map_err(io_err)? {
-        let item = item.map_err(io_err)?;
-        let name = item.file_name().to_string_lossy().to_string();
-        if name.to_ascii_lowercase().ends_with(".rmg.json") && item.path().is_file() {
-            entries.push(RmgFileEntry {
-                name,
-                path: item.path().to_string_lossy().to_string(),
-            });
-        }
-    }
-    entries.sort_by(|left, right| left.name.to_lowercase().cmp(&right.name.to_lowercase()));
+    walk_rmg(&path, &mut entries, 0)?;
+    entries.sort_by(|left, right| left.path.to_lowercase().cmp(&right.path.to_lowercase()));
     Ok(entries)
+}
+
+/// Player data root. Subfolders (user vs users, my_map_templates vs downloads) are discovered by the recursive scan.
+#[tauri::command]
+fn user_data_dir() -> Option<String> {
+    let home = std::env::var("USERPROFILE").ok()?;
+    let trimmed = home.trim().trim_matches('"').to_string();
+    if trimmed.is_empty() {
+        return None;
+    }
+    let path = PathBuf::from(trimmed)
+        .join("AppData")
+        .join("LocalLow")
+        .join("Unfrozen")
+        .join("HeroesOldenEra");
+    Some(path.to_string_lossy().to_string())
 }
 
 #[tauri::command]
@@ -121,6 +192,7 @@ pub fn run() {
             file_exists,
             remove_file,
             list_rmg_json,
+            user_data_dir,
             app_index_dir
         ])
         .run(tauri::generate_context!())

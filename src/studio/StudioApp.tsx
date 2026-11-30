@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type JSX } from "react";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
-import { designToTemplate, parseDesignOrTemplateFileResult, type TemplateDesign } from "@/design";
+import { TooltipProvider } from "@/components/ui/radix";
+import { StudioErrorBoundary } from "@/studio/StudioErrorBoundary";
+import { createDefaultDesign, designToTemplate, parseDesignOrTemplateFileResult, type TemplateDesign } from "@/design";
 import { serializeTemplate } from "@/generator";
 import { generateMapPreviewImages } from "@/community/previewImageGenerator";
 import { CompareScreen } from "@/studio/CompareScreen";
@@ -15,16 +17,27 @@ import {
   type StudioIndex
 } from "@/studio/libraryIndex";
 import { extractLibraryFields, parseTemplateDocument } from "@/studio/libraryFields";
-import { LibraryScreen, type LibraryRow } from "@/studio/LibraryScreen";
+import { LibraryScreen, type LibraryFolderReport, type LibraryRow, type LibraryScanReport } from "@/studio/LibraryScreen";
+import {
+  classifyLibraryFile,
+  countByRelativeFolder,
+  isPathInside,
+  libraryPathKey,
+  planLibraryRoots,
+  sourceDirectoryLabel
+} from "@/studio/libraryScan";
+import { templateDigest } from "@/studio/templateCanonical";
 import { ACCESS_DENIED_MESSAGE, RESTART_GAME_MESSAGE, isAccessDeniedMessage } from "@/studio/messages";
 import { isOfficialTemplateFileName } from "@/studio/officialTemplateNames";
 import { QuickStartScreen } from "@/studio/QuickStartScreen";
-import { buildQuickStartDesign, createQuickStartDraft, quickStartErrors, type QuickStartDraft } from "@/studio/quickStart";
+import { type QuickStartDraft } from "@/studio/quickStart";
+import { draftFromDesign, patchDesignWithDraft } from "@/studio/quickStartSync";
 import { registerStudioSaver, type StudioSaveResult } from "@/studio/saveBridge";
 import { SettingsScreen } from "@/studio/SettingsScreen";
 import { fileNameOf, joinPath, previewPathFor, resolveOldenEraInstall, sanitizeFileStem, templatesDirFromGameFolder } from "@/studio/steamPaths";
 
-type View = "start" | "editor" | "library" | "compare" | "settings";
+type View = "editor" | "library" | "compare" | "settings";
+type EditorMode = "quick" | "full";
 
 interface PendingSave {
   directory: string;
@@ -43,18 +56,37 @@ async function readIndex(host: StudioHost): Promise<StudioIndex> {
   }
 }
 
+/** Tooltips and the crash screen wrap every studio view, including a direct <StudioApp/> render. */
 export function StudioApp(): JSX.Element {
+  const [session, setSession] = useState(0);
+  return (
+    <TooltipProvider delayDuration={200}>
+      <StudioErrorBoundary key={session} onRestart={() => setSession((value) => value + 1)}>
+        <StudioSession />
+      </StudioErrorBoundary>
+    </TooltipProvider>
+  );
+}
+
+function StudioSession(): JSX.Element {
   const host = useMemo(() => createStudioHost(), []);
-  const [view, setView] = useState<View>("start");
-  const [draft, setDraft] = useState<QuickStartDraft>(() => createQuickStartDraft());
+  const [view, setView] = useState<View>("editor");
+  const [editorMode, setEditorMode] = useState<EditorMode>("quick");
+  const [design, setDesign] = useState<TemplateDesign>(() => createDefaultDesign());
+  const [pickingFormat, setPickingFormat] = useState(true);
+  const wizardMemory = useRef<{ playersAside: number | null; alliancesAside: boolean | null; heroesAside: QuickStartDraft["heroesAside"] }>({
+    playersAside: null,
+    alliancesAside: null,
+    heroesAside: null
+  });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [editorDesign, setEditorDesign] = useState<TemplateDesign | null>(null);
-  const [editorKey, setEditorKey] = useState(0);
-  const [editorMounted, setEditorMounted] = useState(false);
   const [index, setIndex] = useState<StudioIndex>(() => emptyStudioIndex());
   const [detectedFolder, setDetectedFolder] = useState<string | null>(null);
   const [rows, setRows] = useState<LibraryRow[]>([]);
+  const [scanReport, setScanReport] = useState<LibraryScanReport>({ steam: "unknown", detectedGameFolder: null, savedGameFolder: null, folders: [] });
+  const [userDataDir, setUserDataDir] = useState<string | null>(null);
+  const [steamStatus, setSteamStatus] = useState<LibraryScanReport["steam"]>("unknown");
   const [libraryLoading, setLibraryLoading] = useState(false);
   const [libraryError, setLibraryError] = useState<string | null>(null);
   const [compare, setCompare] = useState<{ left: string; right: string } | null>(null);
@@ -63,6 +95,15 @@ export function StudioApp(): JSX.Element {
   const [settingsNotice, setSettingsNotice] = useState<string | null>(null);
   const [pendingSave, setPendingSave] = useState<PendingSave | null>(null);
   const [banner, setBanner] = useState<string | null>(null);
+
+  const derived = useMemo(() => draftFromDesign(design), [design]);
+  const draft = useMemo<QuickStartDraft>(() => ({
+    ...derived.draft,
+    pickingFormat,
+    playersAside: wizardMemory.current.playersAside,
+    alliancesAside: wizardMemory.current.alliancesAside,
+    heroesAside: wizardMemory.current.heroesAside
+  }), [derived.draft, pickingFormat]);
 
   const indexRef = useRef(index);
   indexRef.current = index;
@@ -154,8 +195,13 @@ export function StudioApp(): JSX.Element {
       indexRef.current = loaded;
       setSettingsFolder(loaded.gameFolder ?? "");
       setWritePreview(loaded.writePreview);
-      const found = await resolveOldenEraInstall(await host.steamPath(), host);
-      if (!cancelled) setDetectedFolder(found?.gameFolder ?? null);
+      const steam = await host.steamPath();
+      const userData = await host.userDataDir();
+      const found = await resolveOldenEraInstall(steam, host);
+      if (cancelled) return;
+      setUserDataDir(userData);
+      setSteamStatus(steam ? "detected" : "missing");
+      setDetectedFolder(found?.gameFolder ?? null);
       if (host.nativeDialogs) {
         try {
           const updater = await import("@tauri-apps/plugin-updater");
@@ -179,91 +225,140 @@ export function StudioApp(): JSX.Element {
     setLibraryLoading(true);
     setLibraryError(null);
     try {
-      const folder = indexRef.current.gameFolder ?? detectedRef.current;
-      const templates = folder ? templatesDirFromGameFolder(folder) : host.kind === "browser" ? "browser://templates" : null;
-      const found = new Map<string, boolean>();
-      for (const entry of indexRef.current.entries) found.set(entry.path, true);
-      if (templates) {
-        for (const file of await host.listRmg(templates)) {
-          if (found.has(file.path)) continue;
-          if (isOfficialTemplateFileName(file.name)) continue;
-          found.set(file.path, false);
+      const savedGameFolder = indexRef.current.gameFolder;
+      const detectedGameFolder = detectedRef.current;
+      const userData = await host.userDataDir();
+      setUserDataDir(userData);
+      const roots = planLibraryRoots({
+        savedGameFolder,
+        detectedGameFolder,
+        userDataDir: userData,
+        extraFolders: indexRef.current.extraFolders,
+        browserFallback: host.kind === "browser" ? "browser://templates" : null
+      });
+      const gameTemplates = roots.find((root) => root.role === "game")?.path ?? null;
+      const indexed = new Map(indexRef.current.entries.map((entry) => [libraryPathKey(entry.path), entry.path]));
+      const found = new Map<string, { path: string; savedByApp: boolean; inGameTemplates: boolean }>();
+      for (const [key, path] of indexed) found.set(key, { path, savedByApp: true, inGameTemplates: gameTemplates != null && isPathInside(gameTemplates, path) });
+      const folders: LibraryFolderReport[] = [];
+      for (const root of roots) {
+        let present = false;
+        let files: { name: string; path: string }[] = [];
+        let folderError: string | null = null;
+        try {
+          present = await host.exists(root.path);
+          files = await host.listRmg(root.path);
+          if (files.length > 0) present = true;
+        } catch (caught: unknown) {
+          folderError = caught instanceof Error ? caught.message : "Папка не прочитана";
+        }
+        folders.push({
+          label: root.label,
+          path: root.path,
+          present,
+          found: files.length,
+          groups: countByRelativeFolder(root.path, files),
+          error: folderError
+        });
+        const inGame = root.role === "game";
+        for (const file of files) {
+          const key = libraryPathKey(file.path);
+          const previous = found.get(key);
+          if (previous?.savedByApp) {
+            if (inGame) previous.inGameTemplates = true;
+            continue;
+          }
+          if (previous) continue;
+          found.set(key, { path: file.path, savedByApp: false, inGameTemplates: inGame });
         }
       }
       const next: LibraryRow[] = [];
-      for (const [path, savedByApp] of found) {
-        const fileName = fileNameOf(path);
+      for (const item of found.values()) {
+        const fileName = fileNameOf(item.path);
+        let fields: LibraryRow["fields"] = null;
+        let raw: unknown = null;
+        let rowError: string | null = null;
+        let digest: string | null = null;
         try {
-          const text = await host.readText(path);
+          const text = await host.readText(item.path);
+          if (item.inGameTemplates && !isOfficialTemplateFileName(fileName)) digest = await templateDigest(text);
           const parsed = parseTemplateDocument(text);
-          if (!parsed.ok) {
-            next.push({ path, fileName, savedByApp, fields: null, error: parsed.error, raw: null });
-          } else {
-            next.push({ path, fileName, savedByApp, fields: extractLibraryFields(parsed.value), error: null, raw: parsed.value });
+          if (!parsed.ok) rowError = parsed.error;
+          else {
+            raw = parsed.value;
+            fields = extractLibraryFields(parsed.value);
           }
         } catch (caught: unknown) {
-          next.push({
-            path,
-            fileName,
-            savedByApp,
-            fields: null,
-            error: caught instanceof Error ? caught.message : "Файл не прочитан",
-            raw: null
-          });
+          rowError = caught instanceof Error ? caught.message : "Файл не прочитан";
         }
+        next.push({
+          path: item.path,
+          fileName,
+          savedByApp: item.savedByApp,
+          category: classifyLibraryFile({
+            savedByApp: item.savedByApp,
+            fileName,
+            inGameTemplates: item.inGameTemplates,
+            digest
+          }),
+          source: sourceDirectoryLabel(item.path),
+          fields,
+          error: rowError,
+          raw
+        });
       }
       next.sort((left, right) => (left.fields?.name ?? left.fileName).localeCompare(right.fields?.name ?? right.fileName, "ru"));
       setRows(next);
+      setScanReport({
+        steam: steamStatus,
+        detectedGameFolder,
+        savedGameFolder,
+        folders
+      });
     } catch (caught: unknown) {
       setLibraryError(caught instanceof Error ? caught.message : "Не удалось открыть библиотеку.");
     } finally {
       setLibraryLoading(false);
     }
-  }, [host]);
+  }, [host, steamStatus]);
 
   useEffect(() => {
     if (view === "library" || view === "compare") void refreshLibrary();
-  }, [view, refreshLibrary, index]);
+  }, [view, refreshLibrary, index, detectedFolder, steamStatus]);
 
-  async function buildCurrent(): Promise<{ design: TemplateDesign; fileName: string; blob: Blob } | null> {
+  function resetWizardMemory(): void {
+    wizardMemory.current = { playersAside: null, alliancesAside: null, heroesAside: null };
+  }
+
+  function onWizardChange(next: QuickStartDraft): void {
+    wizardMemory.current = {
+      playersAside: next.playersAside,
+      alliancesAside: next.alliancesAside,
+      heroesAside: next.heroesAside
+    };
+    setPickingFormat(next.pickingFormat);
     setError(null);
-    const errors = quickStartErrors(draft);
-    if (errors.length > 0) {
-      setError(errors.join(" "));
-      return null;
-    }
-    const design = buildQuickStartDesign(draft);
-    const payload = serializeTemplate(designToTemplate(design));
-    const fileName = `${sanitizeFileStem(design.templateName)}.rmg.json`;
-    return { design, fileName, blob: new Blob([payload], { type: "application/json" }) };
+    setDesign((current) => patchDesignWithDraft(current, draftFromDesign(current).draft, next));
   }
 
-  async function handleContinue(): Promise<void> {
-    setBusy(true);
-    try {
-      const built = await buildCurrent();
-      if (!built) return;
-      await saveBlob(built.fileName, built.blob);
-    } catch (caught: unknown) {
-      setError(caught instanceof Error ? caught.message : "Не удалось собрать шаблон.");
-    } finally {
-      setBusy(false);
-    }
+  function acceptEditorDesign(next: TemplateDesign): void {
+    setDesign((current) => current === next ? current : next);
   }
 
-  async function handleOpenEditor(): Promise<void> {
+  async function saveDesignFile(current: TemplateDesign): Promise<void> {
     setBusy(true);
+    setError(null);
     try {
-      const built = await buildCurrent();
-      if (!built) return;
-      setEditorDesign(built.design);
-      setEditorKey((key) => key + 1);
-      setEditorMounted(true);
-      setView("editor");
-      await saveBlob(built.fileName, built.blob);
+      if (pickingFormat || !draftFromDesign(current).draft.format) {
+        setError("Выберите формат карты.");
+        setEditorMode("quick");
+        return;
+      }
+      const payload = serializeTemplate(designToTemplate(current));
+      const fileName = `${sanitizeFileStem(current.templateName)}.rmg.json`;
+      await saveBlob(fileName, new Blob([payload], { type: "application/json" }));
     } catch (caught: unknown) {
       setError(caught instanceof Error ? caught.message : "Не удалось собрать шаблон.");
-      setView("start");
     } finally {
       setBusy(false);
     }
@@ -276,15 +371,19 @@ export function StudioApp(): JSX.Element {
       setLibraryError(parsed.errorMessage);
       return;
     }
-    setEditorDesign(parsed.design);
-    setEditorKey((key) => key + 1);
-    setEditorMounted(true);
+    resetWizardMemory();
+    setDesign(parsed.design);
+    setPickingFormat(false);
+    setEditorMode("quick");
     setView("editor");
   }
 
   async function deleteRow(row: LibraryRow): Promise<void> {
     const label = row.fields?.name ?? row.fileName;
-    const accepted = await host.confirm("Удалить шаблон?", `Удалить «${label}»? Файл будет стёрт. Это нельзя отменить.`);
+    const question = row.category === "mine"
+      ? `Удалить «${label}»? Файл будет стёрт. Это нельзя отменить.`
+      : `«${label}» не сохранён этим приложением. Это ${row.category === "official" ? "официальный шаблон из папки игры" : "сторонний шаблон"}. Удалить файл с диска? Это нельзя отменить.`;
+    const accepted = await host.confirm(row.category === "mine" ? "Удалить шаблон?" : "Удалить чужой шаблон?", question);
     if (!accepted) return;
     try {
       if (await host.exists(row.path)) await host.remove(row.path);
@@ -297,7 +396,9 @@ export function StudioApp(): JSX.Element {
   }
 
   async function detectGame(): Promise<void> {
-    const found = await resolveOldenEraInstall(await host.steamPath(), host);
+    const steam = await host.steamPath();
+    setSteamStatus(steam ? "detected" : "missing");
+    const found = await resolveOldenEraInstall(steam, host);
     setDetectedFolder(found?.gameFolder ?? null);
     setSettingsNotice(found ? `Найдена папка игры: ${found.gameFolder}` : "Steam не сообщил путь к Olden Era. Укажите папку вручную.");
   }
@@ -313,8 +414,7 @@ export function StudioApp(): JSX.Element {
     <div className="studio-app">
       <nav className="studio-app__nav" aria-label="Разделы Olden Era Studio">
         <strong>Olden Era Studio</strong>
-        <Button type="button" variant={view === "start" ? "gold" : "ghost"} onClick={() => setView("start")}>Старт</Button>
-        <Button type="button" variant={view === "editor" ? "gold" : "ghost"} onClick={() => { setEditorMounted(true); setView("editor"); }}>Редактор</Button>
+        <Button type="button" variant={view === "editor" ? "gold" : "ghost"} onClick={() => setView("editor")}>Редактор карт</Button>
         <Button type="button" variant={view === "library" || view === "compare" ? "gold" : "ghost"} onClick={() => setView("library")}>Библиотека</Button>
         <Button type="button" variant={view === "settings" ? "gold" : "ghost"} onClick={() => setView("settings")}>Настройки</Button>
       </nav>
@@ -324,23 +424,43 @@ export function StudioApp(): JSX.Element {
           <Button type="button" size="sm" variant="ghost" onClick={() => setBanner(null)}>Закрыть</Button>
         </p>
       ) : null}
-      {view === "start" ? (
-        <QuickStartScreen
-          draft={draft}
-          busy={busy}
-          error={error}
-          onChange={setDraft}
-          onCancel={() => {
-            setDraft(createQuickStartDraft());
-            setError(null);
-          }}
-          onContinue={() => void handleContinue()}
-          onEdit={() => void handleOpenEditor()}
-        />
+      {view === "editor" ? (
+        <div className="studio-editor">
+          <div className="studio-mode" role="group" aria-label="Режим редактора">
+            <Button type="button" variant={editorMode === "quick" ? "gold" : "ghost"} aria-pressed={editorMode === "quick"} onClick={() => setEditorMode("quick")}>Быстрый старт</Button>
+            <Button type="button" variant={editorMode === "full" ? "gold" : "ghost"} aria-pressed={editorMode === "full"} onClick={() => setEditorMode("full")}>Полный редактор</Button>
+          </div>
+          {editorMode === "quick" ? (
+            <QuickStartScreen
+              draft={draft}
+              mixed={derived.mixed}
+              busy={busy}
+              error={error}
+              onChange={onWizardChange}
+              onCancel={() => {
+                resetWizardMemory();
+                setDesign(createDefaultDesign());
+                setPickingFormat(true);
+                setError(null);
+              }}
+              onContinue={() => void saveDesignFile(design)}
+              onEdit={() => setEditorMode("full")}
+            />
+          ) : (
+            <StudioErrorBoundary onRestart={() => setEditorMode("quick")}>
+              <AppShell
+                design={design}
+                onDesignChange={acceptEditorDesign}
+                onSaveDesign={(current) => { void saveDesignFile(current); }}
+              />
+            </StudioErrorBoundary>
+          )}
+        </div>
       ) : null}
       {view === "library" ? (
         <LibraryScreen
           rows={rows}
+          scan={scanReport}
           loading={libraryLoading}
           error={libraryError}
           onRefresh={() => void refreshLibrary()}
@@ -350,6 +470,7 @@ export function StudioApp(): JSX.Element {
             setCompare({ left: left.path, right: right.path });
             setView("compare");
           }}
+          onOpenSettings={() => setView("settings")}
         />
       ) : null}
       {view === "compare" && compare ? (
@@ -359,6 +480,8 @@ export function StudioApp(): JSX.Element {
         <SettingsScreen
           gameFolder={settingsFolder}
           detectedFolder={detectedFolder}
+          userDataDir={userDataDir}
+          extraFolders={index.extraFolders}
           writePreview={writePreview}
           notice={settingsNotice}
           onGameFolder={setSettingsFolder}
@@ -369,12 +492,19 @@ export function StudioApp(): JSX.Element {
             setSettingsFolder("");
             setSettingsNotice(null);
           }}
+          onAddExtra={(folder) => {
+            const trimmed = folder.trim();
+            if (!trimmed) return;
+            if (indexRef.current.extraFolders.some((item) => libraryPathKey(item) === libraryPathKey(trimmed))) return;
+            void persistIndex({ ...indexRef.current, extraFolders: [...indexRef.current.extraFolders, trimmed] });
+          }}
+          onRemoveExtra={(folder) => {
+            void persistIndex({
+              ...indexRef.current,
+              extraFolders: indexRef.current.extraFolders.filter((item) => libraryPathKey(item) !== libraryPathKey(folder))
+            });
+          }}
         />
-      ) : null}
-      {editorMounted ? (
-        <div hidden={view !== "editor"}>
-          <AppShell key={editorKey} initialDesign={editorDesign} />
-        </div>
       ) : null}
       {pendingSave ? (
         <SaveSheet

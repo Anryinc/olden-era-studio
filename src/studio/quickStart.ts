@@ -12,6 +12,16 @@ export type QuickStartRichness = "veryPoor" | "poor" | "normal" | "rich" | "very
 export type QuickStartDifficulty = "easy" | "normal" | "hard" | "expert";
 export type QuickStartSymmetry = "symmetric" | "asymmetric";
 export type QuickStartVictory = "classic" | "capitalHold" | "cityHold" | "guardian" | "finalBattle" | "tournament";
+export type QuickStartFormat = "classic" | "singleHero" | "capitalHold" | "cityHold" | "guardian" | "finalBattle" | "tournament";
+
+export const SINGLE_HERO_VICTORIES: QuickStartVictory[] = ["classic", "capitalHold", "cityHold", "guardian", "finalBattle"];
+
+export interface QuickStartHeroMemory {
+  heroCountMin: number;
+  heroCountMax: number;
+  heroCountIncrement: number;
+  heroHireBan: boolean;
+}
 
 export interface QuickStartDraft {
   name: string;
@@ -33,6 +43,16 @@ export interface QuickStartDraft {
   heroCountIncrement: number;
   heroHireBan: boolean;
   tournament: TournamentRules;
+  /** Chosen map format. Null until the start screen picks one. */
+  format: QuickStartFormat | null;
+  /** True while the format list is the only visible block. */
+  pickingFormat: boolean;
+  /** Player count to restore after leaving the tournament format. */
+  playersAside: number | null;
+  /** Alliance toggle to restore after leaving the tournament format. */
+  alliancesAside: boolean | null;
+  /** Hero limits to restore after leaving the single-hero format. */
+  heroesAside: QuickStartHeroMemory | null;
   seed?: number;
 }
 
@@ -68,8 +88,77 @@ export function createQuickStartDraft(): QuickStartDraft {
     heroCountIncrement: defaults.heroSettings.heroCountIncrement,
     heroHireBan: false,
     tournament: { ...defaults.tournamentRules, enabled: true, scheduleMode: "rounds" },
+    format: null,
+    pickingFormat: true,
+    playersAside: null,
+    alliancesAside: null,
+    heroesAside: null,
     seed: undefined
   };
+}
+
+function restoreFormatConstraints(draft: QuickStartDraft): QuickStartDraft {
+  const next: QuickStartDraft = { ...draft };
+  if (draft.format === "tournament") {
+    if (draft.playersAside != null) next.playerCount = draft.playersAside;
+    if (draft.alliancesAside != null) next.alliancesEnabled = draft.alliancesAside;
+    next.playersAside = null;
+    next.alliancesAside = null;
+  }
+  if (draft.format === "singleHero" && draft.heroesAside) {
+    next.heroCountMin = draft.heroesAside.heroCountMin;
+    next.heroCountMax = draft.heroesAside.heroCountMax;
+    next.heroCountIncrement = draft.heroesAside.heroCountIncrement;
+    next.heroHireBan = draft.heroesAside.heroHireBan;
+    next.heroesAside = null;
+  }
+  return next;
+}
+
+/** Apply a format and drop values that format cannot use. Other fields stay. */
+export function applyQuickStartFormat(draft: QuickStartDraft, format: QuickStartFormat): QuickStartDraft {
+  if (draft.format === format) return { ...draft, pickingFormat: false };
+  const base = restoreFormatConstraints(draft);
+  const next: QuickStartDraft = { ...base, format, pickingFormat: false };
+  if (format === "tournament") {
+    return {
+      ...next,
+      gameMode: "Classic",
+      victory: "tournament",
+      playersAside: base.playerCount === 2 ? null : base.playerCount,
+      alliancesAside: base.alliancesEnabled,
+      playerCount: 2,
+      alliancesEnabled: false
+    };
+  }
+  if (format === "singleHero") {
+    const victory = base.victory !== "tournament" && SINGLE_HERO_VICTORIES.includes(base.victory) ? base.victory : "classic";
+    return {
+      ...next,
+      gameMode: "SingleHero",
+      victory,
+      heroesAside: {
+        heroCountMin: base.heroCountMin,
+        heroCountMax: base.heroCountMax,
+        heroCountIncrement: base.heroCountIncrement,
+        heroHireBan: base.heroHireBan
+      },
+      heroCountMin: 1,
+      heroCountMax: 1,
+      heroCountIncrement: 0,
+      heroHireBan: true
+    };
+  }
+  return {
+    ...next,
+    gameMode: "Classic",
+    victory: format === "classic" ? "classic" : format
+  };
+}
+
+export function setSingleHeroVictory(draft: QuickStartDraft, victory: QuickStartVictory): QuickStartDraft {
+  if (!SINGLE_HERO_VICTORIES.includes(victory)) return draft;
+  return { ...draft, gameMode: "SingleHero", victory, heroCountMin: 1, heroCountMax: 1, heroCountIncrement: 0, heroHireBan: true };
 }
 
 export function allianceTeams(playerCount: number, enabled: boolean): number[] {
@@ -95,6 +184,7 @@ export function formatAlliances(teams: readonly number[], playerCount: number): 
 
 export function quickStartErrors(draft: QuickStartDraft): string[] {
   const errors: string[] = [];
+  if (!draft.format) errors.push("Выберите формат карты.");
   if (!draft.name.trim()) errors.push("Укажите название шаблона.");
   if (!QUICK_START_MAP_SIZES.some((size) => size.value === draft.mapSize)) {
     errors.push("Размер карты должен быть одной из отметок S, M, L, XL, H или G.");
@@ -126,7 +216,7 @@ function topologyFor(draft: QuickStartDraft): Exclude<MapTopology, "Random"> {
   return "Default";
 }
 
-function simpleSettingsFor(draft: QuickStartDraft): SimpleSettings {
+export function quickStartSimpleSettings(draft: Pick<QuickStartDraft, "richness" | "difficulty">): SimpleSettings {
   const richness = { veryPoor: 45, poor: 70, normal: 100, rich: 145, veryRich: 190 }[draft.richness];
   const shift = { veryPoor: -2, poor: -1, normal: 0, rich: 1, veryRich: 2 }[draft.richness];
   const artifacts = draft.richness === "veryRich" || draft.richness === "rich" ? 2 : 1;
@@ -241,7 +331,7 @@ export function buildQuickStartDesign(draft: QuickStartDraft): TemplateDesign {
   }
 
   const design = applyBalancedRandomBoardLayout(templateToDesign(template));
-  design.simpleSettings = simpleSettingsFor(draft);
+  design.simpleSettings = quickStartSimpleSettings(draft);
   design.heroHireBan = settings.heroHireBan;
   const alliance = formatAlliances(teams, draft.playerCount);
   if (alliance) {

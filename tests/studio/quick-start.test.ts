@@ -3,6 +3,7 @@ import { designToTemplate } from "../../src/design/conversion";
 import { TOURNAMENT_PLAYERS_MESSAGE } from "../../src/studio/messages";
 import {
   allianceTeams,
+  applyQuickStartFormat,
   buildQuickStartDesign,
   createQuickStartDraft,
   formatAlliances,
@@ -21,6 +22,7 @@ describe("quick start tournament", () => {
 
   it("writes per-round announce and battle-day arrays for two players", () => {
     const draft = createQuickStartDraft();
+    draft.format = "tournament";
     draft.victory = "tournament";
     draft.playerCount = 2;
     draft.alliancesEnabled = false;
@@ -60,6 +62,7 @@ describe("quick start tournament", () => {
 
   it("records alliances in the description and keeps file hero limits", () => {
     const draft = createQuickStartDraft();
+    draft.format = "classic";
     draft.playerCount = 4;
     draft.alliancesEnabled = true;
     draft.heroCountMin = 3;
@@ -75,5 +78,29 @@ describe("quick start tournament", () => {
     expect(template.gameRules?.heroCountIncrement).toBe(1);
     expect(template.sizeX).toBe(draft.mapSize);
     expect(template.sizeZ).toBe(draft.mapSize);
+  });
+
+  it("restores players and hero limits when the format changes", () => {
+    let draft = createQuickStartDraft();
+    draft.playerCount = 6;
+    draft.heroCountMin = 3;
+    draft.heroCountMax = 8;
+    draft.heroCountIncrement = 1;
+    draft = applyQuickStartFormat(draft, "tournament");
+    expect(draft.playerCount).toBe(2);
+    expect(draft.alliancesEnabled).toBe(false);
+    draft = applyQuickStartFormat(draft, "classic");
+    expect(draft.playerCount).toBe(6);
+    expect(draft.heroCountMin).toBe(3);
+    draft = applyQuickStartFormat(draft, "singleHero");
+    expect(draft.gameMode).toBe("SingleHero");
+    expect(draft.heroCountMin).toBe(1);
+    expect(draft.heroCountMax).toBe(1);
+    expect(draft.heroCountIncrement).toBe(0);
+    expect(draft.heroHireBan).toBe(true);
+    draft = applyQuickStartFormat(draft, "classic");
+    expect(draft.heroCountMin).toBe(3);
+    expect(draft.heroCountMax).toBe(8);
+    expect(draft.playerCount).toBe(6);
   });
 });

@@ -1,7 +1,8 @@
 /**
- * File stems of the official templates shipped with the game, taken from
- * docs/reference/olden-era-rmg-templates. The library hides these names when
- * they are found in map_templates and were not saved by this app.
+ * File stems of the official templates shipped with the reference snapshot in
+ * docs/reference/olden-era-rmg-templates. A file in the game's map_templates
+ * folder is official when its stem is here, or when its content matches one
+ * of those reference files. The library shows them; it does not hide them.
  */
 export const OFFICIAL_TEMPLATE_NAMES: readonly string[] = [
   "All Around",
