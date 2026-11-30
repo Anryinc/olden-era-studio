@@ -10,15 +10,17 @@ name = "olden_era_studio_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
-tauri-build = { version = "2", features = [] }
+# Pinned to the same minor as @tauri-apps/cli. `tauri build` rejects a minor mismatch,
+# and Tauri 2.13 currently conflicts with tauri-plugin-dialog on Linux (gtk-sys).
+tauri-build = { version = "2.7", features = [] }
 
 [dependencies]
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-tauri = { version = "2", features = [] }
-tauri-plugin-dialog = "2"
-tauri-plugin-process = "2"
-tauri-plugin-updater = "2"
+tauri = { version = "2.12", features = [] }
+tauri-plugin-dialog = "2.8"
+tauri-plugin-process = "2.4"
+tauri-plugin-updater = "2.14"
 
 [target.'cfg(windows)'.dependencies]
 winreg = "0.55"
