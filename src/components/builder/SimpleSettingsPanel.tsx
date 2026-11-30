@@ -182,18 +182,26 @@ export function SimpleSettingsPanel({
         </SimpleSection>
 
         <SimpleSection title="Герои" icon={<Swords size={16} />}>
-          <Field label="Стартовый лимит героев" help="Сколько героев игрок может иметь в начале игры (до бонусов за замки).">
-            <SteppedValueSlider min={1} max={12} value={design.heroSettings.heroCountMin} onChange={(event) => onHero("heroCountMin", Number(event.currentTarget.value))} defaultValue={4} badgeColor="violet" />
-          </Field>
-          <Field label="Максимум героев" help="Жёсткий потолок героев у игрока, сколько бы замков у него ни было.">
-            <SteppedValueSlider min={1} max={12} value={design.heroSettings.heroCountMax} onChange={(event) => onHero("heroCountMax", Number(event.currentTarget.value))} defaultValue={8} badgeColor="violet" />
-          </Field>
-          <Field label="Прибавка к лимиту за замок" help="На сколько растёт лимит героев за каждый захваченный замок.">
-            <SteppedValueSlider min={0} max={10} value={design.heroSettings.heroCountIncrement} onChange={(event) => onHero("heroCountIncrement", Number(event.currentTarget.value))} defaultValue={1} badgeColor="violet" />
-          </Field>
-          <div className="checks">
-            <CheckField checked={design.heroHireBan} onCheckedChange={(checked) => onGlobal("heroHireBan", checked)}>Запретить найм дополнительных героев</CheckField>
-          </div>
+          {isTournament ? (
+            <p className="reference-note">Турнир не задаёт лимит героев: серия боёв идёт между главными героями двух игроков.</p>
+          ) : design.gameMode === "SingleHero" ? (
+            <p className="reference-note">Один герой: лимит зафиксирован как 1 / 1 / 0, найм дополнительных героев закрыт.</p>
+          ) : (
+            <>
+              <Field label="Стартовый лимит героев" help="Сколько героев может быть у игрока в начале игры (лимит, не число игроков). Замки могут поднять его на «прибавку за замок».">
+                <SteppedValueSlider min={1} max={12} value={design.heroSettings.heroCountMin} onChange={(event) => onHero("heroCountMin", Number(event.currentTarget.value))} defaultValue={4} badgeColor="violet" />
+              </Field>
+              <Field label="Максимум героев" help="Верхний предел героев у игрока, сколько бы замков он ни захватил. Это не число игроков.">
+                <SteppedValueSlider min={1} max={12} value={design.heroSettings.heroCountMax} onChange={(event) => onHero("heroCountMax", Number(event.currentTarget.value))} defaultValue={8} badgeColor="violet" />
+              </Field>
+              <Field label="Прибавка к лимиту за замок" help="На сколько растёт лимит героев за каждый захваченный замок. 0 — лимит не растёт. Это не число игроков.">
+                <SteppedValueSlider min={0} max={10} value={design.heroSettings.heroCountIncrement} onChange={(event) => onHero("heroCountIncrement", Number(event.currentTarget.value))} defaultValue={1} badgeColor="violet" />
+              </Field>
+              <div className="checks">
+                <CheckField checked={design.heroHireBan} onCheckedChange={(checked) => onGlobal("heroHireBan", checked)} help="Игрок не может нанять героев сверх стартового отряда. Число сторон на карте не меняется.">Запретить найм дополнительных героев</CheckField>
+              </div>
+            </>
+          )}
         </SimpleSection>
 
         <SimpleSection title="Зоны и их наполнение" icon={<MapIcon size={16} />} wide>
@@ -202,21 +210,25 @@ export function SimpleSettingsPanel({
             Чтобы поменять количество зон, задайте его ниже и пересоберите карту — схема зон и соединений будет построена заново генератором.
           </p>
           <div className="form-grid form-grid--three">
-            <Field label={isTournament ? "Игроков (турнир — всегда 2)" : "Игроков"} help="Количество стартовых зон.">
-              <SteppedValueSlider min={2} max={8} disabled={isTournament} value={isTournament ? 2 : zonePlayers} onChange={(event) => setZonePlayers(Number(event.currentTarget.value))} defaultValue={2} badgeColor="gold" />
-            </Field>
-            <Field label="Размер карты">
+            {isTournament ? (
+              <p className="reference-note">Игроков: 2 (турнир всегда на двоих)</p>
+            ) : (
+              <Field label="Игроков" help="Сколько сторон играет на карте: у каждой своя стартовая зона. Это не лимит героев. Новое число попадёт на карту только после «Пересобрать карту».">
+                <SteppedValueSlider min={2} max={8} value={zonePlayers} onChange={(event) => setZonePlayers(Number(event.currentTarget.value))} defaultValue={2} badgeColor="gold" />
+              </Field>
+            )}
+            <Field label="Размер карты" help="Сторона карты в клетках: маленькая, средняя, большая или огромная. Новый размер попадёт на карту только после «Пересобрать карту».">
               <NativeSelect value={mapSize} onChange={(event) => setMapSize(event.currentTarget.value as BalancedRandomMapSize)}>
                 {mapSizeOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
               </NativeSelect>
             </Field>
             <div />
-            <SplitSlider label="Слабые зоны без замка" value={split.neutralLowNoCastleCount} onChange={(value) => setSplit({ ...split, neutralLowNoCastleCount: value })} />
-            <SplitSlider label="Средние зоны без замка" value={split.neutralMediumNoCastleCount} onChange={(value) => setSplit({ ...split, neutralMediumNoCastleCount: value })} />
-            <SplitSlider label="Сильные зоны (сокровищницы) без замка" value={split.neutralHighNoCastleCount} onChange={(value) => setSplit({ ...split, neutralHighNoCastleCount: value })} />
-            <SplitSlider label="Слабые зоны с замком" value={split.neutralLowCastleCount} onChange={(value) => setSplit({ ...split, neutralLowCastleCount: value })} />
-            <SplitSlider label="Средние зоны с замком" value={split.neutralMediumCastleCount} onChange={(value) => setSplit({ ...split, neutralMediumCastleCount: value })} />
-            <SplitSlider label="Сильные зоны с замком" value={split.neutralHighCastleCount} onChange={(value) => setSplit({ ...split, neutralHighCastleCount: value })} />
+            <SplitSlider label="Слабые зоны без замка" help="Сколько бедных нейтральных зон без города. Мало добычи, удобно как буфер между игроками." value={split.neutralLowNoCastleCount} onChange={(value) => setSplit({ ...split, neutralLowNoCastleCount: value })} />
+            <SplitSlider label="Средние зоны без замка" help="Сколько нейтральных зон средней ценности без города." value={split.neutralMediumNoCastleCount} onChange={(value) => setSplit({ ...split, neutralMediumNoCastleCount: value })} />
+            <SplitSlider label="Сильные зоны (сокровищницы) без замка" help="Сколько богатых нейтральных зон без города: больше сокровищ и более сильная охрана." value={split.neutralHighNoCastleCount} onChange={(value) => setSplit({ ...split, neutralHighNoCastleCount: value })} />
+            <SplitSlider label="Слабые зоны с замком" help="Сколько бедных нейтральных зон, в которых стоит город." value={split.neutralLowCastleCount} onChange={(value) => setSplit({ ...split, neutralLowCastleCount: value })} />
+            <SplitSlider label="Средние зоны с замком" help="Сколько нейтральных зон средней ценности с городом." value={split.neutralMediumCastleCount} onChange={(value) => setSplit({ ...split, neutralMediumCastleCount: value })} />
+            <SplitSlider label="Сильные зоны с замком" help="Сколько богатых нейтральных зон с городом." value={split.neutralHighCastleCount} onChange={(value) => setSplit({ ...split, neutralHighCastleCount: value })} />
           </div>
           <div className="dialog-actions">
             <span className="reference-note">Нейтральных зон: {neutralTotal}{neutralTotal === 0 ? " (подберутся автоматически)" : ""}</span>
@@ -273,9 +285,9 @@ function PercentSlider({ label, help, detail, value, limits, onChange }: { label
   );
 }
 
-function SplitSlider({ label, value, onChange }: { label: string; value: number; onChange(value: number): void }): JSX.Element {
+function SplitSlider({ label, help, value, onChange }: { label: string; help: string; value: number; onChange(value: number): void }): JSX.Element {
   return (
-    <Field label={label}>
+    <Field label={label} help={help} helpDetail="Число попадёт на карту только после кнопки «Пересобрать карту». До этого схема зон не меняется.">
       <SteppedValueSlider min={0} max={12} value={value} onChange={(event) => onChange(Number(event.currentTarget.value))} defaultValue={0} badgeColor="violet" />
     </Field>
   );

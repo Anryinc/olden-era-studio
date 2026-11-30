@@ -1,4 +1,4 @@
-import type { JSX } from "react";
+import { useState, type JSX } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/form-controls";
 import { templatesDirFromGameFolder } from "@/studio/steamPaths";
@@ -6,16 +6,22 @@ import { templatesDirFromGameFolder } from "@/studio/steamPaths";
 export function SettingsScreen({
   gameFolder,
   detectedFolder,
+  userDataDir,
+  extraFolders,
   writePreview,
   notice,
   onGameFolder,
   onWritePreview,
   onDetect,
   onSave,
-  onClear
+  onClear,
+  onAddExtra,
+  onRemoveExtra
 }: {
   gameFolder: string;
   detectedFolder: string | null;
+  userDataDir: string | null;
+  extraFolders: readonly string[];
   writePreview: boolean;
   notice: string | null;
   onGameFolder(value: string): void;
@@ -23,9 +29,12 @@ export function SettingsScreen({
   onDetect(): void;
   onSave(): void;
   onClear(): void;
+  onAddExtra(folder: string): void;
+  onRemoveExtra(folder: string): void;
 }): JSX.Element {
   const effective = gameFolder.trim() || detectedFolder || "";
   const templates = effective ? templatesDirFromGameFolder(effective) : null;
+  const [extraDraft, setExtraDraft] = useState("");
   return (
     <section className="settings" aria-label="Настройки">
       <header className="lib__head">
@@ -44,6 +53,30 @@ export function SettingsScreen({
         </Field>
         <p className="qs__note">Найдено через Steam: {detectedFolder ?? "нет (на Windows читается HKCU\\Software\\Valve\\Steam\\SteamPath, затем libraryfolders.vdf и appmanifest_3105440.acf)."}</p>
         <p className="qs__note">Каталог шаблонов: {templates ?? "не задан"}</p>
+        <p className="qs__note">Данные игрока: {userDataDir ?? "на этой системе папка LocalLow\\Unfrozen\\HeroesOldenEra недоступна"}. Библиотека обходит её целиком и сама находит подпапки с .rmg.json. В описаниях игры встречаются и <code>user\Steam_…\my_map_templates</code>, и <code>users\Steam_…\downloads\map_templates</code> — оба варианта попадут в список, если файлы там лежат.</p>
+        <Field label="Дополнительные папки" help="Любой каталог с шаблонами, кроме папки игры и данных игрока. Поиск идёт по вложенным папкам. Путь сохраняется сразу.">
+          <div className="settings__extras">
+            {extraFolders.length === 0 ? <p className="qs__note">Дополнительных папок нет.</p> : (
+              <ul className="lib__scan">
+                {extraFolders.map((folder) => (
+                  <li key={folder}>
+                    <span>{folder}</span>
+                    <Button type="button" size="sm" onClick={() => onRemoveExtra(folder)}>Убрать</Button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <div className="settings__actions">
+              <Input
+                value={extraDraft}
+                aria-label="Путь дополнительной папки"
+                placeholder="D:\\Templates"
+                onChange={(event) => setExtraDraft(event.currentTarget.value)}
+              />
+              <Button type="button" onClick={() => { onAddExtra(extraDraft); setExtraDraft(""); }}>Добавить папку</Button>
+            </div>
+          </div>
+        </Field>
         <label className="qs__check">
           <input type="checkbox" checked={writePreview} onChange={(event) => onWritePreview(event.currentTarget.checked)} />
           Сохранять превью Name.png рядом с .rmg.json

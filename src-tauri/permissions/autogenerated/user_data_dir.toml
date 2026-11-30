@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-user-data-dir"
+description = "Enables the user_data_dir command without any pre-configured scope."
+commands.allow = ["user_data_dir"]
+
+[[permission]]
+identifier = "deny-user-data-dir"
+description = "Denies the user_data_dir command without any pre-configured scope."
+commands.deny = ["user_data_dir"]

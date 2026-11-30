@@ -10,11 +10,13 @@ export interface StudioIndex {
   version: 1;
   gameFolder: string | null;
   writePreview: boolean;
+  /** Extra template folders chosen in Settings. Scanned recursively. */
+  extraFolders: string[];
   entries: LibraryIndexEntry[];
 }
 
 export function emptyStudioIndex(): StudioIndex {
-  return { version: 1, gameFolder: null, writePreview: true, entries: [] };
+  return { version: 1, gameFolder: null, writePreview: true, extraFolders: [], entries: [] };
 }
 
 export function normalizeStudioIndex(value: unknown): StudioIndex {
@@ -27,10 +29,14 @@ export function normalizeStudioIndex(value: unknown): StudioIndex {
     const savedAt = "savedAt" in entry && typeof entry.savedAt === "string" ? entry.savedAt : new Date(0).toISOString();
     return [{ path, name, savedAt }];
   }) : [];
+  const extraFolders = Array.isArray(record.extraFolders)
+    ? [...new Set(record.extraFolders.flatMap((folder) => typeof folder === "string" && folder.trim() ? [folder.trim()] : []))]
+    : [];
   return {
     version: 1,
     gameFolder: typeof record.gameFolder === "string" && record.gameFolder.trim() ? record.gameFolder.trim() : null,
     writePreview: record.writePreview !== false,
+    extraFolders,
     entries
   };
 }

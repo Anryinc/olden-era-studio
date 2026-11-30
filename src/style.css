@@ -1325,6 +1325,14 @@ button {
   font-size: 0.8rem;
 }
 
+.checkline > label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
 .oe-checkbox {
   display: inline-grid;
   width: 17px;

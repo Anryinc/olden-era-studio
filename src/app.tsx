@@ -1,6 +1,6 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
-import { StudioApp } from "@/studio/StudioApp";
+import { StudioRoot } from "@/studio/StudioRoot";
 import "./style.css";
 import "./studio/studio.css";
 
@@ -9,6 +9,6 @@ if (!app) throw new Error("App root missing.");
 
 createRoot(app).render(
   <React.StrictMode>
-    <StudioApp />
+    <StudioRoot />
   </React.StrictMode>
 );

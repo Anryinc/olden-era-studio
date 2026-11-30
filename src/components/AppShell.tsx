@@ -36,7 +36,18 @@ import { COMMUNITY_ENABLED } from "@/config";
 
 import { getLocale, setLocale, t } from "@/i18n";
 
-export function AppShell({ initialDesign }: { initialDesign?: TemplateDesign | null } = {}): JSX.Element {
+export function AppShell({
+  initialDesign,
+  design: controlledDesign,
+  onDesignChange,
+  onSaveDesign
+}: {
+  initialDesign?: TemplateDesign | null;
+  /** Live template shared with the quick-start wizard. */
+  design?: TemplateDesign | null;
+  onDesignChange?: (design: TemplateDesign) => void;
+  onSaveDesign?: (design: TemplateDesign) => void;
+} = {}): JSX.Element {
   const [designBoardCanvas, setDesignBoardCanvas] = useState<HTMLCanvasElement | null>(null);
   const [topbarMenuOpen, setTopbarMenuOpen] = useState(false);
   const [balancedRandomOpen, setBalancedRandomOpen] = useState(false);
@@ -51,13 +62,23 @@ export function AppShell({ initialDesign }: { initialDesign?: TemplateDesign | n
   });
 
   const workspace = useBuilderWorkspace({
-    initialDesign,
+    initialDesign: controlledDesign ?? initialDesign,
+    controlled: Boolean(onDesignChange),
+    onDesignChange,
     getJsonDirty: () => json.jsonDirty,
     requestConfirmation: (confirmation) => download.requestConfirmation(confirmation),
     onGenerateSuccess: () => setBalancedRandomOpen(false),
     onSyncJsonSnapshot: (next) => json.syncJsonSnapshot(next),
     onClearJsonMessages: () => json.clearJsonMessages()
   });
+  const workspaceDesign = useRef(workspace.design);
+  workspaceDesign.current = workspace.design;
+  const replaceDesignRef = useRef(workspace.replaceDesign);
+  replaceDesignRef.current = workspace.replaceDesign;
+  useEffect(() => {
+    if (!controlledDesign || controlledDesign === workspaceDesign.current) return;
+    replaceDesignRef.current(controlledDesign);
+  }, [controlledDesign]);
 
   const validation = useMemo(() => validateDesign(workspace.design), [workspace.design]);
   const templateDiagnostics = useMemo(() => {
@@ -266,7 +287,7 @@ export function AppShell({ initialDesign }: { initialDesign?: TemplateDesign | n
           {route.page === "builder" ? (
             <div className="topbar-file-actions">
               <Button size="sm" onClick={() => fileInputRef.current?.click()}><FolderOpen size={14} />{t("Open")}</Button>
-              <Button size="sm" onClick={() => void handleSaveDesign()}><Save size={14} />{t("Save")}</Button>
+              <Button size="sm" onClick={() => { if (onSaveDesign) onSaveDesign(workspace.design); else void handleSaveDesign(); }}><Save size={14} />{t("Save")}</Button>
               <Button size="sm" onClick={() => void download.handleExportPreviewImageClick()} disabled={!previewAvailable}>{t("Preview PNG")}</Button>
               {COMMUNITY_ENABLED ? <Button size="sm" variant="blue" onClick={browse.handleShareMapClick} disabled={validation.errors.length > 0}><Share2 size={14} />{t("Share")}</Button> : null}
               <Button size="sm" variant="primary" onClick={download.handleExportClick} disabled={download.exportPayload === ""}>

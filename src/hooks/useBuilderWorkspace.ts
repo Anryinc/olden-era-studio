@@ -183,6 +183,9 @@ interface UseBuilderWorkspaceProps {
   getJsonDirty: () => boolean;
   requestConfirmation: (confirmation: PendingConfirmation) => void;
   initialDesign?: TemplateDesign | null;
+  /** When set, this workspace follows an outside TemplateDesign and does not restore the editor autosave. */
+  controlled?: boolean;
+  onDesignChange?: (design: TemplateDesign) => void;
   onEditConnection?: () => void;
   onGenerateSuccess?: () => void;
   onSyncJsonSnapshot?: (next: TemplateDesign) => void;
@@ -193,6 +196,8 @@ export function useBuilderWorkspace({
   getJsonDirty,
   requestConfirmation,
   initialDesign,
+  controlled = false,
+  onDesignChange,
   onEditConnection,
   onGenerateSuccess,
   onSyncJsonSnapshot,
@@ -202,7 +207,7 @@ export function useBuilderWorkspace({
   const [selectedZoneId, setSelectedZoneId] = useState(() => design.zones[0]?.id ?? "");
   const [selectedConnectionId, setSelectedConnectionId] = useState("");
   const [dirty, setDirty] = useState(() => Boolean(initialDesign));
-  const [autosaveRecovery, setAutosaveRecovery] = useState<AutosaveRecovery | null>(() => initialDesign ? null : readAutosave());
+  const [autosaveRecovery, setAutosaveRecovery] = useState<AutosaveRecovery | null>(() => controlled || initialDesign ? null : readAutosave());
   const [historyRevision, setHistoryRevision] = useState(0);
 
   const designHistoryRef = useRef<DesignHistoryEntry[]>([]);
@@ -219,10 +224,16 @@ export function useBuilderWorkspace({
 
   const canUndoDesignChange = historyRevision > 0;
 
+  const onDesignChangeRef = useRef(onDesignChange);
+  onDesignChangeRef.current = onDesignChange;
+  const publishDesign = (next: TemplateDesign) => {
+    onDesignChangeRef.current?.(next);
+  };
+
   useEffect(() => {
-    if (!dirty) return;
+    if (controlled || !dirty) return;
     writeAutosave(serializeDesignFile(design));
-  }, [design, dirty]);
+  }, [design, dirty, controlled]);
 
   const pushDesignHistory = useCallback((entry: DesignHistoryEntry) => {
     designHistoryRef.current = [...designHistoryRef.current.slice(-49), structuredClone(entry)];
@@ -277,6 +288,7 @@ export function useBuilderWorkspace({
       setDirty(options.markDirty ?? true);
       clearJsonMessages();
       syncJsonSnapshot(next);
+      publishDesign(next);
       return true;
     },
     [design, selectedZoneId, selectedConnectionId, dirty, getJsonDirty, requestConfirmation, pushDesignHistory, clearJsonMessages, syncJsonSnapshot]
@@ -293,6 +305,7 @@ export function useBuilderWorkspace({
     setDirty(previous.dirty);
     clearJsonMessages();
     syncJsonSnapshot(previous.design);
+    publishDesign(previous.design);
     setHistoryRevision(designHistoryRef.current.length);
   }, [clearJsonMessages, syncJsonSnapshot]);
 
@@ -323,6 +336,7 @@ export function useBuilderWorkspace({
       setDirty(false);
       clearJsonMessages();
       syncJsonSnapshot(next);
+      publishDesign(next);
       resetDesignHistory();
     });
   }, [runAfterDiscardingUnsavedChanges, clearJsonMessages, syncJsonSnapshot, resetDesignHistory]);
@@ -336,6 +350,7 @@ export function useBuilderWorkspace({
       setDirty(true);
       clearJsonMessages();
       syncJsonSnapshot(autosaveRecovery.design);
+      publishDesign(autosaveRecovery.design);
       resetDesignHistory();
       setAutosaveRecovery(null);
     });
@@ -345,6 +360,14 @@ export function useBuilderWorkspace({
     clearAutosave();
     setAutosaveRecovery(null);
   }, []);
+
+  const replaceDesign = useCallback((next: TemplateDesign): void => {
+    setDesign(next);
+    setSelectedZoneId((current) => next.zones.some((zone) => zone.id === current) ? current : (next.zones[0]?.id ?? ""));
+    setDirty(true);
+    clearJsonMessages();
+    syncJsonSnapshot(next);
+  }, [clearJsonMessages, syncJsonSnapshot]);
 
   const markSaved = useCallback((savedDesign: TemplateDesign): void => {
     // The design may have changed while an async save picker was open; only the saved snapshot is clean.
@@ -580,6 +603,7 @@ export function useBuilderWorkspace({
   return {
     design,
     setDesign,
+    replaceDesign,
     selectedZoneId,
     setSelectedZoneId,
     selectedConnectionId,

@@ -8,6 +8,7 @@ fn main() {
             "file_exists",
             "remove_file",
             "list_rmg_json",
+            "user_data_dir",
             "app_index_dir",
         ]),
     );
