@@ -31,10 +31,11 @@ import { ACCESS_DENIED_MESSAGE, RESTART_GAME_MESSAGE, isAccessDeniedMessage } fr
 import { isOfficialTemplateFileName } from "@/studio/officialTemplateNames";
 import { QuickStartScreen } from "@/studio/QuickStartScreen";
 import { type QuickStartDraft } from "@/studio/quickStart";
-import { draftFromDesign, patchDesignWithDraft } from "@/studio/quickStartSync";
+import { applyNodeCount, draftFromDesign, patchDesignWithDraft } from "@/studio/quickStartSync";
+import { automaticNodeCount, layoutIsSimple, nodeVictory } from "@/studio/nodeLayout";
 import { registerStudioSaver, type StudioSaveResult } from "@/studio/saveBridge";
 import { SettingsScreen } from "@/studio/SettingsScreen";
-import { fileNameOf, joinPath, previewPathFor, resolveOldenEraInstall, sanitizeFileStem, templatesDirFromGameFolder } from "@/studio/steamPaths";
+import { fileNameOf, joinPath, normalizeRmgSavePath, previewPathFor, resolveOldenEraInstall, templateFileName, templatesDirFromGameFolder } from "@/studio/steamPaths";
 
 type View = "editor" | "library" | "compare" | "settings";
 type EditorMode = "quick" | "full";
@@ -68,11 +69,18 @@ export function StudioApp(): JSX.Element {
   );
 }
 
+export function createStudioDesign(): TemplateDesign {
+  const design = createDefaultDesign();
+  design.templateName = "Новый шаблон";
+  design.nodeCountMode = "auto";
+  return design;
+}
+
 function StudioSession(): JSX.Element {
   const host = useMemo(() => createStudioHost(), []);
   const [view, setView] = useState<View>("editor");
   const [editorMode, setEditorMode] = useState<EditorMode>("quick");
-  const [design, setDesign] = useState<TemplateDesign>(() => createDefaultDesign());
+  const [design, setDesign] = useState<TemplateDesign>(() => createStudioDesign());
   const [pickingFormat, setPickingFormat] = useState(true);
   const wizardMemory = useRef<{ playersAside: number | null; alliancesAside: boolean | null; heroesAside: QuickStartDraft["heroesAside"] }>({
     playersAside: null,
@@ -168,7 +176,7 @@ function StudioSession(): JSX.Element {
     if (host.nativeDialogs) {
       const picked = await host.pickSavePath(suggested);
       if (!picked) return "cancelled";
-      return commitSave(picked, blob, false);
+      return commitSave(normalizeRmgSavePath(picked, fileNameOf(suggested)), blob, false);
     }
     const slash = Math.max(suggested.lastIndexOf("\\"), suggested.lastIndexOf("/"));
     const directory = slash >= 0 ? suggested.slice(0, slash) : "";
@@ -331,6 +339,7 @@ function StudioSession(): JSX.Element {
   }
 
   function onWizardChange(next: QuickStartDraft): void {
+    const leavingPicker = pickingFormat && !next.pickingFormat;
     wizardMemory.current = {
       playersAside: next.playersAside,
       alliancesAside: next.alliancesAside,
@@ -338,7 +347,14 @@ function StudioSession(): JSX.Element {
     };
     setPickingFormat(next.pickingFormat);
     setError(null);
-    setDesign((current) => patchDesignWithDraft(current, draftFromDesign(current).draft, next));
+    setDesign((current) => {
+      let patched = patchDesignWithDraft(current, draftFromDesign(current).draft, next);
+      if (leavingPicker && patched.nodeCountMode !== "manual" && layoutIsSimple(patched)) {
+        const auto = automaticNodeCount(patched.mapWidth, patched.playerCount, nodeVictory(patched));
+        patched = patched.zones.length === auto ? { ...patched, nodeCountMode: "auto" } : applyNodeCount(patched, auto, "auto");
+      }
+      return patched;
+    });
   }
 
   function acceptEditorDesign(next: TemplateDesign): void {
@@ -354,8 +370,10 @@ function StudioSession(): JSX.Element {
         setEditorMode("quick");
         return;
       }
-      const payload = serializeTemplate(designToTemplate(current));
-      const fileName = `${sanitizeFileStem(current.templateName)}.rmg.json`;
+      const generatorName = current.templateName.trim() || "Новый шаблон";
+      const named = generatorName === current.templateName ? current : { ...current, templateName: generatorName };
+      const payload = serializeTemplate(designToTemplate(named));
+      const fileName = templateFileName(generatorName);
       await saveBlob(fileName, new Blob([payload], { type: "application/json" }));
     } catch (caught: unknown) {
       setError(caught instanceof Error ? caught.message : "Не удалось собрать шаблон.");
@@ -432,6 +450,7 @@ function StudioSession(): JSX.Element {
           </div>
           {editorMode === "quick" ? (
             <QuickStartScreen
+              design={design}
               draft={draft}
               mixed={derived.mixed}
               busy={busy}
@@ -439,7 +458,7 @@ function StudioSession(): JSX.Element {
               onChange={onWizardChange}
               onCancel={() => {
                 resetWizardMemory();
-                setDesign(createDefaultDesign());
+                setDesign(createStudioDesign());
                 setPickingFormat(true);
                 setError(null);
               }}
@@ -517,7 +536,7 @@ function StudioSession(): JSX.Element {
           onSave={(path) => {
             const request = pendingSave;
             setPendingSave(null);
-            void commitSave(path, request.blob, true).then(request.resolve);
+            void commitSave(normalizeRmgSavePath(path, request.fileName), request.blob, true).then(request.resolve);
           }}
         />
       ) : null}

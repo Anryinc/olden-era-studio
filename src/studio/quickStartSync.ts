@@ -1,8 +1,10 @@
 import { setDesignPlayerCount, type TemplateDesign } from "@/design";
 import { normalizeSimpleSettings, type SimpleSettings } from "@/design/simpleSettings";
+import { automaticNodeCount, layoutIsSimple, nodeVictory, reservedNodeCount } from "@/studio/nodeLayout";
 import {
   QUICK_START_MAP_SIZES,
   SINGLE_HERO_VICTORIES,
+  buildQuickStartDesign,
   formatAlliances,
   allianceTeams,
   quickStartSimpleSettings,
@@ -26,6 +28,7 @@ export interface QuickStartMixed {
   symmetry: boolean;
   alliances: boolean;
   holdDays: boolean;
+  nodes: boolean;
 }
 
 const RICHNESS_VALUES: Record<QuickStartRichness, Pick<SimpleSettings, "resourcesPercent" | "treasurePercent" | "artifactTierShift" | "artifactDensity">> = {
@@ -151,6 +154,8 @@ export function draftFromDesign(design: TemplateDesign): { draft: QuickStartDraf
       mapSize: mapKnown ? design.mapWidth : 128,
       playerCount: playersLookStandard(design) ? design.playerCount : (design.playerCount >= 2 && design.playerCount <= 8 ? design.playerCount : 2),
       alliancesEnabled: Boolean(allianceSentence(design.playerCount, true)) && design.templateDescription.includes(allianceSentence(design.playerCount, true)),
+      nodeCountMode: design.nodeCountMode ?? (layoutIsSimple(design) && design.zones.length === automaticNodeCount(design.mapWidth, design.playerCount, draftVictory) ? "auto" : "manual"),
+      nodeCount: design.zones.length,
       richness: richness ?? "normal",
       difficulty: difficulty ?? "normal",
       symmetry: (spawnsLookMirrored(design) ? "symmetric" : "asymmetric") satisfies QuickStartSymmetry,
@@ -176,7 +181,8 @@ export function draftFromDesign(design: TemplateDesign): { draft: QuickStartDraf
       difficulty: difficulty == null,
       symmetry: false,
       alliances: alliancesMixed(design.templateDescription, design.playerCount),
-      holdDays: holdMixed
+      holdDays: holdMixed,
+      nodes: !layoutIsSimple(design)
     }
   };
 }
@@ -231,6 +237,38 @@ function placeSpawnSymmetry(design: TemplateDesign, symmetry: QuickStartSymmetry
     zone.position = { x: 0.5 + Math.cos(angle) * radius, y: 0.5 + Math.sin(angle) * radius };
   });
   return next;
+}
+
+/** Rebuild a simple zone graph to the requested node count. Custom topologies are returned unchanged. */
+export function applyNodeCount(design: TemplateDesign, total: number, mode: "auto" | "manual"): TemplateDesign {
+  if (!layoutIsSimple(design)) return design;
+  const victory = nodeVictory(design);
+  const reserved = reservedNodeCount(design.playerCount, victory);
+  const clamped = Math.min(32, Math.max(reserved, Math.round(total)));
+  const { draft } = draftFromDesign(design);
+  const build = (neutrals: number) => buildQuickStartDesign({
+    ...draft,
+    format: draft.format ?? "classic",
+    pickingFormat: false,
+    name: design.templateName,
+    mapSize: design.mapWidth,
+    playerCount: design.playerCount,
+    victory,
+    nodeCount: clamped,
+    nodeCountMode: mode
+  }, Math.max(0, neutrals));
+  const neutral = clamped - reserved;
+  let rebuilt = build(neutral);
+  if (rebuilt.zones.length !== clamped) rebuilt = build(neutral + (clamped - rebuilt.zones.length));
+  rebuilt.templateName = design.templateName;
+  rebuilt.templateDescription = design.templateDescription;
+  rebuilt.nodeCountMode = mode;
+  rebuilt.manualNodeCount = mode === "manual" ? rebuilt.zones.length : undefined;
+  rebuilt.mapWidth = design.mapWidth;
+  rebuilt.mapHeight = design.mapHeight;
+  rebuilt.lockMapDimensions = design.lockMapDimensions;
+  if (design.simpleSettings) rebuilt.simpleSettings = structuredClone(design.simpleSettings);
+  return rebuilt;
 }
 
 function withAllianceLine(description: string, playerCount: number, enabled: boolean): string {
@@ -288,5 +326,17 @@ export function patchDesignWithDraft(design: TemplateDesign, before: QuickStartD
     next = { ...next, templateDescription: withAllianceLine(next.templateDescription, after.playerCount, after.alliancesEnabled) };
   }
   if (changed("symmetry")) next = placeSpawnSymmetry(next, after.symmetry);
+  const mode = after.nodeCountMode;
+  const topologyChanged = changed("playerCount") || changed("victory") || changed("format") || changed("gameMode");
+  const countChanged = changed("nodeCount") || changed("nodeCountMode");
+  const followSize = mode === "auto" && (changed("mapSize") || topologyChanged);
+  const keepManualTotal = mode === "manual" && topologyChanged;
+  if (layoutIsSimple(design) && (countChanged || followSize || keepManualTotal)) {
+    const total = mode === "auto"
+      ? automaticNodeCount(next.mapWidth, next.playerCount, nodeVictory(next))
+      : after.nodeCount;
+    if (next.zones.length !== total || topologyChanged) next = applyNodeCount(next, total, mode);
+    else next = { ...next, nodeCountMode: mode, manualNodeCount: mode === "manual" ? total : undefined };
+  }
   return next;
 }

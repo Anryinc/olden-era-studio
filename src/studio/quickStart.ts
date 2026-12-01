@@ -53,6 +53,10 @@ export interface QuickStartDraft {
   alliancesAside: boolean | null;
   /** Hero limits to restore after leaving the single-hero format. */
   heroesAside: QuickStartHeroMemory | null;
+  /** "auto" follows the map size. "manual" keeps nodeCount until the user returns to auto. */
+  nodeCountMode: "auto" | "manual";
+  /** Total zone nodes the wizard is showing or asking to apply. */
+  nodeCount: number;
   seed?: number;
 }
 
@@ -93,6 +97,8 @@ export function createQuickStartDraft(): QuickStartDraft {
     playersAside: null,
     alliancesAside: null,
     heroesAside: null,
+    nodeCountMode: "auto",
+    nodeCount: 10,
     seed: undefined
   };
 }
@@ -254,7 +260,7 @@ function placeAlliesAdjacent(design: TemplateDesign, teams: readonly number[]): 
   });
 }
 
-export function buildQuickStartDesign(draft: QuickStartDraft): TemplateDesign {
+export function buildQuickStartDesign(draft: QuickStartDraft, neutralOverride?: number): TemplateDesign {
   const errors = quickStartErrors(draft);
   if (errors.length > 0) throw new Error(errors.join("\n"));
 
@@ -280,7 +286,7 @@ export function buildQuickStartDesign(draft: QuickStartDraft): TemplateDesign {
     heroCountMax: draft.heroCountMax,
     heroCountIncrement: draft.heroCountIncrement
   };
-  settings.zoneCfg.neutralZoneCount = neutralZoneCount(draft, topology);
+  settings.zoneCfg.neutralZoneCount = neutralOverride ?? neutralZoneCount(draft, topology);
   settings.zoneCfg.playerZoneCastles = 1;
   settings.zoneCfg.neutralZoneCastles = draft.richness === "veryPoor" ? 0 : 1;
   settings.seed = draft.seed ?? Math.floor(Math.random() * 2_147_483_647);
