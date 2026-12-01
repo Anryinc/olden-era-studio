@@ -1,9 +1,12 @@
 // @vitest-environment jsdom
 
 import { afterEach, describe, expect, it } from "vitest";
-import { createDefaultDesign, type DesignZone, type TemplateDesign } from "../../src/design";
+import { createDefaultDesign, designToTemplate, type DesignZone, type TemplateDesign } from "../../src/design";
+import { serializeTemplate } from "../../src/generator";
+import { automaticNodeCount } from "../../src/studio/nodeLayout";
 import { createQuickStartDraft } from "../../src/studio/quickStart";
 import { draftFromDesign, patchDesignWithDraft } from "../../src/studio/quickStartSync";
+import { normalizeRmgSavePath, previewPathFor, templateFileName } from "../../src/studio/steamPaths";
 import { SimpleSettingsPanel } from "../../src/components/builder/SimpleSettingsPanel";
 import { TooltipProvider } from "../../src/components/ui/radix";
 import { cleanup, render, screen } from "@testing-library/react";
@@ -130,6 +133,76 @@ describe("quick start design sync", () => {
     );
     expect(screen.getByText(/лимит зафиксирован как 1 \/ 1 \/ 0/)).toBeTruthy();
     expect(screen.queryByText("Стартовый лимит героев")).toBeNull();
+  });
+});
+
+describe("template name and node count", () => {
+  it("writes the generator name into the file name, the png stem and the json name", () => {
+    const design = createDefaultDesign();
+    design.templateName = "Бухта";
+    const fileName = templateFileName(design.templateName);
+    expect(fileName).toBe("Бухта.rmg.json");
+    expect(previewPathFor(`C:\\Games\\map_templates\\${fileName}`)).toBe("C:\\Games\\map_templates\\Бухта.png");
+    const saved = JSON.parse(serializeTemplate(designToTemplate(design))) as { name: string };
+    expect(saved.name).toBe("Бухта");
+    const { draft } = draftFromDesign(createDefaultDesign());
+    const renamed = patchDesignWithDraft(createDefaultDesign(), draft, { ...draft, name: "Бухта" });
+    expect(JSON.parse(serializeTemplate(designToTemplate(renamed))).name).toBe("Бухта");
+  });
+
+  it("keeps a generator file name when the Windows dialog rewrites the extension", () => {
+    const suggested = templateFileName("Бухта");
+    expect(normalizeRmgSavePath("C:\\Templates\\Бухта.rmg.json", suggested)).toBe("C:\\Templates\\Бухта.rmg.json");
+    expect(normalizeRmgSavePath("C:\\Templates\\Бухта.json", suggested)).toBe("C:\\Templates\\Бухта.rmg.json");
+    expect(normalizeRmgSavePath("C:\\Templates\\Бухта.rmg.json.json", suggested)).toBe("C:\\Templates\\Бухта.rmg.json");
+    expect(normalizeRmgSavePath("C:\\Templates\\Бухта.rmg", suggested)).toBe("C:\\Templates\\Бухта.rmg.json");
+    expect(normalizeRmgSavePath("C:\\Templates\\Другая карта.json", suggested)).toBe("C:\\Templates\\Другая карта.rmg.json");
+    expect(normalizeRmgSavePath("/templates/Бухта.json", suggested)).toBe("/templates/Бухта.rmg.json");
+  });
+
+  it("picks a node count from the map size and never below the reserved zones", () => {
+    expect(automaticNodeCount(96, 2, "classic")).toBe(6);
+    expect(automaticNodeCount(112, 2, "classic")).toBe(8);
+    expect(automaticNodeCount(128, 2, "classic")).toBe(10);
+    expect(automaticNodeCount(160, 2, "classic")).toBe(12);
+    expect(automaticNodeCount(208, 2, "classic")).toBe(16);
+    expect(automaticNodeCount(256, 2, "classic")).toBe(20);
+    expect(automaticNodeCount(96, 8, "classic")).toBe(8);
+    expect(automaticNodeCount(96, 2, "cityHold")).toBe(6);
+  });
+
+  it("updates the node count from the map size and keeps a manual override", () => {
+    const design = createDefaultDesign();
+    design.nodeCountMode = "auto";
+    design.templateName = "Бухта";
+    const before = draftFromDesign(design).draft;
+    const sized = patchDesignWithDraft(design, before, { ...before, mapSize: 96 });
+    expect(sized.mapWidth).toBe(96);
+    expect(sized.zones).toHaveLength(automaticNodeCount(96, design.playerCount, "classic"));
+    expect(sized.templateName).toBe("Бухта");
+    expect(sized.zones.some((zone) => zone.name === "Spawn-1")).toBe(true);
+
+    const manualDraft = draftFromDesign(sized).draft;
+    const manual = patchDesignWithDraft(sized, manualDraft, { ...manualDraft, nodeCountMode: "manual", nodeCount: 8 });
+    expect(manual.zones).toHaveLength(8);
+    expect(manual.nodeCountMode).toBe("manual");
+    const held = patchDesignWithDraft(manual, draftFromDesign(manual).draft, { ...draftFromDesign(manual).draft, mapSize: 160 });
+    expect(held.mapWidth).toBe(160);
+    expect(held.zones).toHaveLength(8);
+
+    const restored = patchDesignWithDraft(held, draftFromDesign(held).draft, { ...draftFromDesign(held).draft, nodeCountMode: "auto" });
+    expect(restored.zones).toHaveLength(automaticNodeCount(160, restored.playerCount, "classic"));
+    expect(restored.nodeCountMode).toBe("auto");
+  });
+
+  it("does not rebuild a custom topology when the node count would otherwise change", () => {
+    const { design } = withCustomZone(createDefaultDesign());
+    design.nodeCountMode = "auto";
+    const { draft, mixed } = draftFromDesign(design);
+    expect(mixed.nodes).toBe(true);
+    const next = patchDesignWithDraft(design, draft, { ...draft, mapSize: 96, nodeCount: 8, nodeCountMode: "manual" });
+    expect(next.zones.some((zone) => zone.name === "Тайная бухта" && zone.useCustomMainObjects)).toBe(true);
+    expect(next.mapWidth).toBe(96);
   });
 });
 

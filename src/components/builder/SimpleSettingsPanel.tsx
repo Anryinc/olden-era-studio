@@ -1,5 +1,5 @@
 import { Castle, Coins, Gem, Map as MapIcon, Shield, SlidersHorizontal, Swords, Trophy, Users } from "lucide-react";
-import { useState, type JSX, type ReactNode } from "react";
+import { useEffect, useState, type JSX, type ReactNode } from "react";
 import {
   buildBalancedRandomMapSettings,
   createBalancedRandomMapDraft,
@@ -14,6 +14,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Field, NativeSelect, SteppedValueSlider } from "@/components/ui/form-controls";
 import { Alert, CheckField } from "@/components/builder/formHelpers";
 import { TournamentScheduleEditor } from "@/components/builder/TournamentScheduleEditor";
+import { automaticNodeCount, layoutIsSimple, nodeVictory, reservedNodeCount } from "@/studio/nodeLayout";
+import { MIXED_CONTROL_LABEL, applyNodeCount } from "@/studio/quickStartSync";
+import { TemplateNodePreview } from "@/studio/TemplateNodePreview";
 
 const artifactTierLabels: Record<number, string> = {
   [-2]: "намного слабее",
@@ -204,10 +207,14 @@ export function SimpleSettingsPanel({
           )}
         </SimpleSection>
 
+        <SimpleSection title="Узлы карты" icon={<MapIcon size={16} />} wide>
+          <NodeCountControl design={design} updateDesign={updateDesign} />
+        </SimpleSection>
+
         <SimpleSection title="Зоны и их наполнение" icon={<MapIcon size={16} />} wide>
           <p className="reference-note">
             Сейчас: {spawnZones.length} стартовых зон, {neutralZones.length} нейтральных (слабых {qualityCount("Low")}, средних {qualityCount("Medium")}, сильных {qualityCount("High")}){hubZones.length > 0 ? `, центральных: ${hubZones.length}` : ""}.
-            Чтобы поменять количество зон, задайте его ниже и пересоберите карту — схема зон и соединений будет построена заново генератором.
+            Число узлов задаётся блоком «Узлы карты». Разбивка ниже — отдельная пересборка и применяется кнопкой «Пересобрать карту».
           </p>
           <div className="form-grid form-grid--three">
             {isTournament ? (
@@ -265,6 +272,69 @@ export function SimpleSettingsPanel({
         </SimpleSection>
       </CardContent>
     </Card>
+  );
+}
+
+function NodeCountControl({
+  design,
+  updateDesign
+}: {
+  design: TemplateDesign;
+  updateDesign(mutator: (design: TemplateDesign) => void): void;
+}): JSX.Element {
+  const simple = layoutIsSimple(design);
+  const victory = nodeVictory(design);
+  const automatic = automaticNodeCount(design.mapWidth, design.playerCount, victory);
+  const mode = design.nodeCountMode ?? (simple && design.zones.length === automatic ? "auto" : "manual");
+  const min = reservedNodeCount(design.playerCount, victory);
+
+  useEffect(() => {
+    if (!simple || design.mapWidth !== design.mapHeight) return;
+    const target = design.nodeCountMode === "auto"
+      ? automatic
+      : design.nodeCountMode === "manual" ? design.manualNodeCount : undefined;
+    if (target === undefined || design.zones.length === target) return;
+    const next = applyNodeCount(design, target, design.nodeCountMode === "manual" ? "manual" : "auto");
+    if (next.zones.length === design.zones.length) return;
+    updateDesign((draft) => {
+      Object.assign(draft, next);
+    });
+  }, [automatic, design, simple, updateDesign]);
+
+  function apply(total: number, nextMode: "auto" | "manual"): void {
+    updateDesign((draft) => {
+      Object.assign(draft, applyNodeCount(draft, total, nextMode));
+    });
+  }
+
+  return (
+    <>
+      <TemplateNodePreview design={design} />
+      {simple ? null : <p className="reference-note">{MIXED_CONTROL_LABEL}. Схема со своими зонами не перестраивается этим ползунком.</p>}
+      {simple && mode === "auto" ? (
+        <>
+          <p className="reference-note">Число узлов подбирается по размеру карты ({design.mapWidth}×{design.mapHeight}): {automatic}. Смена размера пересчитает схему.</p>
+          <Button type="button" onClick={() => apply(design.zones.length, "manual")}>Настроить число узлов</Button>
+        </>
+      ) : null}
+      {simple && mode === "manual" ? (
+        <>
+          <p className="reference-note">Число узлов задано вручную и не меняется вместе с размером карты.</p>
+          <Field label="Число узлов" help="Сколько зон на схеме шаблона. Ручное число сохраняется при смене размера, пока не вернёте автоподбор.">
+            <SteppedValueSlider
+              min={min}
+              max={32}
+              step={1}
+              value={Math.min(32, Math.max(min, design.zones.length))}
+              onChange={(event) => apply(Number(event.currentTarget.value), "manual")}
+              defaultValue={automatic}
+              badgeColor="gold"
+            />
+          </Field>
+          <Button type="button" onClick={() => apply(automatic, "auto")}>Автоматически по размеру</Button>
+        </>
+      ) : null}
+    </>
   );
 }
 

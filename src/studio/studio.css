@@ -621,6 +621,25 @@
   color: #f0d48a;
 }
 
+.node-preview {
+  margin: 8px 0 12px;
+}
+
+.node-preview svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 280px;
+  border: 1px solid rgba(214, 176, 92, 0.35);
+  background: #101820;
+}
+
+.node-preview figcaption {
+  margin-top: 6px;
+  color: var(--gold, #e7c27a);
+  font-size: 14px;
+}
+
 @media (max-width: 720px) {
   .studio-app__nav strong {
     width: 100%;

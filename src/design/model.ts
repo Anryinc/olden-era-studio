@@ -49,6 +49,14 @@ export interface TemplateDesign {
   connections: DesignConnection[];
   /** Global "Простые настройки" multipliers applied on export (see simpleSettings.ts). */
   simpleSettings?: SimpleSettings;
+  /**
+   * How the zone-node count is chosen. "auto" follows the map size.
+   * Absent on files opened from the game; the studio infers it from the layout.
+   * Not written into .rmg.json.
+   */
+  nodeCountMode?: "auto" | "manual";
+  /** Total zone nodes kept while mode is manual. Not written into .rmg.json. */
+  manualNodeCount?: number;
 }
 
 export interface DesignOrientation {

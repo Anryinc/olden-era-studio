@@ -1,7 +1,11 @@
 import type { JSX, ReactNode } from "react";
 import { Crown, Flag, Scale, Shuffle, Skull, Swords, Trophy, User, Users } from "lucide-react";
 import { TournamentScheduleEditor } from "@/components/builder/TournamentScheduleEditor";
+import type { TemplateDesign } from "@/design";
 import { Button } from "@/components/ui/button";
+import { reservedNodeCount } from "@/studio/nodeLayout";
+import { TemplateNodePreview } from "@/studio/TemplateNodePreview";
+import { templateFileName } from "@/studio/steamPaths";
 import { HelpIcon } from "@/components/ui/form-controls";
 import { MIXED_CONTROL_LABEL, type QuickStartMixed } from "@/studio/quickStartSync";
 import {
@@ -98,14 +102,15 @@ const HERO_STEP = [0, 1, 2, 3, 4];
 const HOLD_DAYS = [3, 5, 7, 10, 14];
 
 const HELP = {
-  name: "Имя шаблона в списке карт и имя файла .rmg.json.",
+  name: "Это название видно в списке шаблонов игры и становится именем файла Имя.rmg.json. Игра читает поле name внутри файла, а не только имя файла.",
+  nodes: "Узлы — зоны на схеме шаблона. Пока включён автоматический подбор, число берётся из размера карты и схема перестраивается. Ручное число сохраняется при смене размера, пока не вернёте автоподбор. Свои зоны из полного редактора не затираются.",
   heroesStart: "Сколько героев может быть у игрока в начале игры (лимит, не число игроков).",
   heroesMax: "Верхний предел героев у игрока, сколько бы замков он ни захватил.",
   heroesStep: "На сколько растёт лимит героев за каждый захваченный замок. 0 — лимит не растёт.",
   mapSize: "Сторона карты в клетках. S 96 — маленькая, M 112 — средняя, L 128 — большая, XL 160 — очень большая, H 208 — огромная, G 256 — гигантская.",
   players: "Сколько сторон играет на карте (у каждой своя стартовая зона). Турнир здесь недоступен: для него есть отдельный формат на 2 игроков.",
   alliances: "Игроки разбиты на пары: 1+2, 3+4 и далее. В файле .rmg.json нет поля союзов — состав попадёт в описание, а на схеме старты союзников встанут рядом.",
-  richness: "Сколько ресурсов, сокровищ и нейтральных зон попадёт на карту. Очень бедно — мало объектов и без замков в нейтральных зонах; очень богато — больше добычи и артефакты уровнем выше. Число игроков не меняется.",
+  richness: "Сколько ресурсов и сокровищ попадёт на карту. Очень бедно — мало объектов и без замков в нейтральных зонах; очень богато — больше добычи и артефакты уровнем выше. Число узлов задаётся размером карты, а не богатством.",
   difficulty: "Насколько сильны нейтральные отряды в зонах и на проходах. Легко ослабляет охрану, эксперт делает её примерно вдвое сильнее обычной. На число игроков не влияет.",
   symmetry: "Симметрия выравнивает зоны и связи. Асимметрия раскладывает их случайно, и стартовые условия могут различаться.",
   holdDays: "Сколько дней нужно удерживать захваченный город, чтобы победить. Это число записывается в шаблон как срок удержания.",
@@ -129,6 +134,7 @@ function Label({ children, help }: { children: ReactNode; help: string }): JSX.E
 }
 
 export function QuickStartScreen({
+  design,
   draft,
   mixed,
   busy,
@@ -138,6 +144,7 @@ export function QuickStartScreen({
   onContinue,
   onEdit
 }: {
+  design: TemplateDesign;
   draft: QuickStartDraft;
   mixed: QuickStartMixed;
   busy: boolean;
@@ -202,7 +209,8 @@ export function QuickStartScreen({
           <>
             <label className="rmg__name">
               <Label help={HELP.name}>Название шаблона</Label>
-              <input value={draft.name} maxLength={80} onChange={(event) => patch({ name: event.currentTarget.value })} />
+              <input value={draft.name} maxLength={80} aria-label="Название шаблона" onChange={(event) => patch({ name: event.currentTarget.value })} />
+              <p className="rmg__hint">В игре шаблон будет называться так же. Файл: {templateFileName(draft.name || "Новый шаблон")}</p>
             </label>
 
             <div className="rmg__columns">
@@ -280,6 +288,35 @@ export function QuickStartScreen({
                       <span key={size.tick} className={index === sizeIndex ? "is-on" : ""}>{size.tick}</span>
                     ))}
                   </div>}
+                </section>
+
+                <section className="rmg__block" aria-label="Узлы">
+                  <div className="rmg__block-head">
+                    <h2><Label help={HELP.nodes}>Узлы</Label></h2>
+                    <strong>{design.zones.length}</strong>
+                  </div>
+                  <TemplateNodePreview design={design} />
+                  {mixed.nodes ? <MixedNote /> : draft.nodeCountMode === "auto" ? (
+                    <>
+                      <p className="rmg__hint">Число узлов подбирается по размеру карты. Смена размера пересчитает схему.</p>
+                      <Button type="button" onClick={() => patch({ nodeCountMode: "manual", nodeCount: design.zones.length })}>Настроить число узлов</Button>
+                    </>
+                  ) : (
+                    <>
+                      <p className="rmg__hint">Число узлов задано вручную и не меняется вместе с размером карты.</p>
+                      <input
+                        className="rmg__slider"
+                        type="range"
+                        min={reservedNodeCount(draft.playerCount, draft.victory)}
+                        max={32}
+                        step={1}
+                        value={Math.min(32, Math.max(reservedNodeCount(draft.playerCount, draft.victory), draft.nodeCount))}
+                        aria-label="Число узлов"
+                        onChange={(event) => patch({ nodeCountMode: "manual", nodeCount: Number(event.currentTarget.value) })}
+                      />
+                      <Button type="button" onClick={() => patch({ nodeCountMode: "auto" })}>Автоматически по размеру</Button>
+                    </>
+                  )}
                 </section>
 
                 {showPlayers && mixed.players ? (

@@ -69,6 +69,11 @@ describe("wizard format screen", () => {
     expectHelp("Игроки");
     expectHelp("Союзы");
     expectHelp("Название шаблона");
+    expectHelp("Узлы");
+    expect(screen.getByRole("figure", { name: /Схема шаблона/ })).toBeTruthy();
+    expect(screen.getByText(/Узлов:/)).toBeTruthy();
+    expect(screen.getByText(/Новый шаблон\.rmg\.json/)).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Настроить число узлов" })).toBeTruthy();
     expectHelp("Отмена");
     expectHelp("Открыть полный редактор");
 
@@ -114,6 +119,7 @@ describe("wizard format screen", () => {
     await user.click(screen.getByRole("button", { name: /Классика/ }));
     await user.click(screen.getByRole("button", { name: "Продолжить" }));
     expect(await screen.findByRole("dialog", { name: "Сохранить шаблон" })).toBeTruthy();
+    expect(screen.getByRole("textbox", { name: "Имя файла" })).toHaveProperty("value", "Новый шаблон.rmg.json");
   });
 });
 
@@ -168,6 +174,8 @@ describe("studio navigation", () => {
     expect(screen.queryByRole("combobox", { name: /Игроки/ })).toBeNull();
     await user.click(screen.getByRole("button", { name: "Открыть полный редактор" }));
     expect(screen.getByRole("button", { name: "Быстрый старт" })).toBeTruthy();
+    expect(screen.getByRole("figure", { name: /Схема шаблона/ })).toBeTruthy();
+    expect(screen.getByText(/Узлов:/)).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Быстрый старт" }));
     expect(screen.getByText("Игроков: 2 (турнир всегда на двоих)")).toBeTruthy();
     expect(screen.queryByText("Стартовое число героев")).toBeNull();

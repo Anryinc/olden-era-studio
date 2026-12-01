@@ -235,6 +235,26 @@ export function fileStem(fileName: string): string {
   return fileName.replace(/\.rmg\.json$/i, "").replace(/\.json$/i, "");
 }
 
+export function templateFileName(value: string): string {
+  return `${sanitizeFileStem(value)}.rmg.json`;
+}
+
+/**
+ * The Windows save dialog's ".json" filter rewrites a suggested `Имя.rmg.json`
+ * into `Имя.json` or `Имя.rmg.json.json`. The game only lists `*.rmg.json`.
+ * Keep a user-edited stem, and always return a path the game can load.
+ */
+export function normalizeRmgSavePath(picked: string, suggestedFileName: string): string {
+  const slash = Math.max(picked.lastIndexOf("\\"), picked.lastIndexOf("/"));
+  const directory = slash >= 0 ? picked.slice(0, slash) : "";
+  const pickedName = slash >= 0 ? picked.slice(slash + 1) : picked;
+  const suggestedStem = fileStem(suggestedFileName);
+  const pickedStem = fileStem(pickedName.replace(/\.rmg\.json\.json$/i, ".rmg.json")).replace(/\.rmg$/i, "");
+  const stem = pickedStem && pickedStem !== suggestedStem ? sanitizeFileStem(pickedStem) : suggestedStem;
+  const fileName = `${stem || suggestedStem || "Шаблон"}.rmg.json`;
+  return directory ? joinPath(directory, fileName) : fileName;
+}
+
 export function sanitizeFileStem(value: string): string {
   const cleaned = Array.from(value.trim())
     .map((char) => {
