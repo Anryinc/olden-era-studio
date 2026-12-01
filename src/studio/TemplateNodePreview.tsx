@@ -1,22 +1,27 @@
 import type { JSX } from "react";
 import type { TemplateDesign } from "@/design";
 
-function zoneColor(role: string): string {
-  if (role === "Spawn") return "#e7c27a";
-  if (role === "Hub") return "#c46b5a";
+function zoneColor(zone: { role: string; name: string }): string {
+  if (zone.name === "RichCenter") return "#d4764e";
+  if (zone.role === "Spawn") return "#e7c27a";
+  if (zone.role === "Hub") return "#c46b5a";
   return "#8ea4bc";
 }
 
 export function TemplateNodePreview({ design }: { design: TemplateDesign }): JSX.Element {
   const zones = design.zones;
-  const byName = new Map(zones.map((zone) => [zone.name, zone]));
+  const byKey = new Map<string, (typeof zones)[number]>();
+  for (const zone of zones) {
+    byKey.set(zone.id, zone);
+    byKey.set(zone.name, zone);
+  }
   return (
     <figure className="node-preview" aria-label={`Схема шаблона, узлов: ${zones.length}`}>
       <svg viewBox="0 0 100 100" role="img">
         <rect width="100" height="100" fill="#101820" />
         {design.connections.map((connection) => {
-          const from = byName.get(connection.from);
-          const to = byName.get(connection.to);
+          const from = byKey.get(connection.from);
+          const to = byKey.get(connection.to);
           if (!from || !to) return null;
           return (
             <line
@@ -31,10 +36,13 @@ export function TemplateNodePreview({ design }: { design: TemplateDesign }): JSX
           );
         })}
         {zones.map((zone) => (
-          <circle key={zone.id} cx={point(zone.position.x)} cy={point(zone.position.y)} r={zone.role === "Spawn" ? 3.2 : 2.4} fill={zoneColor(zone.role)} />
+          <circle key={zone.id} cx={point(zone.position.x)} cy={point(zone.position.y)} r={zone.role === "Spawn" || zone.name === "RichCenter" ? 3.2 : 2.4} fill={zoneColor(zone)} />
+        ))}
+        {zones.filter((zone) => zone.name === "RichCenter").map((zone) => (
+          <text key={`${zone.id}-label`} x={point(zone.position.x)} y={point(zone.position.y) + 6.2} textAnchor="middle" fill="#d4764e" fontSize="3.4">Центр</text>
         ))}
       </svg>
-      <figcaption>Узлов: {zones.length}</figcaption>
+      <figcaption>Узлов: {zones.length}{zones.some((zone) => zone.name === "RichCenter") ? " · богатый центр" : ""}</figcaption>
     </figure>
   );
 }

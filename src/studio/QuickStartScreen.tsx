@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { reservedNodeCount } from "@/studio/nodeLayout";
 import { TemplateNodePreview } from "@/studio/TemplateNodePreview";
 import { templateFileName } from "@/studio/steamPaths";
+import { GrailControl, MapSizePreview, NeutralGrowthControl, RichCenterControl, StartingCastleControl } from "@/studio/EditorSharedControls";
 import { HelpIcon } from "@/components/ui/form-controls";
 import { MIXED_CONTROL_LABEL, type QuickStartMixed } from "@/studio/quickStartSync";
 import {
@@ -207,6 +208,12 @@ export function QuickStartScreen({
           </section>
         ) : (
           <>
+            <StartingCastleControl
+              value={draft.startingCastles}
+              mixed={mixed.castles}
+              onChange={(startingCastles) => patch({ startingCastles })}
+            />
+
             <label className="rmg__name">
               <Label help={HELP.name}>Название шаблона</Label>
               <input value={draft.name} maxLength={80} aria-label="Название шаблона" onChange={(event) => patch({ name: event.currentTarget.value })} />
@@ -288,6 +295,7 @@ export function QuickStartScreen({
                       <span key={size.tick} className={index === sizeIndex ? "is-on" : ""}>{size.tick}</span>
                     ))}
                   </div>}
+                  <MapSizePreview width={design.mapWidth} height={design.mapHeight} />
                 </section>
 
                 <section className="rmg__block" aria-label="Узлы">
@@ -318,6 +326,10 @@ export function QuickStartScreen({
                     </>
                   )}
                 </section>
+
+                <NeutralGrowthControl value={draft.neutralGrowth} mixed={mixed.growth} onChange={(neutralGrowth) => patch({ neutralGrowth })} />
+                <GrailControl checked={draft.includeGrail} onChange={(includeGrail) => patch({ includeGrail })} />
+                <RichCenterControl design={design} checked={draft.richCenter} onChange={(richCenter) => patch({ richCenter })} />
 
                 {showPlayers && mixed.players ? (
                   <section className="rmg__block" aria-label="Игроки">

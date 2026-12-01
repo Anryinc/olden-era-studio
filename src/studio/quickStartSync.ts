@@ -2,6 +2,16 @@ import { setDesignPlayerCount, type TemplateDesign } from "@/design";
 import { normalizeSimpleSettings, type SimpleSettings } from "@/design/simpleSettings";
 import { automaticNodeCount, layoutIsSimple, nodeVictory, reservedNodeCount } from "@/studio/nodeLayout";
 import {
+  applyNeutralGrowth,
+  applyStartingCastles,
+  hasRichCenter,
+  isCityHoldDesign,
+  neutralGrowthValue,
+  setGrail,
+  setRichCenter,
+  startingCastleCount
+} from "@/design/studioContent";
+import {
   QUICK_START_MAP_SIZES,
   SINGLE_HERO_VICTORIES,
   buildQuickStartDesign,
@@ -29,6 +39,8 @@ export interface QuickStartMixed {
   alliances: boolean;
   holdDays: boolean;
   nodes: boolean;
+  castles: boolean;
+  growth: boolean;
 }
 
 const RICHNESS_VALUES: Record<QuickStartRichness, Pick<SimpleSettings, "resourcesPercent" | "treasurePercent" | "artifactTierShift" | "artifactDensity">> = {
@@ -147,6 +159,9 @@ export function draftFromDesign(design: TemplateDesign): { draft: QuickStartDraf
   const draftVictory: QuickStartVictory = format.format === "singleHero"
     ? singleVictory
     : (victory.victory ?? "classic");
+  const castles = startingCastleCount(design);
+  const growth = neutralGrowthValue(design);
+  const richCenter = hasRichCenter(design);
   return {
     draft: {
       name: design.templateName,
@@ -154,8 +169,12 @@ export function draftFromDesign(design: TemplateDesign): { draft: QuickStartDraf
       mapSize: mapKnown ? design.mapWidth : 128,
       playerCount: playersLookStandard(design) ? design.playerCount : (design.playerCount >= 2 && design.playerCount <= 8 ? design.playerCount : 2),
       alliancesEnabled: Boolean(allianceSentence(design.playerCount, true)) && design.templateDescription.includes(allianceSentence(design.playerCount, true)),
-      nodeCountMode: design.nodeCountMode ?? (layoutIsSimple(design) && design.zones.length === automaticNodeCount(design.mapWidth, design.playerCount, draftVictory) ? "auto" : "manual"),
+      nodeCountMode: design.nodeCountMode ?? (layoutIsSimple(design) && design.zones.length === automaticNodeCount(design.mapWidth, design.playerCount, draftVictory, richCenter ? 1 : 0) ? "auto" : "manual"),
       nodeCount: design.zones.length,
+      startingCastles: typeof castles === "number" ? castles : 1,
+      neutralGrowth: typeof growth === "number" ? growth : (design.neutralGrowth ?? 0.15),
+      includeGrail: design.includeGrail === true,
+      richCenter,
       richness: richness ?? "normal",
       difficulty: difficulty ?? "normal",
       symmetry: (spawnsLookMirrored(design) ? "symmetric" : "asymmetric") satisfies QuickStartSymmetry,
@@ -182,7 +201,9 @@ export function draftFromDesign(design: TemplateDesign): { draft: QuickStartDraf
       symmetry: false,
       alliances: alliancesMixed(design.templateDescription, design.playerCount),
       holdDays: holdMixed,
-      nodes: !layoutIsSimple(design)
+      nodes: !layoutIsSimple(design),
+      castles: castles === "mixed",
+      growth: growth === "mixed"
     }
   };
 }
@@ -243,8 +264,9 @@ function placeSpawnSymmetry(design: TemplateDesign, symmetry: QuickStartSymmetry
 export function applyNodeCount(design: TemplateDesign, total: number, mode: "auto" | "manual"): TemplateDesign {
   if (!layoutIsSimple(design)) return design;
   const victory = nodeVictory(design);
+  const keepRich = hasRichCenter(design) && victory !== "cityHold";
   const reserved = reservedNodeCount(design.playerCount, victory);
-  const clamped = Math.min(32, Math.max(reserved, Math.round(total)));
+  const clamped = Math.min(32, Math.max(reserved + (keepRich ? 1 : 0), Math.round(total)));
   const { draft } = draftFromDesign(design);
   const build = (neutrals: number) => buildQuickStartDesign({
     ...draft,
@@ -257,9 +279,15 @@ export function applyNodeCount(design: TemplateDesign, total: number, mode: "aut
     nodeCount: clamped,
     nodeCountMode: mode
   }, Math.max(0, neutrals));
-  const neutral = clamped - reserved;
+  const neutral = clamped - reserved - (keepRich ? 1 : 0);
   let rebuilt = build(neutral);
-  if (rebuilt.zones.length !== clamped) rebuilt = build(neutral + (clamped - rebuilt.zones.length));
+  if (rebuilt.zones.length !== clamped - (keepRich ? 1 : 0)) rebuilt = build(neutral + (clamped - (keepRich ? 1 : 0) - rebuilt.zones.length));
+  if (keepRich) rebuilt = setRichCenter(rebuilt, true);
+  const castles = startingCastleCount(design);
+  if (typeof castles === "number") rebuilt = applyStartingCastles(rebuilt, castles);
+  const growth = neutralGrowthValue(design);
+  if (typeof growth === "number") rebuilt = applyNeutralGrowth(rebuilt, growth);
+  rebuilt.includeGrail = design.includeGrail;
   rebuilt.templateName = design.templateName;
   rebuilt.templateDescription = design.templateDescription;
   rebuilt.nodeCountMode = mode;
@@ -321,7 +349,12 @@ export function patchDesignWithDraft(design: TemplateDesign, before: QuickStartD
   }
   if (changed("victory") || changed("holdDays") || changed("gameMode") || changed("format") || changed("tournament")) {
     next = applyVictory(next, after);
+    if (isCityHoldDesign(next)) next = setRichCenter(next, false);
   }
+  if (changed("startingCastles")) next = applyStartingCastles(next, after.startingCastles);
+  if (changed("neutralGrowth")) next = applyNeutralGrowth(next, after.neutralGrowth);
+  if (changed("includeGrail")) next = setGrail(next, after.includeGrail);
+  if (changed("richCenter")) next = setRichCenter(next, after.richCenter);
   if (changed("alliancesEnabled") || (changed("playerCount") && after.alliancesEnabled)) {
     next = { ...next, templateDescription: withAllianceLine(next.templateDescription, after.playerCount, after.alliancesEnabled) };
   }
@@ -331,9 +364,10 @@ export function patchDesignWithDraft(design: TemplateDesign, before: QuickStartD
   const countChanged = changed("nodeCount") || changed("nodeCountMode");
   const followSize = mode === "auto" && (changed("mapSize") || topologyChanged);
   const keepManualTotal = mode === "manual" && topologyChanged;
-  if (layoutIsSimple(design) && (countChanged || followSize || keepManualTotal)) {
+  if (layoutIsSimple(design) && (countChanged || followSize || keepManualTotal || changed("richCenter"))) {
+    const extra = hasRichCenter(next) ? 1 : 0;
     const total = mode === "auto"
-      ? automaticNodeCount(next.mapWidth, next.playerCount, nodeVictory(next))
+      ? automaticNodeCount(next.mapWidth, next.playerCount, nodeVictory(next), extra)
       : after.nodeCount;
     if (next.zones.length !== total || topologyChanged) next = applyNodeCount(next, total, mode);
     else next = { ...next, nodeCountMode: mode, manualNodeCount: mode === "manual" ? total : undefined };

@@ -15,8 +15,10 @@ import { Field, NativeSelect, SteppedValueSlider } from "@/components/ui/form-co
 import { Alert, CheckField } from "@/components/builder/formHelpers";
 import { TournamentScheduleEditor } from "@/components/builder/TournamentScheduleEditor";
 import { automaticNodeCount, layoutIsSimple, nodeVictory, reservedNodeCount } from "@/studio/nodeLayout";
-import { MIXED_CONTROL_LABEL, applyNodeCount } from "@/studio/quickStartSync";
+import { MIXED_CONTROL_LABEL, applyNodeCount, draftFromDesign, patchDesignWithDraft } from "@/studio/quickStartSync";
 import { TemplateNodePreview } from "@/studio/TemplateNodePreview";
+import { FullEditorFormatBar, FullEditorMapSize, GrailControl, NeutralGrowthControl, RichCenterControl, StartingCastleControl } from "@/studio/EditorSharedControls";
+import { applyQuickStartFormat, type QuickStartDraft, type QuickStartFormat } from "@/studio/quickStart";
 
 const artifactTierLabels: Record<number, string> = {
   [-2]: "намного слабее",
@@ -100,6 +102,13 @@ export function SimpleSettingsPanel({
   const neutralTotal = Object.values(split).reduce((sum, value) => sum + value, 0);
   const qualityCount = (quality: NeutralZoneQuality) => neutralZones.filter((zone) => zone.quality === quality).length;
 
+  function applyDraft(partial: Partial<QuickStartDraft>): void {
+    updateDesign((draft) => {
+      const before = draftFromDesign(draft).draft;
+      Object.assign(draft, patchDesignWithDraft(draft, before, { ...before, ...partial }));
+    });
+  }
+
   function setSimple<K extends keyof SimpleSettings>(key: K, value: SimpleSettings[K]): void {
     updateDesign((draft) => {
       draft.simpleSettings = normalizeSimpleSettings({ ...normalizeSimpleSettings(draft.simpleSettings), [key]: value });
@@ -156,6 +165,31 @@ export function SimpleSettingsPanel({
         <Button type="button" size="sm" variant="ghost" onClick={() => onGlobal("simpleSettings", { ...DEFAULT_SIMPLE_SETTINGS })}>Сбросить множители</Button>
       </CardHeader>
       <CardContent className="simple-settings-grid">
+        <SimpleSection title="Режим и размер" icon={<MapIcon size={16} />} wide>
+          <FullEditorFormatBar
+            value={draftFromDesign(design).draft.format}
+            mixed={draftFromDesign(design).mixed.format}
+            onChange={(format: QuickStartFormat) => applyDraft(applyQuickStartFormat(draftFromDesign(design).draft, format))}
+          />
+          <StartingCastleControl
+            value={draftFromDesign(design).draft.startingCastles}
+            mixed={draftFromDesign(design).mixed.castles}
+            onChange={(startingCastles) => applyDraft({ startingCastles })}
+          />
+          <FullEditorMapSize design={design} onSize={(size) => updateDesign((draft) => {
+            draft.mapWidth = size;
+            draft.mapHeight = size;
+            draft.lockMapDimensions = true;
+          })} />
+          <NeutralGrowthControl
+            value={draftFromDesign(design).draft.neutralGrowth}
+            mixed={draftFromDesign(design).mixed.growth}
+            onChange={(neutralGrowth) => applyDraft({ neutralGrowth })}
+          />
+          <GrailControl checked={design.includeGrail === true} onChange={(includeGrail) => applyDraft({ includeGrail })} />
+          <RichCenterControl design={design} checked={draftFromDesign(design).draft.richCenter} onChange={(richCenter) => applyDraft({ richCenter })} />
+        </SimpleSection>
+
         <SimpleSection title="Наполненность зон" icon={<Coins size={16} />}>
           <PercentSlider label="Ресурсы" help="Сколько ресурсов (дерево, руда, золото и т.д.) лежит на земле в каждой зоне." detail="Масштабирует resourcesValue и resourcesValuePerArea всех зон. 100% — как задано в зонах." value={simple.resourcesPercent} limits={SIMPLE_SETTINGS_LIMITS.resourcesPercent} onChange={(value) => setSimple("resourcesPercent", value)} />
           <PercentSlider label="Объекты и сокровища" help="Общая ценность охраняемых и неохраняемых объектов: сокровищницы, артефакты, жилища, ящики Пандоры, святилища." detail="Масштабирует guardedContentValue, unguardedContentValue и их PerArea-варианты всех зон." value={simple.treasurePercent} limits={SIMPLE_SETTINGS_LIMITS.treasurePercent} onChange={(value) => setSimple("treasurePercent", value)} />
@@ -284,7 +318,7 @@ function NodeCountControl({
 }): JSX.Element {
   const simple = layoutIsSimple(design);
   const victory = nodeVictory(design);
-  const automatic = automaticNodeCount(design.mapWidth, design.playerCount, victory);
+  const automatic = automaticNodeCount(design.mapWidth, design.playerCount, victory, design.zones.some((zone) => zone.name === "RichCenter") ? 1 : 0);
   const mode = design.nodeCountMode ?? (simple && design.zones.length === automatic ? "auto" : "manual");
   const min = reservedNodeCount(design.playerCount, victory);
 

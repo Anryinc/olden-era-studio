@@ -10,6 +10,11 @@ export function SettingsScreen({
   extraFolders,
   writePreview,
   notice,
+  version,
+  updateState,
+  updateVersion,
+  onCheckUpdates,
+  onInstallUpdate,
   onGameFolder,
   onWritePreview,
   onDetect,
@@ -24,6 +29,11 @@ export function SettingsScreen({
   extraFolders: readonly string[];
   writePreview: boolean;
   notice: string | null;
+  version: string;
+  updateState: "idle" | "checking" | "current" | "available" | "error" | "unsupported";
+  updateVersion: string | null;
+  onCheckUpdates(): void;
+  onInstallUpdate(): void;
   onGameFolder(value: string): void;
   onWritePreview(value: boolean): void;
   onDetect(): void;
@@ -44,6 +54,19 @@ export function SettingsScreen({
         </div>
       </header>
       <div className="settings__card">
+        <section className="rmg__block" aria-label="Обновления">
+          <h2>Обновления</h2>
+          <p className="qs__note">Текущая версия: {version}</p>
+          {updateState === "checking" ? <p className="qs__note" role="status">Проверяем GitHub Releases…</p> : null}
+          {updateState === "current" ? <p className="qs__note" role="status">Установлена последняя версия.</p> : null}
+          {updateState === "unsupported" ? <p className="qs__note" role="status">Проверка обновлений доступна в установленной версии для Windows. Здесь обновлятор не подключён.</p> : null}
+          {updateState === "error" ? <p className="qs__note" role="alert">Не удалось проверить обновления. Проверьте сеть и попробуйте ещё раз.</p> : null}
+          {updateState === "available" ? <p className="qs__note" role="status">Доступна версия {updateVersion}. Можно скачать и установить её.</p> : null}
+          <div className="settings__actions">
+            <Button type="button" onClick={onCheckUpdates} disabled={updateState === "checking"}>Проверить обновления</Button>
+            {updateState === "available" ? <Button type="button" variant="gold" onClick={onInstallUpdate}>Установить обновление</Button> : null}
+          </div>
+        </section>
         <Field label="Папка игры" help="Можно указать вручную, если Steam не нашёлся. Это каталог с HeroesOldenEra_Data, не сама папка шаблонов.">
           <Input
             value={gameFolder}

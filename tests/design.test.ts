@@ -26,7 +26,7 @@ describe("manual template design", () => {
   it("starts with a connected two-player starter design", () => {
     const design = createDefaultDesign();
 
-    expect(design.templateDescription).toBe("Built with www.OldenEraMaps.com");
+    expect(design.templateDescription).toBe("Built with Olden Era Studio");
     expect(design.lockMapDimensions).toBe(true);
     expect(design.zones.map((zone) => zone.name)).toEqual(["Spawn-1", "Neutral-3", "Spawn-2"]);
     expect(design.zones.map((zone) => zone.dwellingCount)).toEqual([1, 1, 1]);

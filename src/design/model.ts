@@ -9,7 +9,7 @@ import type { AmbientPickupDistribution, BiomeSelector, ContentCountLimit, Conte
 export type DesignZoneRole = "Spawn" | "Neutral" | "Hub";
 export type DesignConnectionType = "Direct" | "Portal" | "Proximity";
 
-export const DEFAULT_TEMPLATE_DESCRIPTION = "Built with www.OldenEraMaps.com";
+export const DEFAULT_TEMPLATE_DESCRIPTION = "Built with Olden Era Studio";
 export const MAX_SPAWN_ZONES = 8;
 
 export interface TemplateDesign {
@@ -57,6 +57,10 @@ export interface TemplateDesign {
   nodeCountMode?: "auto" | "manual";
   /** Total zone nodes kept while mode is manual. Not written into .rmg.json. */
   manualNodeCount?: number;
+  /** Weekly growth written onto neutral zones. Not a separate .rmg.json key. */
+  neutralGrowth?: number;
+  /** When true, export adds a guarded mirage (the grail building). */
+  includeGrail?: boolean;
 }
 
 export interface DesignOrientation {

@@ -113,6 +113,8 @@ describe("wizard format screen", () => {
 
     await user.click(screen.getByRole("button", { name: "Настройки" }));
     expect(await screen.findByText("Папка игры")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Проверить обновления" })).toBeTruthy();
+    expect(screen.getByText(/Текущая версия: 0\.1\.3/)).toBeTruthy();
     expect(document.querySelector(".settings .oe-help")).toBeTruthy();
 
     await user.click(screen.getByRole("button", { name: "Редактор карт" }));

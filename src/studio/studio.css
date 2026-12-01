@@ -640,6 +640,41 @@
   font-size: 14px;
 }
 
+.studio-formats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 12px;
+}
+
+.map-size-preview {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 8px;
+}
+
+.map-size-preview__frame {
+  width: 176px;
+  height: 176px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  border: 1px solid rgba(214, 176, 92, 0.35);
+  background: rgba(16, 24, 32, 0.65);
+}
+
+.map-size-preview__rect {
+  background: rgba(231, 194, 122, 0.85);
+  border: 1px solid #e7c27a;
+}
+
+.map-size-preview p {
+  margin: 0;
+  color: var(--gold, #e7c27a);
+  font-size: 16px;
+}
+
 @media (max-width: 720px) {
   .studio-app__nav strong {
     width: 100%;

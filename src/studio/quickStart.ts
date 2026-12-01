@@ -57,6 +57,14 @@ export interface QuickStartDraft {
   nodeCountMode: "auto" | "manual";
   /** Total zone nodes the wizard is showing or asking to apply. */
   nodeCount: number;
+  /** Towns in each player start. 0–4. */
+  startingCastles: number;
+  /** Weekly growth of neutral guards, 0–0.5. Written as guardWeeklyIncrement. */
+  neutralGrowth: number;
+  /** Place a guarded mirage, the building the game uses as the grail. */
+  includeGrail: boolean;
+  /** Shared high-value center zone with no castle. */
+  richCenter: boolean;
   seed?: number;
 }
 
@@ -99,6 +107,10 @@ export function createQuickStartDraft(): QuickStartDraft {
     heroesAside: null,
     nodeCountMode: "auto",
     nodeCount: 10,
+    startingCastles: 1,
+    neutralGrowth: 0.15,
+    includeGrail: false,
+    richCenter: false,
     seed: undefined
   };
 }
@@ -192,8 +204,10 @@ export function quickStartErrors(draft: QuickStartDraft): string[] {
   const errors: string[] = [];
   if (!draft.format) errors.push("Выберите формат карты.");
   if (!draft.name.trim()) errors.push("Укажите название шаблона.");
-  if (!QUICK_START_MAP_SIZES.some((size) => size.value === draft.mapSize)) {
-    errors.push("Размер карты должен быть одной из отметок S, M, L, XL, H или G.");
+  const presetSize = QUICK_START_MAP_SIZES.some((size) => size.value === draft.mapSize);
+  const customSize = draft.mapSize >= 96 && draft.mapSize <= 512 && draft.mapSize % 16 === 0;
+  if (!presetSize && !customSize) {
+    errors.push("Размер карты должен быть одной из отметок S, M, L, XL, H или G, либо стороной от 96 до 512 с шагом 16.");
   }
   if (!Number.isInteger(draft.playerCount) || draft.playerCount < 2 || draft.playerCount > 8) {
     errors.push("Число игроков — от 2 до 8.");
