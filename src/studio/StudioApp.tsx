@@ -35,6 +35,7 @@ import { applyNodeCount, draftFromDesign, patchDesignWithDraft } from "@/studio/
 import { automaticNodeCount, layoutIsSimple, nodeVictory } from "@/studio/nodeLayout";
 import { registerStudioSaver, type StudioSaveResult } from "@/studio/saveBridge";
 import { SettingsScreen } from "@/studio/SettingsScreen";
+import { STUDIO_VERSION } from "@/studio/version";
 import { fileNameOf, joinPath, normalizeRmgSavePath, previewPathFor, resolveOldenEraInstall, templateFileName, templatesDirFromGameFolder } from "@/studio/steamPaths";
 
 type View = "editor" | "library" | "compare" | "settings";
@@ -101,6 +102,9 @@ function StudioSession(): JSX.Element {
   const [settingsFolder, setSettingsFolder] = useState("");
   const [writePreview, setWritePreview] = useState(true);
   const [settingsNotice, setSettingsNotice] = useState<string | null>(null);
+  const [updateState, setUpdateState] = useState<"idle" | "checking" | "current" | "available" | "error" | "unsupported">("idle");
+  const [updateVersion, setUpdateVersion] = useState<string | null>(null);
+  const pendingUpdate = useRef<{ version: string; downloadAndInstall(): Promise<void> } | null>(null);
   const [pendingSave, setPendingSave] = useState<PendingSave | null>(null);
   const [banner, setBanner] = useState<string | null>(null);
 
@@ -428,6 +432,42 @@ function StudioSession(): JSX.Element {
     setSettingsNotice(folder ? "Путь к игре сохранён." : "Ручной путь сброшен. Будет использована папка, найденная в Steam, если она есть.");
   }
 
+  async function checkForUpdates(): Promise<void> {
+    if (!host.nativeDialogs) {
+      setUpdateState("unsupported");
+      return;
+    }
+    setUpdateState("checking");
+    setUpdateVersion(null);
+    pendingUpdate.current = null;
+    try {
+      const updater = await import("@tauri-apps/plugin-updater");
+      const found = await updater.check();
+      if (!found) {
+        setUpdateState("current");
+        return;
+      }
+      pendingUpdate.current = found;
+      setUpdateVersion(found.version);
+      setUpdateState("available");
+    } catch {
+      setUpdateState("error");
+    }
+  }
+
+  async function installUpdate(): Promise<void> {
+    const found = pendingUpdate.current;
+    if (!found) return;
+    setUpdateState("checking");
+    try {
+      await found.downloadAndInstall();
+      const process = await import("@tauri-apps/plugin-process");
+      await process.relaunch();
+    } catch {
+      setUpdateState("error");
+    }
+  }
+
   return (
     <div className="studio-app">
       <nav className="studio-app__nav" aria-label="Разделы Olden Era Studio">
@@ -503,6 +543,11 @@ function StudioSession(): JSX.Element {
           extraFolders={index.extraFolders}
           writePreview={writePreview}
           notice={settingsNotice}
+          version={STUDIO_VERSION}
+          updateState={updateState}
+          updateVersion={updateVersion}
+          onCheckUpdates={() => void checkForUpdates()}
+          onInstallUpdate={() => void installUpdate()}
           onGameFolder={setSettingsFolder}
           onWritePreview={setWritePreview}
           onDetect={() => void detectGame()}

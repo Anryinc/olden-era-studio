@@ -1,7 +1,7 @@
 import type { TemplateDesign } from "@/design";
 import type { QuickStartVictory } from "@/studio/quickStart";
 
-const STANDARD_ZONE_NAME = /^(Spawn|Neutral|Natural|Hub|TriangleHub)-\d+$|^Hub$/;
+const STANDARD_ZONE_NAME = /^(Spawn|Neutral|Natural|Hub|TriangleHub)-\d+$|^Hub$|^RichCenter$/;
 
 /** Zone graph the wizard can rebuild. A renamed zone or custom objects stay untouched. */
 export function layoutIsSimple(design: TemplateDesign): boolean {
@@ -35,8 +35,9 @@ const NODES_BY_SIZE: Record<number, number> = {
   256: 20
 };
 
-/** Total zone nodes for a map side while the count is still automatic. */
-export function automaticNodeCount(mapSize: number, playerCount: number, victory: QuickStartVictory): number {
+/** Total zone nodes for a map side while the count is still automatic. extraNodes reserves the rich center. */
+export function automaticNodeCount(mapSize: number, playerCount: number, victory: QuickStartVictory, extraNodes = 0): number {
   const base = NODES_BY_SIZE[mapSize] ?? Math.min(32, Math.max(6, Math.round(mapSize / 14)));
-  return Math.min(32, Math.max(reservedNodeCount(playerCount, victory), base));
+  const floor = reservedNodeCount(playerCount, victory) + Math.max(0, extraNodes);
+  return Math.min(32, Math.max(floor, base));
 }

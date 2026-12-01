@@ -2578,6 +2578,7 @@ describe("React UI shell", () => {
 
     const dialog = screen.getByRole("dialog");
     const description = within(dialog).getByLabelText("Template Description");
+    await user.clear(description);
     await user.type(description, "https://example.com");
 
     expect(within(dialog).getByText("Description cannot contain links or URLs.")).toBeTruthy();

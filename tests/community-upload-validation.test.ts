@@ -32,7 +32,7 @@ describe("community upload validation", () => {
       templateName: "Validated Upload"
     });
     expect(prepared.templateSha256).toMatch(/^[a-f0-9]{64}$/);
-    expect(prepared.metadata.templateDescription).toBe("Built with www.OldenEraMaps.com");
+    expect(prepared.metadata.templateDescription).toBe("Built with Olden Era Studio");
     expect(prepared.previewRendererVersion).toBe(PREVIEW_RENDERER_VERSION);
     expect(prepared.previewDesignJson).toMatchObject({
       version: PREVIEW_RENDERER_VERSION,

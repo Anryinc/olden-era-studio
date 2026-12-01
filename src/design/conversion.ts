@@ -33,6 +33,7 @@ import {
   type DesignZoneRole,
   type TemplateDesign
 } from "./model.ts";
+import { ensureStudioContent, groupsHaveMirage } from "./studioContent.ts";
 import { validateDesign } from "./validation.ts";
 import { rulesFromTemplateArrays } from "../tournament.ts";
 import { applySimpleSettingsToConnection, applySimpleSettingsToZone, isDefaultSimpleSettings, normalizeSimpleSettings } from "./simpleSettings.ts";
@@ -262,9 +263,13 @@ export function designToTemplate(design: TemplateDesign, options: DesignToTempla
   }
 
   const templateDescription = design.templateDescription.trim();
-  const mandatoryContent = design.useCustomMandatoryContent
-    ? buildCustomMandatoryContentWithDwellingOverrides(design, zones)
-    : generatedMandatoryContent;
+  const mandatoryContent = ensureStudioContent(
+    design,
+    zones,
+    design.useCustomMandatoryContent
+      ? buildCustomMandatoryContentWithDwellingOverrides(design, zones)
+      : generatedMandatoryContent
+  );
 
   return {
     name: design.templateName,
@@ -519,6 +524,7 @@ export function templateToDesign(template: RmgTemplate): TemplateDesign {
     ...defaults,
     templateName: template.name,
     templateDescription: typeof template.description === "string" ? template.description : "",
+    includeGrail: groupsHaveMirage(template.mandatoryContent),
     gameMode: template.gameMode ?? defaults.gameMode,
     playerCount: snappedDesignZones.filter((zone) => zone.role === "Spawn").length,
     mapWidth: template.sizeX,

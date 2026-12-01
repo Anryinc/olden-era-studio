@@ -137,7 +137,7 @@ function buildTemplateDescription(settings: GeneratorSettings, neutralZoneCount:
   const presetWarning = presetIdentityWarning(settings.preset);
   if (presetWarning) options.push(presetWarning);
   if (options.length > 0) parts.push(`options: ${options.join(", ")}`);
-  return `Built with www.OldenEraMaps.com: ${parts.join(", ")}.`;
+  return `Built with Olden Era Studio: ${parts.join(", ")}.`;
 }
 
 function countPhrase(count: number, singular: string, plural: string): string {

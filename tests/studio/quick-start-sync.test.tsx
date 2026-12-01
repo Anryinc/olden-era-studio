@@ -4,8 +4,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import { createDefaultDesign, designToTemplate, type DesignZone, type TemplateDesign } from "../../src/design";
 import { serializeTemplate } from "../../src/generator";
 import { automaticNodeCount } from "../../src/studio/nodeLayout";
-import { createQuickStartDraft } from "../../src/studio/quickStart";
-import { draftFromDesign, patchDesignWithDraft } from "../../src/studio/quickStartSync";
+import { applyQuickStartFormat, createQuickStartDraft } from "../../src/studio/quickStart";
+import { applyNodeCount, draftFromDesign, patchDesignWithDraft } from "../../src/studio/quickStartSync";
 import { normalizeRmgSavePath, previewPathFor, templateFileName } from "../../src/studio/steamPaths";
 import { SimpleSettingsPanel } from "../../src/components/builder/SimpleSettingsPanel";
 import { TooltipProvider } from "../../src/components/ui/radix";
@@ -203,6 +203,73 @@ describe("template name and node count", () => {
     const next = patchDesignWithDraft(design, draft, { ...draft, mapSize: 96, nodeCount: 8, nodeCountMode: "manual" });
     expect(next.zones.some((zone) => zone.name === "Тайная бухта" && zone.useCustomMainObjects)).toBe(true);
     expect(next.mapWidth).toBe(96);
+  });
+
+  it("applies the tournament format from the full editor onto a custom-size design", () => {
+    const design = createDefaultDesign();
+    design.nodeCountMode = "auto";
+    design.mapWidth = 192;
+    design.mapHeight = 192;
+    const sized = applyNodeCount(design, automaticNodeCount(192, design.playerCount, "classic"), "auto");
+    const before = draftFromDesign(sized).draft;
+    const after = applyQuickStartFormat(before, "tournament");
+    const next = patchDesignWithDraft(sized, before, { ...before, ...after });
+    const read = draftFromDesign(next);
+    expect({
+      format: read.draft.format,
+      mixed: read.mixed.format,
+      players: next.playerCount,
+      gameMode: next.gameMode,
+      victory: next.gameEndConditions.victoryCondition,
+      tournament: next.tournamentRules.enabled
+    }).toEqual({
+      format: "tournament",
+      mixed: false,
+      players: 2,
+      gameMode: "Classic",
+      victory: "win_condition_6",
+      tournament: true
+    });
+  });
+
+  it("keeps a recognizable format after a custom-size rebuild", () => {
+    const design = createDefaultDesign();
+    design.nodeCountMode = "auto";
+    design.mapWidth = 192;
+    design.mapHeight = 192;
+    const rebuilt = applyNodeCount(design, automaticNodeCount(192, design.playerCount, "classic"), "auto");
+    const read = draftFromDesign(rebuilt);
+    expect({
+      format: read.draft.format,
+      mixed: read.mixed.format,
+      gameMode: rebuilt.gameMode,
+      victory: rebuilt.gameEndConditions.victoryCondition,
+      tournament: rebuilt.tournamentRules.enabled,
+      cityHold: rebuilt.gameEndConditions.cityHold,
+      lostStartHero: rebuilt.gameEndConditions.lostStartHero,
+      arena: rebuilt.gladiatorArenaRules.enabled
+    }).toEqual({
+      format: "classic",
+      mixed: false,
+      gameMode: "Classic",
+      victory: "win_condition_1",
+      tournament: false,
+      cityHold: false,
+      lostStartHero: false,
+      arena: false
+    });
+  });
+
+  it("rebuilds an automatic layout at a custom 16-step size", () => {
+    const design = createDefaultDesign();
+    design.nodeCountMode = "auto";
+    design.mapWidth = 192;
+    design.mapHeight = 192;
+    const next = applyNodeCount(design, automaticNodeCount(192, design.playerCount, "classic"), "auto");
+    expect(next.mapWidth).toBe(192);
+    expect(next.mapHeight).toBe(192);
+    expect(next.zones).toHaveLength(automaticNodeCount(192, design.playerCount, "classic"));
+    expect(draftFromDesign(next).mixed.mapSize).toBe(true);
   });
 });
 

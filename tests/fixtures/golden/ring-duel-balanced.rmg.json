@@ -1,7 +1,7 @@
 {
   "name": "Golden Ring Duel Balanced",
   "gameMode": "Classic",
-  "description": "Built with www.OldenEraMaps.com: Ring layout, 4 neutral zones, 1 castle per player zone, 1 castle per neutral zone, options: isolated player starts, balanced zone placement.",
+  "description": "Built with Olden Era Studio: Ring layout, 4 neutral zones, 1 castle per player zone, 1 castle per neutral zone, options: isolated player starts, balanced zone placement.",
   "displayWinCondition": "win_condition_1",
   "sizeX": 160,
   "sizeZ": 160,

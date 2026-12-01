@@ -1,7 +1,7 @@
 {
   "name": "Studio Tournament (custom rounds)",
   "gameMode": "Tournament",
-  "description": "Built with www.OldenEraMaps.com: Chain layout, 6 neutral zones, 1 castle per player zone, 1 castle per neutral zone, options: isolated player starts, balanced zone placement.",
+  "description": "Built with Olden Era Studio: Chain layout, 6 neutral zones, 1 castle per player zone, 1 castle per neutral zone, options: isolated player starts, balanced zone placement.",
   "displayWinCondition": "win_condition_6",
   "sizeX": 160,
   "sizeZ": 160,
