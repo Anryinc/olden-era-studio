@@ -20,6 +20,7 @@ import { layoutIsSimple, reservedNodeCount } from "@/studio/nodeLayout";
 import { QUICK_START_MAP_SIZES, applyQuickStartFormat, type QuickStartDraft } from "@/studio/quickStart";
 import { MIXED_CONTROL_LABEL, type QuickStartMixed } from "@/studio/quickStartSync";
 import { FlowTemplateSchema } from "@/studio/FlowTemplateSchema";
+import { TemplateNodePreview } from "@/studio/TemplateNodePreview";
 import { templateFileName } from "@/studio/steamPaths";
 import type { NeutralZoneQuality, TerrainTheme } from "@/types";
 
@@ -173,7 +174,10 @@ export function MapFlowScreen({
           </span>
           <div className="flow-card" aria-label="Превью карты">
             <h2>Превью карты</h2>
-            <MapSizePreview width={design.mapWidth} height={design.mapHeight} />
+            <div className="flow-preview">
+              <TemplateNodePreview design={design} />
+              <MapSizePreview width={design.mapWidth} height={design.mapHeight} />
+            </div>
           </div>
         </div>
 

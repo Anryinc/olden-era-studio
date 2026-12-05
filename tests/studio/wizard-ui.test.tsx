@@ -52,8 +52,16 @@ describe("map flow", () => {
     expect(screen.queryByText("Очков до победы")).toBeNull();
     expect(screen.queryByLabelText("Schematic design board")).toBeNull();
     expect(screen.queryByRole("button", { name: /^Зона / })).toBeNull();
-    expect(screen.getByLabelText("Превью карты")).toBeTruthy();
+    const preview = screen.getByLabelText("Превью карты");
+    expect(preview.querySelector("[role='button']")).toBeNull();
+    expect(screen.getByRole("figure", { name: /узлов: 12/ })).toBeTruthy();
+    expect(screen.getByText("Узлов: 12")).toBeTruthy();
+    expect(preview.querySelector(".map-size-preview")?.getAttribute("aria-label")).toBe("Размер карты 160 на 160");
     expect(screen.getByRole("group", { name: "Размер карты" })).toBeTruthy();
+    await user.click(screen.getByRole("checkbox", { name: "Богатый центр" }));
+    expect(screen.getByText(/Узлов: 12 · богатый центр/)).toBeTruthy();
+    await user.click(screen.getByRole("checkbox", { name: "Богатый центр" }));
+    expect(screen.getByText("Узлов: 12")).toBeTruthy();
     expectHelp("Название карты");
     expectHelp("Количество игроков");
     expectHelp("Грааль");
@@ -80,11 +88,15 @@ describe("map flow", () => {
     expect(screen.getByText("Выберите зону на схеме.")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "S 96" })).toBeNull();
     expect(screen.queryByRole("button", { name: /^Зона / })).toBeNull();
+    expect(screen.getByRole("figure", { name: /узлов: 12/ })).toBeTruthy();
+    expect(screen.getByLabelText("Превью карты").querySelector(".map-size-preview")?.getAttribute("aria-label")).toBe("Размер карты 160 на 160");
 
     await user.click(screen.getByRole("button", { name: "Neutral" }));
+    expect(screen.getByText("Узлов: 13")).toBeTruthy();
     expect((screen.getByRole("textbox", { name: "Имя зоны" }) as HTMLInputElement).value).toMatch(/^Neutral-/);
     await user.click(screen.getByRole("button", { name: "Undo last design change" }));
     expect(screen.getByText("Выберите зону на схеме.")).toBeTruthy();
+    expect(screen.getByText("Узлов: 12")).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Neutral" }));
     expect(screen.getByRole("textbox", { name: "Имя зоны" })).toBeTruthy();
     expect(screen.getByRole("combobox", { name: "Роль" })).toBeTruthy();
@@ -215,7 +227,9 @@ describe("studio navigation", () => {
     expect(screen.queryByRole("combobox", { name: "Количество героев на старт" })).toBeNull();
     expect(screen.queryByRole("combobox", { name: "Количество игроков" })).toBeNull();
     expect(screen.queryByLabelText("Schematic design board")).toBeNull();
-    expect(screen.getByLabelText("Превью карты")).toBeTruthy();
+    expect(screen.getByLabelText("Превью карты").querySelector("[role='button']")).toBeNull();
+    expect(screen.getByRole("figure", { name: /узлов: 12/ })).toBeTruthy();
+    expect(screen.getByLabelText("Превью карты").querySelector(".map-size-preview")?.getAttribute("aria-label")).toBe("Размер карты 160 на 160");
     expect(screen.getByRole("columnheader", { name: /День боя/ })).toBeTruthy();
     expect(screen.queryByRole("alert")).toBeNull();
   }, 20000);

@@ -786,11 +786,29 @@
   gap: 8px;
 }
 
-.flow .node-preview svg {
+.flow-preview {
+  display: grid;
+  gap: 10px;
+}
+
+.flow-preview .node-preview {
+  margin: 0;
+  pointer-events: none;
+}
+
+.flow-preview .node-preview svg {
   width: 100%;
-  height: auto;
-  max-height: 420px;
+  max-height: 240px;
   background: #101820;
+}
+
+.flow-preview .map-size-preview {
+  margin-top: 0;
+}
+
+.flow-preview .map-size-preview__frame {
+  width: 72px;
+  height: 72px;
 }
 
 @media (max-width: 1100px) {
