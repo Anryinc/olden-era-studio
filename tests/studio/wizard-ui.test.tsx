@@ -150,8 +150,8 @@ describe("map flow", () => {
       })
     }));
     render(<StudioRoot />);
-    await user.click(screen.getByRole("button", { name: "Библиотека" }));
-    expect(await screen.findByRole("heading", { name: "Библиотека" })).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Список игровых карт" }));
+    expect(await screen.findByRole("heading", { name: "Список игровых карт" })).toBeTruthy();
     expect(await screen.findByText("Альфа")).toBeTruthy();
     await user.click(screen.getByRole("checkbox", { name: "Выбрать a.rmg.json" }));
     await user.click(screen.getByRole("checkbox", { name: "Выбрать b.rmg.json" }));
@@ -161,7 +161,7 @@ describe("map flow", () => {
     await user.click(screen.getByRole("button", { name: "Настройки" }));
     expect(await screen.findByText("Папка игры")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Проверить обновления" })).toBeTruthy();
-    expect(screen.getByText(/Текущая версия: 0\.1\.5/)).toBeTruthy();
+    expect(screen.getByText(/Текущая версия: 0\.1\.6/)).toBeTruthy();
     expect(document.querySelector(".settings .oe-help")).toBeTruthy();
 
     await user.click(screen.getByRole("button", { name: "Редактор карт" }));
@@ -208,8 +208,8 @@ describe("studio navigation", () => {
     expect(screen.queryByRole("button", { name: "Обычное окно" })).toBeNull();
     expect(screen.queryByRole("alert")).toBeNull();
 
-    await user.click(screen.getByRole("button", { name: "Библиотека" }));
-    expect(await screen.findByRole("heading", { name: "Библиотека" })).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Список игровых карт" }));
+    expect(await screen.findByRole("heading", { name: "Список игровых карт" })).toBeTruthy();
     expect(screen.queryByRole("alert")).toBeNull();
 
     await user.click(screen.getByRole("button", { name: "Настройки" }));
@@ -253,7 +253,7 @@ describe("library categories", () => {
       })
     }));
     render(<StudioApp />);
-    await user.click(screen.getByRole("button", { name: "Библиотека" }));
+    await user.click(screen.getByRole("button", { name: "Список игровых карт" }));
     expect(await screen.findByText(/Steam не обнаружен/)).toBeTruthy();
     expect(await screen.findByText("Моя карта")).toBeTruthy();
     expect(screen.getByText("Blitz")).toBeTruthy();
@@ -263,6 +263,10 @@ describe("library categories", () => {
     expect(screen.queryByText("Сейв")).toBeNull();
     expect(screen.getAllByText(/users\/Steam_7\/downloads\/map_templates/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/user\/Steam_7\/my_map_templates/).length).toBeGreaterThan(0);
+    expect(screen.getAllByTitle(/users\/Steam_7\/downloads\/map_templates/).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole("button", { name: "Открыть" }).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole("button", { name: "Удалить" }).length).toBeGreaterThan(0);
+    expect(screen.getByRole("columnheader", { name: "Действия" })).toBeTruthy();
 
     await user.click(screen.getByRole("button", { name: /^Мои/ }));
     expect(screen.getByText("Моя карта")).toBeTruthy();
@@ -284,7 +288,7 @@ describe("library categories", () => {
   it("says when no template folder was found and opens settings", async () => {
     const user = userEvent.setup();
     render(<StudioApp />);
-    await user.click(screen.getByRole("button", { name: "Библиотека" }));
+    await user.click(screen.getByRole("button", { name: "Список игровых карт" }));
     expect(await screen.findByText(/папка не найдена/)).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Открыть настройки" }));
     expect(await screen.findByRole("heading", { name: "Настройки" })).toBeTruthy();

@@ -361,10 +361,14 @@
 }
 
 .qs,
-.lib,
 .cmp,
 .settings {
   width: min(1120px, calc(100% - 32px));
+  margin: 24px auto 48px;
+}
+
+.lib {
+  width: min(1680px, calc(100% - 32px));
   margin: 24px auto 48px;
 }
 
@@ -485,7 +489,7 @@
 }
 
 .lib__scroll {
-  overflow: auto;
+  overflow-x: auto;
   border: 1px solid var(--border);
   background: rgba(8, 12, 18, 0.72);
 }
@@ -494,9 +498,25 @@
 .cmp__summary table {
   width: 100%;
   border-collapse: collapse;
-  min-width: 960px;
   font-size: 13px;
 }
+
+.lib__table {
+  table-layout: fixed;
+  min-width: 0;
+}
+
+.lib__col-check { width: 3%; }
+.lib__col-name { width: 12%; }
+.lib__col-category { width: 9%; }
+.lib__col-mode { width: 8%; }
+.lib__col-size { width: 7%; }
+.lib__col-players { width: 10%; }
+.lib__col-count { width: 5%; }
+.lib__col-heroes { width: 14%; }
+.lib__col-victory { width: 12%; }
+.lib__col-rounds { width: 8%; }
+.lib__col-actions { width: 7%; }
 
 .cmp__summary table {
   min-width: 0;
@@ -513,6 +533,26 @@
 }
 
 .lib__table th,
+.lib__table td {
+  padding: 6px 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lib__table .lib__name {
+  white-space: normal;
+}
+
+.lib__table .lib__name strong,
+.lib__path {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lib__table th,
 .cmp__summary th {
   color: var(--gold);
   background: rgba(18, 26, 36, 0.95);
@@ -521,9 +561,33 @@
 }
 
 .lib__path {
-  display: block;
   color: var(--muted);
   font-size: 12px;
+}
+
+.lib__row-actions {
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.lib__row-actions .oe-button--icon {
+  width: 28px;
+  min-width: 28px;
+  min-height: 28px;
+}
+
+.lib__table th.lib__row-actions,
+.lib__table td.lib__row-actions {
+  position: sticky;
+  right: 0;
+  z-index: 1;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+.lib__table th.lib__row-actions {
+  z-index: 2;
 }
 
 .lib__head {

@@ -327,7 +327,7 @@ function StudioSession(): JSX.Element {
         folders
       });
     } catch (caught: unknown) {
-      setLibraryError(caught instanceof Error ? caught.message : "Не удалось открыть библиотеку.");
+      setLibraryError(caught instanceof Error ? caught.message : "Не удалось открыть список игровых карт.");
     } finally {
       setLibraryLoading(false);
     }
@@ -474,7 +474,7 @@ function StudioSession(): JSX.Element {
       <nav className="studio-app__nav" aria-label="Разделы Olden Era Studio">
         <strong>Olden Era Studio</strong>
         <Button type="button" variant={view === "editor" ? "gold" : "ghost"} onClick={() => setView("editor")}>Редактор карт</Button>
-        <Button type="button" variant={view === "library" || view === "compare" ? "gold" : "ghost"} onClick={() => setView("library")}>Библиотека</Button>
+        <Button type="button" variant={view === "library" || view === "compare" ? "gold" : "ghost"} onClick={() => setView("library")}>Список игровых карт</Button>
         <Button type="button" variant={view === "settings" ? "gold" : "ghost"} onClick={() => setView("settings")}>Настройки</Button>
       </nav>
       {banner ? (
