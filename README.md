@@ -45,9 +45,9 @@ npm run build        # dist/
 CI (`.github/workflows/ci.yml`):
 
 - на pull request: проверка типов, lint, тесты и сборка фронтенда;
-- на тег `v*` (например `v0.1.3`): `windows-latest`, [tauri-apps/tauri-action](https://github.com/tauri-apps/tauri-action), GitHub Release с установщиком NSIS и `latest.json` для автообновления.
+- на тег `v*` (например `v0.1.4`): `windows-latest`, [tauri-apps/tauri-action](https://github.com/tauri-apps/tauri-action), GitHub Release с установщиком NSIS и `latest.json` для автообновления.
 
-Версия в `package.json` и `src-tauri/tauri.conf.json` должна совпадать с тегом без буквы `v` (`0.1.3` и тег `v0.1.3`).
+Версия в `package.json` и `src-tauri/tauri.conf.json` должна совпадать с тегом без буквы `v` (`0.1.4` и тег `v0.1.4`).
 
 Перед первым тегом владелец репозитория создаёт ключ обновлений и кладёт секреты. Приватный ключ в git не коммитится.
 
@@ -61,7 +61,7 @@ npm run tauri signer generate -w updater-keys/olden-era-studio.key
 2. В секреты репозитория GitHub:
    - `TAURI_SIGNING_PRIVATE_KEY` — полное содержимое файла ключа;
    - `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` — пароль, заданный при генерации.
-3. Запушить тег: `git tag v0.1.3 && git push origin v0.1.3`.
+3. Запушить тег: `git tag v0.1.4 && git push origin v0.1.4`.
 
 Пока секрет не задан, публикация релиза с `latest.json` не подпишется. Эндпоинт обновлений: `https://github.com/Anryinc/olden-era-studio/releases/latest/download/latest.json`.
 
