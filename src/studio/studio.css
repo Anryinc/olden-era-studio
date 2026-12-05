@@ -675,10 +675,6 @@
   font-size: 16px;
 }
 
-.studio-app__fullscreen {
-  margin-left: auto;
-}
-
 .flow {
   display: grid;
   gap: 16px;

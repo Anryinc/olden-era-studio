@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type JSX } from "react";
 import { Button } from "@/components/ui/button";
-import { HelpIcon } from "@/components/ui/form-controls";
 import { TooltipProvider } from "@/components/ui/radix";
-import { applyFullscreen } from "@/studio/fullscreen";
 import { MapFlowScreen, type FlowDepth } from "@/studio/MapFlowScreen";
 import { StudioErrorBoundary } from "@/studio/StudioErrorBoundary";
 import { createDefaultDesign, designToTemplate, parseDesignOrTemplateFileResult, type TemplateDesign } from "@/design";
@@ -82,7 +80,6 @@ function StudioSession(): JSX.Element {
   const [view, setView] = useState<View>("editor");
   const [flow, setFlow] = useState<FlowDepth>("start");
   const [selectedZoneId, setSelectedZoneId] = useState<string | null>(null);
-  const [fullscreen, setFullscreen] = useState(false);
   const [design, setDesign] = useState<TemplateDesign>(() => createStudioDesign());
   const [pickingFormat, setPickingFormat] = useState(true);
   const wizardMemory = useRef<{ playersAside: number | null; alliancesAside: boolean | null; heroesAside: QuickStartDraft["heroesAside"] }>({
@@ -118,26 +115,6 @@ function StudioSession(): JSX.Element {
     alliancesAside: wizardMemory.current.alliancesAside,
     heroesAside: wizardMemory.current.heroesAside
   }), [derived.draft, pickingFormat]);
-
-  useEffect(() => {
-    if (!host.nativeDialogs) return;
-    setFullscreen(true);
-    void applyFullscreen(true, true);
-  }, [host.nativeDialogs]);
-
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "F11") return;
-      event.preventDefault();
-      setFullscreen((current) => {
-        const next = !current;
-        void applyFullscreen(next, host.nativeDialogs).catch(() => setFullscreen(current));
-        return next;
-      });
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [host.nativeDialogs]);
 
   const indexRef = useRef(index);
   indexRef.current = index;
@@ -499,21 +476,6 @@ function StudioSession(): JSX.Element {
         <Button type="button" variant={view === "editor" ? "gold" : "ghost"} onClick={() => setView("editor")}>Редактор карт</Button>
         <Button type="button" variant={view === "library" || view === "compare" ? "gold" : "ghost"} onClick={() => setView("library")}>Библиотека</Button>
         <Button type="button" variant={view === "settings" ? "gold" : "ghost"} onClick={() => setView("settings")}>Настройки</Button>
-        <span className="rmg__footer-action studio-app__fullscreen">
-          <Button
-            type="button"
-            variant="ghost"
-            aria-pressed={fullscreen}
-            onClick={() => {
-              const next = !fullscreen;
-              setFullscreen(next);
-              void applyFullscreen(next, host.nativeDialogs).catch(() => setFullscreen(!next));
-            }}
-          >
-            {fullscreen ? "Обычное окно" : "Во весь экран"}
-          </Button>
-          <HelpIcon tooltip="Окно программы открывается на весь экран. F11 или эта кнопка возвращают обычный размер, чтобы из полноэкранного режима можно было выйти." />
-        </span>
       </nav>
       {banner ? (
         <p className="studio-app__banner" role="status">
