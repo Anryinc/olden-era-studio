@@ -11,7 +11,7 @@
 - Раздел «Редактор карт» открывается на «Быстром старте»: сначала формат карты, затем только подходящие настройки. «Полный редактор» — тот же шаблон, вторым видом. Название из генератора пишется в поле `name` файла `.rmg.json` и предлагается как имя файла; рядом сохраняется `Имя.png`. Число узлов по умолчанию берётся из размера карты, в обоих режимах видна схема. Турнир всегда на 2 игроков. День боя раунда i = `tournamentAnnounceDays[i]` + `tournamentDays[i]`.
 - «Продолжить» каждый раз открывает диалог сохранения. «Открыть в редакторе» переносит результат в полный редактор (все настройки исходного конструктора и ползунки «простых настроек») и тоже спрашивает, куда сохранить файл.
 - Полный редактор: зоны, связи, правила, турнир, простые ползунки (наполненность, уровень и плотность артефактов, охрана зон и проходов, замки, герои).
-- Библиотека показывает все найденные `.rmg.json`: сохранённые приложением («Мои»), официальные из папки шаблонов игры и остальные («Сторонние»). Поиск рекурсивный. Кроме `<игра>\HeroesOldenEra_Data\StreamingAssets\map_templates` читается всё дерево `%USERPROFILE%\AppData\LocalLow\Unfrozen\HeroesOldenEra`. Встречаются разные подпапки (`user\Steam_<id>\my_map_templates` и `users\Steam_<id>\downloads\map_templates`); имена не зашиты — библиотека находит любой `.rmg.json` внутри этого дерева и пишет в шапке, сколько файлов лежит в каждой папке. Дополнительные каталоги добавляются в настройках. Сравнение двух файлов подсвечивает отличающиеся поля.
+- Список игровых карт показывает все найденные `.rmg.json`: сохранённые приложением («Мои»), официальные из папки шаблонов игры и остальные («Сторонние»). Поиск рекурсивный. Кроме `<игра>\HeroesOldenEra_Data\StreamingAssets\map_templates` читается всё дерево `%USERPROFILE%\AppData\LocalLow\Unfrozen\HeroesOldenEra`. Встречаются разные подпапки (`user\Steam_<id>\my_map_templates` и `users\Steam_<id>\downloads\map_templates`); имена не зашиты — список находит любой `.rmg.json` внутри этого дерева и пишет в шапке, сколько файлов лежит в каждой папке. Дополнительные каталоги добавляются в настройках. Сравнение двух файлов подсвечивает отличающиеся поля.
 - Папка игры ищется так: `HKCU\Software\Valve\Steam\SteamPath` → `steamapps\libraryfolders.vdf` → библиотека с `appmanifest_3105440.acf` → `steamapps\common\Heroes of Might and Magic Olden Era`. В настройках путь можно задать вручную. Шаблоны пишутся в `<игра>\HeroesOldenEra_Data\StreamingAssets\map_templates`. Рядом может сохраняться превью `Имя.png`.
 - Существующий файл не перезаписывается без подтверждения. Если папка защищена (например, Program Files), показывается сообщение и предложение выбрать другой каталог.
 - После сохранения напоминание: игру нужно полностью перезапустить, иначе новый шаблон не появится в списке.
@@ -45,9 +45,9 @@ npm run build        # dist/
 CI (`.github/workflows/ci.yml`):
 
 - на pull request: проверка типов, lint, тесты и сборка фронтенда;
-- на тег `v*` (например `v0.1.5`): `windows-latest`, [tauri-apps/tauri-action](https://github.com/tauri-apps/tauri-action), GitHub Release с установщиком NSIS и `latest.json` для автообновления.
+- на тег `v*` (например `v0.1.6`): `windows-latest`, [tauri-apps/tauri-action](https://github.com/tauri-apps/tauri-action), GitHub Release с установщиком NSIS и `latest.json` для автообновления.
 
-Версия в `package.json` и `src-tauri/tauri.conf.json` должна совпадать с тегом без буквы `v` (`0.1.5` и тег `v0.1.5`).
+Версия в `package.json` и `src-tauri/tauri.conf.json` должна совпадать с тегом без буквы `v` (`0.1.6` и тег `v0.1.6`).
 
 Перед первым тегом владелец репозитория создаёт ключ обновлений и кладёт секреты. Приватный ключ в git не коммитится.
 
@@ -61,7 +61,7 @@ npm run tauri signer generate -w updater-keys/olden-era-studio.key
 2. В секреты репозитория GitHub:
    - `TAURI_SIGNING_PRIVATE_KEY` — полное содержимое файла ключа;
    - `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` — пароль, заданный при генерации.
-3. Запушить тег: `git tag v0.1.5 && git push origin v0.1.5`.
+3. Запушить тег: `git tag v0.1.6 && git push origin v0.1.6`.
 
 Пока секрет не задан, публикация релиза с `latest.json` не подпишется. Эндпоинт обновлений: `https://github.com/Anryinc/olden-era-studio/releases/latest/download/latest.json`.
 
@@ -71,6 +71,6 @@ npm run tauri signer generate -w updater-keys/olden-era-studio.key
 
 Сборка NSIS, чтение реестра Steam, запись в настоящую папку игры и диалог SmartScreen требуют Windows и установленной Olden Era. Разбор `libraryfolders.vdf` / `appmanifest` и поля библиотеки покрыты модульными тестами на официальных шаблонах из `docs/reference/olden-era-rmg-templates`.
 
-Чтобы проверить, что библиотека видит все шаблоны игры, сравните число напротив «Папка шаблонов игры» в шапке библиотеки с числом файлов `.rmg.json` в `<игра>\HeroesOldenEra_Data\StreamingAssets\map_templates`, включая вложенные папки. В PowerShell: `(Get-ChildItem -Recurse -Filter *.rmg.json 'ПУТЬ\map_templates').Count`. Числа должны совпасть. Файлы из LocalLow и дополнительных папок в это число не входят: они перечислены отдельными строками.
+Чтобы проверить, что список игровых карт видит все шаблоны игры, сравните число напротив «Папка шаблонов игры» в шапке списка с числом файлов `.rmg.json` в `<игра>\HeroesOldenEra_Data\StreamingAssets\map_templates`, включая вложенные папки. В PowerShell: `(Get-ChildItem -Recurse -Filter *.rmg.json 'ПУТЬ\map_templates').Count`. Числа должны совпасть. Файлы из LocalLow и дополнительных папок в это число не входят: они перечислены отдельными строками.
 
 Файл `tests/community-account-api.test.ts` падал ещё в upstream до наших правок. Каталог сообщества выключен, поэтому этот файл пропущен целиком (`describe.skip`).

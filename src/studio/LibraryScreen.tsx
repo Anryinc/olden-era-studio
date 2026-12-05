@@ -1,3 +1,4 @@
+import { FolderOpen, Trash2 } from "lucide-react";
 import { useState, type JSX } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -93,10 +94,10 @@ export function LibraryScreen({
   }
 
   return (
-    <section className="lib" aria-label="Библиотека шаблонов">
+    <section className="lib" aria-label="Список игровых карт">
       <header className="lib__head">
         <div>
-          <h1>Библиотека</h1>
+          <h1>Список игровых карт</h1>
           <p>Все найденные шаблоны .rmg.json: сохранённые приложением, официальные из папки игры и остальные из папки игры, данных игрока и дополнительных каталогов.</p>
           <p>{steamText} {savedText}</p>
           <ul className="lib__scan">
@@ -147,6 +148,20 @@ export function LibraryScreen({
       ) : (
         <div className="lib__scroll">
           <table className="lib__table">
+            <colgroup>
+              <col className="lib__col-check" />
+              <col className="lib__col-name" />
+              <col className="lib__col-category" />
+              <col className="lib__col-mode" />
+              <col className="lib__col-size" />
+              <col className="lib__col-players" />
+              <col className="lib__col-count" />
+              <col className="lib__col-count" />
+              <col className="lib__col-heroes" />
+              <col className="lib__col-victory" />
+              <col className="lib__col-rounds" />
+              <col className="lib__col-actions" />
+            </colgroup>
             <thead>
               <tr>
                 <th></th>
@@ -157,15 +172,22 @@ export function LibraryScreen({
                 <th>Игроки</th>
                 <th>Зоны</th>
                 <th>Связи</th>
-                <th>Герои min/max/шаг</th>
+                <th title="Минимум, максимум, шаг и найм героев">Герои</th>
                 <th>Победа</th>
-                <th>Раунды турнира</th>
-                <th></th>
+                <th title="Раунды турнира: день объявления + дни до боя">Раунды</th>
+                <th className="lib__row-actions" title="Открыть и удалить">Действия</th>
               </tr>
             </thead>
             <tbody>
               {visible.map((row) => {
                 const fields = row.fields;
+                const name = fields?.name ?? row.fileName;
+                const players = fields ? formatPlayers(fields.players) : "—";
+                const heroes = fields ? formatHeroLimits(fields) : "—";
+                const victory = fields ? formatVictory(fields) : "—";
+                const rounds = fields ? formatTournamentRounds(fields.tournamentAnnounceDays, fields.tournamentDays) : "—";
+                const mode = fields?.gameMode ?? "—";
+                const size = fields ? formatSize(fields) : "—";
                 return (
                   <tr key={row.path}>
                     <td>
@@ -176,23 +198,23 @@ export function LibraryScreen({
                         onChange={() => toggle(row.path)}
                       />
                     </td>
-                    <td>
-                      <strong>{fields?.name ?? row.fileName}</strong>
-                      <span className="lib__path">{row.source}</span>
-                      {row.error ? <span className="lib__path">{row.error}</span> : null}
+                    <td className="lib__name">
+                      <strong title={name}>{name}</strong>
+                      <span className="lib__path" title={row.source}>{row.source}</span>
+                      {row.error ? <span className="lib__path" title={row.error}>{row.error}</span> : null}
                     </td>
-                    <td>{CATEGORY_LABEL[row.category]}</td>
-                    <td>{fields?.gameMode ?? "—"}</td>
-                    <td>{fields ? formatSize(fields) : "—"}</td>
-                    <td>{fields ? formatPlayers(fields.players) : "—"}</td>
+                    <td title={CATEGORY_LABEL[row.category]}>{CATEGORY_LABEL[row.category]}</td>
+                    <td title={mode}>{mode}</td>
+                    <td title={size}>{size}</td>
+                    <td title={players}>{players}</td>
                     <td>{fields?.zoneCount ?? "—"}</td>
                     <td>{fields?.connectionCount ?? "—"}</td>
-                    <td>{fields ? formatHeroLimits(fields) : "—"}</td>
-                    <td>{fields ? formatVictory(fields) : "—"}</td>
-                    <td>{fields ? formatTournamentRounds(fields.tournamentAnnounceDays, fields.tournamentDays) : "—"}</td>
+                    <td title={heroes}>{heroes}</td>
+                    <td title={victory}>{victory}</td>
+                    <td title={rounds}>{rounds}</td>
                     <td className="lib__row-actions">
-                      <Button type="button" size="sm" variant="primary" disabled={!row.raw} onClick={() => onOpen(row)}>Открыть</Button>
-                      <Button type="button" size="sm" variant="danger" onClick={() => onDelete(row)}>Удалить</Button>
+                      <Button type="button" size="icon" variant="primary" disabled={!row.raw} title="Открыть" aria-label="Открыть" onClick={() => onOpen(row)}><FolderOpen size={15} /></Button>
+                      <Button type="button" size="icon" variant="danger" title="Удалить" aria-label="Удалить" onClick={() => onDelete(row)}><Trash2 size={15} /></Button>
                     </td>
                   </tr>
                 );

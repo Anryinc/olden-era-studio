@@ -49,7 +49,7 @@ export function CompareScreen({
           <h1>Сравнение</h1>
           <p>Отличающиеся поля подсвечены. Порядок ключей в JSON не считается различием.</p>
         </div>
-        <Button type="button" onClick={onBack}>К библиотеке</Button>
+        <Button type="button" onClick={onBack}>К списку игровых карт</Button>
       </header>
       <div className="cmp__picks">
         <label>

@@ -95,7 +95,7 @@ describe("map flow rules", () => {
       };
     };
     const windowConfig = config.app.windows[0];
-    expect(config.version).toBe("0.1.5");
+    expect(config.version).toBe("0.1.6");
     expect(windowConfig?.fullscreen).toBe(false);
     expect(windowConfig?.maximized).toBe(true);
     expect(windowConfig?.decorations).toBe(true);

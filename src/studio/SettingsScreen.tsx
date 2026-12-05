@@ -76,7 +76,7 @@ export function SettingsScreen({
         </Field>
         <p className="qs__note">Найдено через Steam: {detectedFolder ?? "нет (на Windows читается HKCU\\Software\\Valve\\Steam\\SteamPath, затем libraryfolders.vdf и appmanifest_3105440.acf)."}</p>
         <p className="qs__note">Каталог шаблонов: {templates ?? "не задан"}</p>
-        <p className="qs__note">Данные игрока: {userDataDir ?? "на этой системе папка LocalLow\\Unfrozen\\HeroesOldenEra недоступна"}. Библиотека обходит её целиком и сама находит подпапки с .rmg.json. В описаниях игры встречаются и <code>user\Steam_…\my_map_templates</code>, и <code>users\Steam_…\downloads\map_templates</code> — оба варианта попадут в список, если файлы там лежат.</p>
+        <p className="qs__note">Данные игрока: {userDataDir ?? "на этой системе папка LocalLow\\Unfrozen\\HeroesOldenEra недоступна"}. Список игровых карт обходит её целиком и сам находит подпапки с .rmg.json. В описаниях игры встречаются и <code>user\Steam_…\my_map_templates</code>, и <code>users\Steam_…\downloads\map_templates</code> — оба варианта попадут в список, если файлы там лежат.</p>
         <Field label="Дополнительные папки" help="Любой каталог с шаблонами, кроме папки игры и данных игрока. Поиск идёт по вложенным папкам. Путь сохраняется сразу.">
           <div className="settings__extras">
             {extraFolders.length === 0 ? <p className="qs__note">Дополнительных папок нет.</p> : (
