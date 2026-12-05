@@ -15,10 +15,10 @@ import { draftFromDesign, patchDesignWithDraft } from "../../src/studio/quickSta
 import { applyQuickStartFormat } from "../../src/studio/quickStart";
 
 describe("template extras", () => {
-  it("ships version 0.1.6 in the studio and the package manifest", () => {
+  it("ships version 0.1.7 in the studio and the package manifest", () => {
     const manifest = JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8")) as { version: string };
-    expect(STUDIO_VERSION).toBe("0.1.6");
-    expect(manifest.version).toBe("0.1.6");
+    expect(STUDIO_VERSION).toBe("0.1.7");
+    expect(manifest.version).toBe("0.1.7");
   });
 
   it("uses the Olden Era Studio signature on a new design", () => {

@@ -685,6 +685,25 @@
   color: #f0d48a;
 }
 
+.studio-crash__details-label {
+  display: block;
+  margin: 12px 0 16px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.studio-crash__details {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 8px 10px;
+  border: 1px solid rgba(214, 176, 92, 0.35);
+  background: #0c1424;
+  color: #e7eef8;
+  font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  resize: vertical;
+}
+
 .node-preview {
   margin: 8px 0 12px;
 }

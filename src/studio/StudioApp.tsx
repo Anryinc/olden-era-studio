@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type JSX } from "react";
+import { flushSync } from "react-dom";
 import { Button } from "@/components/ui/button";
 import { TooltipProvider } from "@/components/ui/radix";
 import { MapFlowScreen, type FlowDepth } from "@/studio/MapFlowScreen";
@@ -349,15 +350,23 @@ function StudioSession(): JSX.Element {
       heroesAside: next.heroesAside
     };
     setPickingFormat(next.pickingFormat);
-    setError(null);
-    setDesign((current) => {
-      let patched = patchDesignWithDraft(current, draftFromDesign(current).draft, next);
-      if (leavingPicker && patched.nodeCountMode !== "manual" && layoutIsSimple(patched)) {
-        const auto = automaticNodeCount(patched.mapWidth, patched.playerCount, nodeVictory(patched));
-        patched = patched.zones.length === auto ? { ...patched, nodeCountMode: "auto" } : applyNodeCount(patched, auto, "auto");
-      }
-      return patched;
+    let failure: string | null = null;
+    flushSync(() => {
+      setDesign((current) => {
+        try {
+          let patched = patchDesignWithDraft(current, draftFromDesign(current).draft, next);
+          if (leavingPicker && patched.nodeCountMode !== "manual" && layoutIsSimple(patched)) {
+            const auto = automaticNodeCount(patched.mapWidth, patched.playerCount, nodeVictory(patched));
+            patched = patched.zones.length === auto ? { ...patched, nodeCountMode: "auto" } : applyNodeCount(patched, auto, "auto");
+          }
+          return patched;
+        } catch (caught: unknown) {
+          failure = caught instanceof Error ? caught.message : "Не удалось применить настройку.";
+          return current;
+        }
+      });
     });
+    setError(failure);
   }
 
   function onUpdateDesign(recipe: (design: TemplateDesign) => TemplateDesign): void {

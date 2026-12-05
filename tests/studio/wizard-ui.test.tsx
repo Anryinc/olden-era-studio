@@ -161,7 +161,7 @@ describe("map flow", () => {
     await user.click(screen.getByRole("button", { name: "Настройки" }));
     expect(await screen.findByText("Папка игры")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Проверить обновления" })).toBeTruthy();
-    expect(screen.getByText(/Текущая версия: 0\.1\.6/)).toBeTruthy();
+    expect(screen.getByText(/Текущая версия: 0\.1\.7/)).toBeTruthy();
     expect(document.querySelector(".settings .oe-help")).toBeTruthy();
 
     await user.click(screen.getByRole("button", { name: "Редактор карт" }));
@@ -303,13 +303,15 @@ describe("studio error boundary", () => {
     function Boom(): JSX.Element {
       throw new Error("boom");
     }
-    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
     render(
       <StudioErrorBoundary onRestart={restart}>
         <Boom />
       </StudioErrorBoundary>
     );
     expect(screen.getByRole("alert").textContent).toContain("Не удалось отобразить экран");
+    expect((screen.getByRole("textbox", { name: "Текст ошибки" }) as HTMLTextAreaElement).value).toContain("boom");
+    expect(consoleError.mock.calls.some((call) => call.some((item) => item instanceof Error && item.message === "boom"))).toBe(true);
     await user.click(screen.getByRole("button", { name: "Начать заново" }));
     expect(restart).toHaveBeenCalledOnce();
   });
