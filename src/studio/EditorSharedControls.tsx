@@ -41,7 +41,7 @@ export function StartingCastleControl({
 }): JSX.Element {
   return (
     <section className="rmg__block" aria-label="Стартовые замки">
-      <h2><span className="rmg__label">Стартовые замки<HelpIcon tooltip="Сколько городов стоит в стартовой зоне каждого игрока. 0 — старт без замка. Число записывается в объекты City стартовых зон." /></span></h2>
+      <h2><span className="rmg__label">Количество замков на старт<HelpIcon tooltip="Сколько городов стоит в стартовой зоне каждого игрока. 0 — старт без замка. Число записывается в объекты City стартовых зон." /></span></h2>
       {mixed ? <p className="rmg__hint">{MIXED_CONTROL_LABEL}</p> : (
         <SteppedValueSlider min={0} max={4} step={1} value={value} aria-label="Стартовые замки" onChange={(event) => onChange(Number(event.currentTarget.value))} defaultValue={1} badgeColor="gold" />
       )}
@@ -61,7 +61,7 @@ export function NeutralGrowthControl({
   const percent = Math.round(value * 100);
   return (
     <section className="rmg__block" aria-label="Прирост нейтралов">
-      <h2><span className="rmg__label">Прирост нейтралов<HelpIcon tooltip="На сколько растёт охрана нейтральных зон каждую неделю. Это поле guardWeeklyIncrement, отдельно от силы охраны. 15% — как у большинства официальных шаблонов, 35% — быстрый рост." /></span></h2>
+      <h2><span className="rmg__label">Прирост нейтральных армий<HelpIcon tooltip="На сколько растёт охрана нейтральных зон каждую неделю. Это поле guardWeeklyIncrement, отдельно от силы охраны. 15% — как у большинства официальных шаблонов, 35% — быстрый рост." /></span></h2>
       {mixed ? <p className="rmg__hint">{MIXED_CONTROL_LABEL}</p> : (
         <>
           <p className="rmg__hint">{percent}% в неделю</p>
@@ -76,7 +76,7 @@ export function GrailControl({ checked, onChange }: { checked: boolean; onChange
   return (
     <label className="qs__check">
       <input type="checkbox" checked={checked} aria-label="Грааль" onChange={(event) => onChange(event.currentTarget.checked)} />
-      <span>Грааль (мираж)</span>
+      <span>Грааль</span>
       <HelpIcon tooltip="В файле шаблона грааль — здание mirage в обязательном содержимом зоны: isGuarded и soloEncounter, как в официальных шаблонах. Галочка добавляет один такой мираж. Отдельного ключа grail в формате нет." />
     </label>
   );

@@ -675,6 +675,131 @@
   font-size: 16px;
 }
 
+.studio-app__fullscreen {
+  margin-left: auto;
+}
+
+.flow {
+  display: grid;
+  gap: 16px;
+  padding: 18px clamp(16px, 3vw, 40px) 48px;
+}
+
+.flow--start {
+  width: min(920px, 100%);
+  margin: 48px auto;
+  padding: 28px;
+  border: 1px solid rgba(214, 176, 92, 0.45);
+  background: rgba(12, 18, 28, 0.92);
+}
+
+.flow--start h1 {
+  margin: 8px 0 12px;
+  font-size: clamp(32px, 4vw, 48px);
+}
+
+.flow__kicker {
+  margin: 0;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #d7b56a;
+  font-size: 12px;
+}
+
+.flow__start-actions,
+.flow__stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.flow__top {
+  display: grid;
+  grid-template-columns: minmax(240px, 300px) minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.flow__bottom {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
+  gap: 16px;
+}
+
+.flow__features {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px 18px;
+}
+
+.flow__section-head,
+.flow__back {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: center;
+}
+
+.flow-card {
+  border: 1px solid rgba(214, 176, 92, 0.35);
+  background: rgba(16, 22, 34, 0.88);
+  padding: 14px 16px 16px;
+}
+
+.flow-card h2 {
+  margin: 0 0 12px;
+  font-size: 18px;
+}
+
+.flow-card--side {
+  display: grid;
+  gap: 12px;
+}
+
+.flow-badge {
+  display: inline-flex;
+  width: fit-content;
+  margin: 0;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.flow-badge--classic,
+.flow-badge--tournament {
+  background: #1f8a4c;
+  color: #f4fff6;
+}
+
+.flow-control {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 12px;
+}
+
+.flow__inspector {
+  display: grid;
+  gap: 8px;
+}
+
+.flow .node-preview svg {
+  width: 100%;
+  height: auto;
+  max-height: 420px;
+  background: #101820;
+}
+
+@media (max-width: 1100px) {
+  .flow__top,
+  .flow__bottom,
+  .flow__features {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 720px) {
   .studio-app__nav strong {
     width: 100%;
