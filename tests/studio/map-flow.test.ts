@@ -79,13 +79,30 @@ describe("map flow rules", () => {
     expect(setZoneHoldCity({ ...custom, customMainObjects: [{ type: "Dwelling" }] }, true)).toBeNull();
   });
 
-  it("opens the desktop window fullscreen", () => {
+  it("opens a maximized decorated window instead of fullscreen", () => {
     const config = JSON.parse(readFileSync(new URL("../../src-tauri/tauri.conf.json", import.meta.url), "utf8")) as {
       version: string;
-      app: { windows: Array<{ fullscreen?: boolean }> };
+      app: {
+        windows: Array<{
+          fullscreen?: boolean;
+          maximized?: boolean;
+          decorations?: boolean;
+          closable?: boolean;
+          resizable?: boolean;
+          minWidth?: number;
+          minHeight?: number;
+        }>;
+      };
     };
-    expect(config.version).toBe("0.1.4");
-    expect(config.app.windows[0]?.fullscreen).toBe(true);
+    const windowConfig = config.app.windows[0];
+    expect(config.version).toBe("0.1.5");
+    expect(windowConfig?.fullscreen).toBe(false);
+    expect(windowConfig?.maximized).toBe(true);
+    expect(windowConfig?.decorations).toBe(true);
+    expect(windowConfig?.closable).toBe(true);
+    expect(windowConfig?.resizable).toBe(true);
+    expect(windowConfig?.minWidth).toBeGreaterThanOrEqual(1100);
+    expect(windowConfig?.minHeight).toBeGreaterThanOrEqual(700);
   });
 });
 

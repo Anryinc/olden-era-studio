@@ -161,7 +161,7 @@ describe("map flow", () => {
     await user.click(screen.getByRole("button", { name: "Настройки" }));
     expect(await screen.findByText("Папка игры")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Проверить обновления" })).toBeTruthy();
-    expect(screen.getByText(/Текущая версия: 0\.1\.4/)).toBeTruthy();
+    expect(screen.getByText(/Текущая версия: 0\.1\.5/)).toBeTruthy();
     expect(document.querySelector(".settings .oe-help")).toBeTruthy();
 
     await user.click(screen.getByRole("button", { name: "Редактор карт" }));
@@ -204,7 +204,8 @@ describe("studio navigation", () => {
 
     await user.click(screen.getByRole("button", { name: "Редактор карт" }));
     expect(screen.getByRole("heading", { name: "Тип игры" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Во весь экран" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Во весь экран" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Обычное окно" })).toBeNull();
     expect(screen.queryByRole("alert")).toBeNull();
 
     await user.click(screen.getByRole("button", { name: "Библиотека" }));
@@ -218,10 +219,6 @@ describe("studio navigation", () => {
     expect(screen.queryByRole("alert")).toBeNull();
 
     await user.click(screen.getByRole("button", { name: "Редактор карт" }));
-    await user.click(screen.getByRole("button", { name: "Во весь экран" }));
-    expect(screen.getByRole("button", { name: "Обычное окно" })).toBeTruthy();
-    await user.click(screen.getByRole("button", { name: "Обычное окно" }));
-    expect(screen.getByRole("button", { name: "Во весь экран" })).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Турнир" }));
     expect(screen.getByText("Игроков: 2 (турнир всегда на двоих)")).toBeTruthy();
     expect(screen.queryByRole("combobox", { name: "Количество героев на старт" })).toBeNull();
