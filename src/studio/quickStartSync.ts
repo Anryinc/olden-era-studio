@@ -13,6 +13,7 @@ import {
 } from "@/design/studioContent";
 import {
   QUICK_START_MAP_SIZES,
+  legalMapSize,
   SINGLE_HERO_VICTORIES,
   buildQuickStartDesign,
   formatAlliances,
@@ -314,7 +315,10 @@ export function patchDesignWithDraft(design: TemplateDesign, before: QuickStartD
   let next = design;
   const changed = (key: keyof QuickStartDraft) => before[key] !== after[key];
   if (changed("name")) next = { ...next, templateName: after.name };
-  if (changed("mapSize")) next = { ...next, mapWidth: after.mapSize, mapHeight: after.mapSize, lockMapDimensions: true };
+  if (changed("mapSize")) {
+    const size = legalMapSize(after.mapSize);
+    next = { ...next, mapWidth: size, mapHeight: size, lockMapDimensions: true };
+  }
   if (changed("playerCount")) next = setDesignPlayerCount(next, after.playerCount);
   if (changed("richness") || changed("difficulty")) {
     const simple = quickStartSimpleSettings(after);

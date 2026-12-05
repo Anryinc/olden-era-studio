@@ -77,6 +77,13 @@ export const QUICK_START_MAP_SIZES: Array<{ value: number; tick: string; label: 
   { value: 256, tick: "G", label: "Гигантская" }
 ];
 
+/** Side length the generator accepts: 96–512, step 16. Other numbers snap to the nearest step. */
+export function legalMapSize(value: number): number {
+  if (!Number.isFinite(value)) return 128;
+  const stepped = Math.round(value / 16) * 16;
+  return Math.min(512, Math.max(96, stepped));
+}
+
 export function mapSizeCaption(mapSize: number): string {
   const match = QUICK_START_MAP_SIZES.find((size) => size.value === mapSize) ?? QUICK_START_MAP_SIZES[2]!;
   return `${match.value} × ${match.value} (${match.label})`;
