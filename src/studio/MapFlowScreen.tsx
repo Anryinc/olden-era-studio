@@ -19,8 +19,8 @@ import {
 import { layoutIsSimple, reservedNodeCount } from "@/studio/nodeLayout";
 import { QUICK_START_MAP_SIZES, applyQuickStartFormat, type QuickStartDraft } from "@/studio/quickStart";
 import { MIXED_CONTROL_LABEL, type QuickStartMixed } from "@/studio/quickStartSync";
+import { FlowTemplateSchema } from "@/studio/FlowTemplateSchema";
 import { templateFileName } from "@/studio/steamPaths";
-import { TemplateNodePreview } from "@/studio/TemplateNodePreview";
 import type { NeutralZoneQuality, TerrainTheme } from "@/types";
 
 const HERO_START = [1, 2, 3, 4, 5, 6, 7, 8];
@@ -174,13 +174,6 @@ export function MapFlowScreen({
           <div className="flow-card" aria-label="Превью карты">
             <h2>Превью карты</h2>
             <MapSizePreview width={design.mapWidth} height={design.mapHeight} />
-            {depth === "minimal" ? (
-              <TemplateNodePreview
-                design={design}
-                selectedId={selectedZoneId}
-                onSelect={(zoneId) => { onSelectZone(zoneId); onDepth("advanced"); }}
-              />
-            ) : null}
           </div>
         </div>
 
@@ -403,10 +396,12 @@ export function MapFlowScreen({
 
       {depth === "advanced" ? (
         <div className="flow__bottom">
-          <section className="flow-card" aria-label="Схема шаблона">
-            <h2>Схема шаблона</h2>
-            <TemplateNodePreview design={design} selectedId={selected?.id ?? null} onSelect={onSelectZone} onClear={() => onSelectZone(null)} />
-          </section>
+          <FlowTemplateSchema
+            design={design}
+            selectedZoneId={selected?.id ?? null}
+            onSelectZone={onSelectZone}
+            onUpdateDesign={onUpdateDesign}
+          />
           <section className="flow-card" aria-label="Инспектор зоны">
             <div className="flow__section-head">
               <h2>Инспектор зоны</h2>

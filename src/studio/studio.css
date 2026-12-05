@@ -723,8 +723,9 @@
 
 .flow__bottom {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 380px);
   gap: 16px;
+  align-items: start;
 }
 
 .flow__features {
