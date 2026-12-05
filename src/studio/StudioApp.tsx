@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type JSX } from "react";
-import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
+import { HelpIcon } from "@/components/ui/form-controls";
 import { TooltipProvider } from "@/components/ui/radix";
+import { applyFullscreen } from "@/studio/fullscreen";
+import { MapFlowScreen, type FlowDepth } from "@/studio/MapFlowScreen";
 import { StudioErrorBoundary } from "@/studio/StudioErrorBoundary";
 import { createDefaultDesign, designToTemplate, parseDesignOrTemplateFileResult, type TemplateDesign } from "@/design";
 import { serializeTemplate } from "@/generator";
@@ -29,7 +31,6 @@ import {
 import { templateDigest } from "@/studio/templateCanonical";
 import { ACCESS_DENIED_MESSAGE, RESTART_GAME_MESSAGE, isAccessDeniedMessage } from "@/studio/messages";
 import { isOfficialTemplateFileName } from "@/studio/officialTemplateNames";
-import { QuickStartScreen } from "@/studio/QuickStartScreen";
 import { type QuickStartDraft } from "@/studio/quickStart";
 import { applyNodeCount, draftFromDesign, patchDesignWithDraft } from "@/studio/quickStartSync";
 import { automaticNodeCount, layoutIsSimple, nodeVictory } from "@/studio/nodeLayout";
@@ -39,7 +40,6 @@ import { STUDIO_VERSION } from "@/studio/version";
 import { fileNameOf, joinPath, normalizeRmgSavePath, previewPathFor, resolveOldenEraInstall, templateFileName, templatesDirFromGameFolder } from "@/studio/steamPaths";
 
 type View = "editor" | "library" | "compare" | "settings";
-type EditorMode = "quick" | "full";
 
 interface PendingSave {
   directory: string;
@@ -80,7 +80,9 @@ export function createStudioDesign(): TemplateDesign {
 function StudioSession(): JSX.Element {
   const host = useMemo(() => createStudioHost(), []);
   const [view, setView] = useState<View>("editor");
-  const [editorMode, setEditorMode] = useState<EditorMode>("quick");
+  const [flow, setFlow] = useState<FlowDepth>("start");
+  const [selectedZoneId, setSelectedZoneId] = useState<string | null>(null);
+  const [fullscreen, setFullscreen] = useState(false);
   const [design, setDesign] = useState<TemplateDesign>(() => createStudioDesign());
   const [pickingFormat, setPickingFormat] = useState(true);
   const wizardMemory = useRef<{ playersAside: number | null; alliancesAside: boolean | null; heroesAside: QuickStartDraft["heroesAside"] }>({
@@ -116,6 +118,26 @@ function StudioSession(): JSX.Element {
     alliancesAside: wizardMemory.current.alliancesAside,
     heroesAside: wizardMemory.current.heroesAside
   }), [derived.draft, pickingFormat]);
+
+  useEffect(() => {
+    if (!host.nativeDialogs) return;
+    setFullscreen(true);
+    void applyFullscreen(true, true);
+  }, [host.nativeDialogs]);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "F11") return;
+      event.preventDefault();
+      setFullscreen((current) => {
+        const next = !current;
+        void applyFullscreen(next, host.nativeDialogs).catch(() => setFullscreen(current));
+        return next;
+      });
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [host.nativeDialogs]);
 
   const indexRef = useRef(index);
   indexRef.current = index;
@@ -361,8 +383,9 @@ function StudioSession(): JSX.Element {
     });
   }
 
-  function acceptEditorDesign(next: TemplateDesign): void {
-    setDesign((current) => current === next ? current : next);
+  function onUpdateDesign(recipe: (design: TemplateDesign) => TemplateDesign): void {
+    setError(null);
+    setDesign((current) => recipe(current));
   }
 
   async function saveDesignFile(current: TemplateDesign): Promise<void> {
@@ -370,8 +393,8 @@ function StudioSession(): JSX.Element {
     setError(null);
     try {
       if (pickingFormat || !draftFromDesign(current).draft.format) {
-        setError("Выберите формат карты.");
-        setEditorMode("quick");
+        setError("Выберите тип игры.");
+        setFlow("start");
         return;
       }
       const generatorName = current.templateName.trim() || "Новый шаблон";
@@ -396,7 +419,8 @@ function StudioSession(): JSX.Element {
     resetWizardMemory();
     setDesign(parsed.design);
     setPickingFormat(false);
-    setEditorMode("quick");
+    setSelectedZoneId(null);
+    setFlow("minimal");
     setView("editor");
   }
 
@@ -475,6 +499,21 @@ function StudioSession(): JSX.Element {
         <Button type="button" variant={view === "editor" ? "gold" : "ghost"} onClick={() => setView("editor")}>Редактор карт</Button>
         <Button type="button" variant={view === "library" || view === "compare" ? "gold" : "ghost"} onClick={() => setView("library")}>Библиотека</Button>
         <Button type="button" variant={view === "settings" ? "gold" : "ghost"} onClick={() => setView("settings")}>Настройки</Button>
+        <span className="rmg__footer-action studio-app__fullscreen">
+          <Button
+            type="button"
+            variant="ghost"
+            aria-pressed={fullscreen}
+            onClick={() => {
+              const next = !fullscreen;
+              setFullscreen(next);
+              void applyFullscreen(next, host.nativeDialogs).catch(() => setFullscreen(!next));
+            }}
+          >
+            {fullscreen ? "Обычное окно" : "Во весь экран"}
+          </Button>
+          <HelpIcon tooltip="Окно программы открывается на весь экран. F11 или эта кнопка возвращают обычный размер, чтобы из полноэкранного режима можно было выйти." />
+        </span>
       </nav>
       {banner ? (
         <p className="studio-app__banner" role="status">
@@ -484,36 +523,27 @@ function StudioSession(): JSX.Element {
       ) : null}
       {view === "editor" ? (
         <div className="studio-editor">
-          <div className="studio-mode" role="group" aria-label="Режим редактора">
-            <Button type="button" variant={editorMode === "quick" ? "gold" : "ghost"} aria-pressed={editorMode === "quick"} onClick={() => setEditorMode("quick")}>Быстрый старт</Button>
-            <Button type="button" variant={editorMode === "full" ? "gold" : "ghost"} aria-pressed={editorMode === "full"} onClick={() => setEditorMode("full")}>Полный редактор</Button>
-          </div>
-          {editorMode === "quick" ? (
-            <QuickStartScreen
-              design={design}
-              draft={draft}
-              mixed={derived.mixed}
-              busy={busy}
-              error={error}
-              onChange={onWizardChange}
-              onCancel={() => {
+          <MapFlowScreen
+            design={design}
+            draft={draft}
+            mixed={derived.mixed}
+            busy={busy}
+            error={error}
+            depth={flow}
+            selectedZoneId={selectedZoneId}
+            onDepth={(depth) => {
+              if (depth !== "advanced") setSelectedZoneId(null);
+              if (depth === "start") {
                 resetWizardMemory();
-                setDesign(createStudioDesign());
                 setPickingFormat(true);
-                setError(null);
-              }}
-              onContinue={() => void saveDesignFile(design)}
-              onEdit={() => setEditorMode("full")}
-            />
-          ) : (
-            <StudioErrorBoundary onRestart={() => setEditorMode("quick")}>
-              <AppShell
-                design={design}
-                onDesignChange={acceptEditorDesign}
-                onSaveDesign={(current) => { void saveDesignFile(current); }}
-              />
-            </StudioErrorBoundary>
-          )}
+              }
+              setFlow(depth);
+            }}
+            onSelectZone={setSelectedZoneId}
+            onChange={onWizardChange}
+            onUpdateDesign={onUpdateDesign}
+            onSave={() => void saveDesignFile(design)}
+          />
         </div>
       ) : null}
       {view === "library" ? (

@@ -26,7 +26,7 @@ import {
   type QuickStartVictory
 } from "@/studio/quickStart";
 
-export const MIXED_CONTROL_LABEL = "Настроено в полном редакторе";
+export const MIXED_CONTROL_LABEL = "Своя схема не пересобирается";
 
 export interface QuickStartMixed {
   format: boolean;
