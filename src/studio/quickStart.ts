@@ -3,7 +3,7 @@ import { templateToDesign, type TemplateDesign } from "@/design";
 import { normalizeSimpleSettings, type SimpleSettings } from "@/design/simpleSettings";
 import { generateTemplate } from "@/generator";
 import { createDefaultSettings } from "@/settings";
-import { checkTournamentRules } from "@/tournament";
+import { checkTournamentRules, withStudioTournamentSchedule } from "@/tournament";
 import type { MapTopology, TournamentRules } from "@/types";
 import { TOURNAMENT_PLAYERS_MESSAGE } from "@/studio/messages";
 import { designHeroCountMin } from "@/studio/heroSlots";
@@ -346,7 +346,7 @@ export function buildQuickStartDesign(draft: QuickStartDraft, neutralOverride?: 
       break;
     case "tournament":
       settings.gameEndConditions.victoryCondition = "win_condition_6";
-      settings.tournamentRules = { ...draft.tournament, enabled: true };
+      settings.tournamentRules = { ...withStudioTournamentSchedule(draft.tournament), enabled: true };
       settings.playerCount = 2;
       break;
   }

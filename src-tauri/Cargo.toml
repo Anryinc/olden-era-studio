@@ -1,6 +1,6 @@
 [package]
 name = "olden-era-studio"
-version = "0.1.8"
+version = "0.1.9"
 description = "Olden Era Studio"
 authors = ["Anryinc"]
 edition = "2021"

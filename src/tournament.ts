@@ -114,6 +114,24 @@ export function intervalSchedule(firstTournamentDay: number, interval: number, p
   return { announceDays, daysToBattle, battleDays };
 }
 
+/**
+ * Keep the first round's announcement day. Every later round is announced on the day
+ * after the previous battle, and its battle day stays put when that still leaves at least one day.
+ */
+export function withSequentialAnnounceDays(rounds: TournamentRound[]): TournamentRound[] {
+  const next = rounds.map((round) => ({ ...round }));
+  for (let index = 1; index < next.length; index++) {
+    const previous = next[index - 1]!;
+    const round = next[index]!;
+    const previousBattle = previous.announceDay + previous.daysToBattle;
+    const battle = round.announceDay + round.daysToBattle;
+    const announceDay = clampInt(previousBattle + 1, TOURNAMENT_LIMITS.announceDay.min, TOURNAMENT_LIMITS.announceDay.max);
+    round.announceDay = announceDay;
+    round.daysToBattle = clampInt(Math.max(TOURNAMENT_LIMITS.daysToBattle.min, battle - announceDay), TOURNAMENT_LIMITS.daysToBattle.min, TOURNAMENT_LIMITS.daysToBattle.max);
+  }
+  return next;
+}
+
 /** Rounds normalized to exactly 2 * pointsToWin - 1 entries; missing rounds continue the last spacing. */
 export function normalizeTournamentRounds(rounds: TournamentRound[] | undefined, pointsToWin: number, fallback?: TournamentSchedule): TournamentRound[] {
   const roundCount = tournamentRoundCount(pointsToWin);
@@ -146,6 +164,15 @@ export function normalizeTournamentRounds(rounds: TournamentRound[] | undefined,
     });
   }
   return result;
+}
+
+/** Studio schedule: keep round 1, then announce each later round the day after the previous battle. */
+export function withStudioTournamentSchedule(rules: TournamentRules): TournamentRules {
+  if ((rules.scheduleMode ?? "interval") !== "rounds") return { ...rules };
+  const rounds = withSequentialAnnounceDays(
+    normalizeTournamentRounds(rules.rounds, rules.pointsToWin, intervalSchedule(rules.firstTournamentDay, rules.interval, rules.pointsToWin))
+  );
+  return { ...rules, scheduleMode: "rounds", rounds };
 }
 
 export function resolveTournamentSchedule(rules: TournamentRules): TournamentSchedule {

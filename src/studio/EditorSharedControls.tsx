@@ -16,7 +16,7 @@ const FORMATS: Array<{ value: QuickStartFormat; title: string }> = [
   { value: "tournament", title: "Турнир" }
 ];
 
-export function MapSizePreview({ width, height }: { width: number; height: number }): JSX.Element {
+export function MapSizePreview({ width, height, label }: { width: number; height: number; label?: string }): JSX.Element {
   const max = 512;
   const boxWidth = Math.max(28, Math.round((width / max) * 168));
   const boxHeight = Math.max(28, Math.round((height / max) * 168));
@@ -25,7 +25,7 @@ export function MapSizePreview({ width, height }: { width: number; height: numbe
       <div className="map-size-preview__frame" aria-hidden="true">
         <div className="map-size-preview__rect" style={{ width: boxWidth, height: boxHeight }} />
       </div>
-      <p>{width} × {height}</p>
+      <p>{label ?? `${width} × ${height}`}</p>
     </div>
   );
 }
