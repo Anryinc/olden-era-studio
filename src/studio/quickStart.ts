@@ -6,6 +6,7 @@ import { createDefaultSettings } from "@/settings";
 import { checkTournamentRules } from "@/tournament";
 import type { MapTopology, TournamentRules } from "@/types";
 import { TOURNAMENT_PLAYERS_MESSAGE } from "@/studio/messages";
+import { designHeroCountMin } from "@/studio/heroSlots";
 
 export type QuickStartGameMode = "Classic" | "SingleHero";
 export type QuickStartRichness = "veryPoor" | "poor" | "normal" | "rich" | "veryRich";
@@ -37,7 +38,7 @@ export interface QuickStartDraft {
   victory: QuickStartVictory;
   /** Days a city must be held. Used by Capital Hold and City Hold. */
   holdDays: number;
-  /** Values written to gameRules. The editor's initial cap is min + increment. */
+  /** Real hero slots at the start, counting the player's starting castles. */
   heroCountMin: number;
   heroCountMax: number;
   heroCountIncrement: number;
@@ -227,8 +228,8 @@ export function quickStartErrors(draft: QuickStartDraft): string[] {
     errors.push("Пределы героев должны быть целыми числами.");
   } else if (draft.heroCountMin < 1 || draft.heroCountMax < 1 || draft.heroCountIncrement < 0) {
     errors.push("Стартовое и максимальное число героев не меньше 1, шаг не отрицательный.");
-  } else if (draft.heroCountMin + draft.heroCountIncrement > draft.heroCountMax) {
-    errors.push("Такие пределы героев не помещаются в генератор: стартовое число плюс шаг больше максимума. Для одного героя укажите 1, 1 и шаг 0.");
+  } else if (draft.heroCountMin > draft.heroCountMax) {
+    errors.push("Стартовых слотов героев не может быть больше потолка. Для одного героя укажите 1, 1 и шаг 0.");
   }
   if (draft.victory === "tournament" && draft.playerCount === 2) {
     errors.push(...checkTournamentRules({ ...draft.tournament, enabled: true }, 2).errors);
@@ -303,12 +304,12 @@ export function buildQuickStartDesign(draft: QuickStartDraft, neutralOverride?: 
   settings.minNeutralZonesBetweenPlayers = draft.symmetry === "symmetric" || draft.victory === "tournament" ? 1 : 0;
   settings.heroHireBan = draft.gameMode === "SingleHero" ? true : draft.heroHireBan;
   settings.heroSettings = {
-    heroCountMin: draft.heroCountMin + draft.heroCountIncrement,
-    heroCountMax: draft.heroCountMax,
+    heroCountMin: designHeroCountMin(draft.heroCountMin, draft.startingCastles, draft.heroCountIncrement),
+    heroCountMax: Math.max(draft.heroCountMax, draft.heroCountMin, designHeroCountMin(draft.heroCountMin, draft.startingCastles, draft.heroCountIncrement)),
     heroCountIncrement: draft.heroCountIncrement
   };
   settings.zoneCfg.neutralZoneCount = neutralOverride ?? neutralZoneCount(draft, topology);
-  settings.zoneCfg.playerZoneCastles = 1;
+  settings.zoneCfg.playerZoneCastles = draft.startingCastles;
   settings.zoneCfg.neutralZoneCastles = draft.richness === "veryPoor" ? 0 : 1;
   settings.seed = draft.seed ?? Math.floor(Math.random() * 2_147_483_647);
   settings.gameEndConditions.victoryCondition = "win_condition_1";

@@ -73,7 +73,7 @@ describe("quick start tournament", () => {
     const design = buildQuickStartDesign(draft);
     expect(design.templateDescription).toContain("Союзы: 1+2 против 3+4.");
     const template = designToTemplate(design);
-    expect(template.gameRules?.heroCountMin).toBe(3);
+    expect(template.gameRules?.heroCountMin).toBe(2);
     expect(template.gameRules?.heroCountMax).toBe(8);
     expect(template.gameRules?.heroCountIncrement).toBe(1);
     expect(template.sizeX).toBe(draft.mapSize);

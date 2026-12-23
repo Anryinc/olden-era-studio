@@ -62,7 +62,7 @@ export function draftWithHeroLimits(draft: QuickStartDraft, start: number, max: 
     if (safeStart !== draft.heroCountMin) safeMax = safeStart;
     else safeStart = safeMax;
   }
-  const step = Math.max(0, Math.min(increment, safeMax - safeStart));
+  const step = Math.max(0, Math.min(4, increment));
   const single = safeStart === 1 && safeMax === 1 && step === 0 && draft.victory !== "tournament";
   if (single) {
     const victory = SINGLE_HERO_VICTORIES.includes(draft.victory) ? draft.victory : "classic";

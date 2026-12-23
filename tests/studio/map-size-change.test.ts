@@ -43,6 +43,18 @@ describe("map size changes", () => {
     }
   });
 
+  it("keeps a custom 16-step side in the draft so the next slider value can replace it", () => {
+    let design = enter("classic");
+    design = apply(design, { ...draftFromDesign(design).draft, mapSize: 192 });
+    const draft = draftFromDesign(design).draft;
+    expect(design.mapWidth).toBe(192);
+    expect(draft.mapSize).toBe(192);
+    expect(draftFromDesign(design).mixed.mapSize).toBe(true);
+    design = apply(design, { ...draft, mapSize: 128 });
+    expect(design.mapWidth).toBe(128);
+    expect(design.mapHeight).toBe(128);
+  });
+
   it("rebuilds a tournament with a rich center and keeps a manual zone count", () => {
     let design = enter("tournament");
     design = apply(design, { ...draftFromDesign(design).draft, richCenter: true });
