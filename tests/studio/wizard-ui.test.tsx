@@ -39,11 +39,15 @@ describe("map flow", () => {
     expect(screen.getByText("Зон: 12")).toBeTruthy();
     expect(screen.getByRole("group", { name: "Размер карты" })).toBeTruthy();
     expect(screen.queryByRole("slider", { name: "Свой размер" })).toBeNull();
+    expect(screen.getByLabelText("Размер карты 160 на 160")).toBeTruthy();
+    expect(screen.getAllByText("XL").length).toBeGreaterThan(0);
+    expect(screen.queryByRole("complementary", { name: "Инспектор зоны" })).toBeNull();
     await user.click(screen.getByRole("checkbox", { name: "Свой размер" }));
     expect(screen.getByRole("slider", { name: "Свой размер" })).toBeTruthy();
     expect(screen.getByLabelText("Размер карты 160 на 160")).toBeTruthy();
+    expect(screen.getByText("160 × 160")).toBeTruthy();
 
-    await user.click(screen.getByRole("button", { name: /Нейтралы и баланс/ }));
+    await user.click(screen.getByRole("button", { name: /Нейтралы и баланс/, expanded: false }));
     await user.click(screen.getByRole("checkbox", { name: "Богатый центр" }));
     expect((screen.getByRole("checkbox", { name: "Богатый центр" }) as HTMLInputElement).checked).toBe(true);
     expect(screen.getByText("Зон: 12")).toBeTruthy();
@@ -53,13 +57,13 @@ describe("map flow", () => {
 
     await user.click(screen.getByRole("button", { name: "Удержание города" }));
     if (!screen.queryByRole("checkbox", { name: "Богатый центр" })) {
-      await user.click(screen.getByRole("button", { name: /Нейтралы и баланс/ }));
+      await user.click(screen.getByRole("button", { name: /Нейтралы и баланс/, expanded: false }));
     }
     expect(screen.getByRole("checkbox", { name: "Богатый центр" })).toHaveProperty("disabled", true);
     expect(screen.getByText(/не совмещается/)).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Удержание города" }));
 
-    await user.click(screen.getByRole("button", { name: /Замки/ }));
+    await user.click(screen.getByRole("button", { name: /Замки/, expanded: false }));
     expect(screen.getByRole("slider", { name: "Замков в нейтральных зонах" })).toBeTruthy();
     await user.click(screen.getByText("Дыры, артефакты и охрана проходов"));
     expect(screen.getByText("Количество артефактов")).toBeTruthy();
@@ -67,8 +71,11 @@ describe("map flow", () => {
     await user.click(screen.getByRole("button", { name: "Зона" }));
     expect(screen.getByText("Зон: 13")).toBeTruthy();
     expect((screen.getByRole("textbox", { name: "Имя зоны" }) as HTMLInputElement).value).toMatch(/^Neutral-/);
+    expect(screen.getByRole("complementary", { name: "Инспектор зоны" })).toBeTruthy();
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("complementary", { name: "Инспектор зоны" })).toBeNull();
     await user.click(screen.getByRole("button", { name: "Отменить последнее изменение схемы" }));
-    expect(screen.getAllByText("Выберите зону на схеме.").length).toBeGreaterThan(0);
+    expect(screen.queryByRole("complementary", { name: "Инспектор зоны" })).toBeNull();
     expect(screen.getByText("Зон: 12")).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Зона" }));
     expect(screen.getByRole("textbox", { name: "Имя зоны" })).toBeTruthy();
@@ -88,6 +95,7 @@ describe("map flow", () => {
     expect(screen.getByText("Очков до победы")).toBeTruthy();
     expect(screen.getByText("Армия сохраняется после турнирного боя")).toBeTruthy();
     expect(screen.getByRole("columnheader", { name: /Раунд/ })).toBeTruthy();
+    expect(screen.queryByRole("columnheader", { name: /День объявления/ })).toBeNull();
     expect(screen.queryByRole("alert")).toBeNull();
   }, 20000);
 
@@ -118,7 +126,7 @@ describe("map flow", () => {
     await user.click(screen.getByRole("button", { name: "Настройки" }));
     expect(await screen.findByText("Папка игры")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Проверить обновления" })).toBeTruthy();
-    expect(screen.getByText(/Текущая версия: 0\.1\.8/)).toBeTruthy();
+    expect(screen.getByText(/Текущая версия: 0\.1\.9/)).toBeTruthy();
     expect(document.querySelector(".settings .oe-help")).toBeTruthy();
 
     await user.click(screen.getByRole("button", { name: "Редактор шаблона" }));
@@ -181,6 +189,7 @@ describe("studio navigation", () => {
     expect(screen.getByLabelText("Schematic design board")).toBeTruthy();
     expect(screen.getByText("Зон: 12")).toBeTruthy();
     expect(screen.getByRole("columnheader", { name: /День боя/ })).toBeTruthy();
+    expect(screen.queryByRole("columnheader", { name: /День объявления/ })).toBeNull();
     expect(screen.queryByRole("alert")).toBeNull();
   }, 20000);
 });

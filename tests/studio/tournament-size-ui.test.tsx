@@ -88,7 +88,7 @@ describe("tournament map size", () => {
       expect(previewLabel()).toBe(`Размер карты ${size} на ${size}`);
     }
 
-    await user.click(screen.getByRole("button", { name: /Нейтралы и баланс/ }));
+    await user.click(screen.getByRole("button", { name: /Нейтралы и баланс/, expanded: false }));
     await user.click(screen.getByRole("checkbox", { name: "Богатый центр" }));
     setCustomSize("192");
     expectNoCrash();

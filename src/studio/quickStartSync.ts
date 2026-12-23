@@ -2,6 +2,7 @@ import { setDesignPlayerCount, type TemplateDesign } from "@/design";
 import { normalizeSimpleSettings, type SimpleSettings } from "@/design/simpleSettings";
 import { automaticNodeCount, layoutIsSimple, nodeVictory, reservedNodeCount } from "@/studio/nodeLayout";
 import { designHeroCountMin, startSlotsFromDesign } from "@/studio/heroSlots";
+import { withStudioTournamentSchedule } from "@/tournament";
 import {
   applyNeutralGrowth,
   applyStartingCastles,
@@ -246,7 +247,7 @@ function applyVictory(design: TemplateDesign, draft: QuickStartDraft): TemplateD
       break;
     case "tournament":
       next.gameEndConditions.victoryCondition = "win_condition_6";
-      next.tournamentRules = { ...draft.tournament, enabled: true };
+      next.tournamentRules = { ...withStudioTournamentSchedule(draft.tournament), enabled: true };
       break;
     case "classic":
       break;

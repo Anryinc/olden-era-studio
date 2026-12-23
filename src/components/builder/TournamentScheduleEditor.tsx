@@ -2,10 +2,9 @@ import type { JSX } from "react";
 import type { TournamentRound, TournamentRules } from "@/types";
 import {
   checkTournamentRules,
-  intervalSchedule,
-  normalizeTournamentRounds,
   resolveTournamentSchedule,
   scheduleToRounds,
+  withStudioTournamentSchedule,
   TOURNAMENT_LIMITS,
   TOURNAMENT_PRESETS,
   TOURNAMENT_TESTED_LIMITS
@@ -34,13 +33,13 @@ export function TournamentScheduleEditor({
   const schedule = resolveTournamentSchedule(rules);
   const check = checkTournamentRules(rules, playerCount);
   const rounds = mode === "rounds"
-    ? normalizeTournamentRounds(rules.rounds, rules.pointsToWin, intervalSchedule(rules.firstTournamentDay, rules.interval, rules.pointsToWin))
+    ? withStudioTournamentSchedule({ ...rules, scheduleMode: "rounds" }).rounds ?? []
     : scheduleToRounds(schedule);
 
   function update(patch: Partial<TournamentRules>): void {
     const next = { ...rules, ...patch };
     if (next.scheduleMode === "rounds") {
-      next.rounds = normalizeTournamentRounds(next.rounds, next.pointsToWin, intervalSchedule(next.firstTournamentDay, next.interval, next.pointsToWin));
+      next.rounds = withStudioTournamentSchedule(next).rounds;
     }
     onChange(next);
   }
@@ -57,7 +56,6 @@ export function TournamentScheduleEditor({
   function updateRound(index: number, patch: Partial<TournamentRound> & { battleDay?: number }): void {
     const nextRounds = rounds.map((round) => ({ ...round }));
     const round = nextRounds[index]!;
-    if (patch.announceDay !== undefined) round.announceDay = patch.announceDay;
     if (patch.daysToBattle !== undefined) round.daysToBattle = patch.daysToBattle;
     if (patch.battleDay !== undefined) round.daysToBattle = Math.max(TOURNAMENT_LIMITS.daysToBattle.min, patch.battleDay - round.announceDay);
     update({ scheduleMode: "rounds", rounds: nextRounds });
@@ -91,7 +89,7 @@ export function TournamentScheduleEditor({
             size="sm"
             variant="blue"
             title={preset.description}
-            onClick={() => onChange({ ...rules, pointsToWin: preset.pointsToWin, saveArmy: preset.saveArmy, scheduleMode: "rounds", rounds: preset.rounds.map((round) => ({ ...round })) })}
+            onClick={() => onChange(withStudioTournamentSchedule({ ...rules, pointsToWin: preset.pointsToWin, saveArmy: preset.saveArmy, scheduleMode: "rounds", rounds: preset.rounds.map((round) => ({ ...round })) }))}
           >
             {preset.label}
           </Button>
@@ -125,8 +123,7 @@ export function TournamentScheduleEditor({
         <thead>
           <tr>
             <th><span className="rmg__label">Раунд <HelpIcon tooltip="Номер боя в серии. Всего раундов 2 × очки до победы − 1. Это не число игроков." /></span></th>
-            <th><span className="rmg__label">День объявления <HelpIcon tooltip="День, когда игра объявляет следующий бой. В файле это tournamentAnnounceDays[i]." /></span></th>
-            <th><span className="rmg__label">Дней до боя <HelpIcon tooltip="Сколько дней после объявления длится подготовка. В файле это tournamentDays[i]." /></span></th>
+            <th><span className="rmg__label">Дней до боя <HelpIcon tooltip="Сколько дней после объявления длится подготовка. В файле это tournamentDays[i]. Первый раунд объявляется в свой стартовый день, каждый следующий — на следующий день после предыдущего боя." /></span></th>
             <th><span className="rmg__label">День боя <HelpIcon tooltip="День самого боя: день объявления плюс дни до боя." /></span></th>
           </tr>
         </thead>
@@ -134,9 +131,6 @@ export function TournamentScheduleEditor({
           {rounds.map((round, index) => (
             <tr key={index}>
               <td>{index + 1}</td>
-              <td>
-                <Input type="number" aria-label={`Раунд ${index + 1}: день объявления`} min={TOURNAMENT_LIMITS.announceDay.min} max={TOURNAMENT_LIMITS.announceDay.max} disabled={mode !== "rounds"} value={round.announceDay} onChange={(event) => updateRound(index, { announceDay: Number(event.currentTarget.value) })} />
-              </td>
               <td>
                 <Input type="number" aria-label={`Раунд ${index + 1}: дней до боя`} min={TOURNAMENT_LIMITS.daysToBattle.min} max={TOURNAMENT_LIMITS.daysToBattle.max} disabled={mode !== "rounds"} value={round.daysToBattle} onChange={(event) => updateRound(index, { daysToBattle: Number(event.currentTarget.value) })} />
               </td>

@@ -2,9 +2,18 @@
   min-height: 100vh;
 }
 
+.studio-app:has(.studio-editor) {
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
 .studio-editor {
   display: grid;
   gap: 8px;
+  flex: 1;
+  min-height: 0;
 }
 
 .studio-mode {
@@ -1000,14 +1009,194 @@
 }
 
 .forge {
+  position: relative;
   display: grid;
-  grid-template-columns: 280px minmax(420px, 1fr) 280px;
+  grid-template-columns: minmax(520px, 560px) minmax(360px, 1fr);
   gap: 10px;
-  min-height: calc(100vh - 64px);
+  min-height: 0;
+  height: 100%;
   padding: 10px;
   background:
     radial-gradient(900px 280px at 50% 0%, rgba(196, 146, 58, 0.08), transparent 70%),
     #090a0d;
+}
+
+.forge__blocks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  align-items: start;
+}
+
+.forge__block {
+  position: relative;
+  min-width: 0;
+}
+
+.forge__block--wide {
+  grid-column: 1 / -1;
+}
+
+.forge__block--dragging {
+  opacity: 0.55;
+}
+
+.forge__grip {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  z-index: 2;
+  width: 18px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid rgba(196, 154, 74, 0.45);
+  border-radius: 4px;
+  background:
+    repeating-linear-gradient(180deg, #f0d48a 0 2px, transparent 2px 5px);
+  cursor: grab;
+}
+
+.forge .forge__grip,
+.forge .forge__grip:hover {
+  cursor: grab;
+}
+
+.forge .forge__grip:active {
+  cursor: grabbing;
+}
+
+.forge .design-board {
+  cursor: pointer;
+}
+
+.forge input[type="range"],
+.forge input[type="checkbox"],
+.forge input[type="number"] {
+  cursor: pointer;
+}
+
+.forge__accordion-head {
+  flex-wrap: wrap;
+}
+
+.forge__accordion-head strong {
+  min-width: 0;
+}
+
+.forge__accordion-meta {
+  min-width: 0;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.forge .oe-button--ghost {
+  border-color: rgba(196, 154, 74, 0.55);
+  background: #16181f;
+  color: #f0d48a;
+}
+
+.forge .oe-button--ghost:hover {
+  border-color: #f0d48a;
+  background: rgba(240, 212, 138, 0.14);
+}
+
+.forge__sizes .oe-button,
+.forge__accordion-body > .oe-button {
+  white-space: normal;
+  max-width: 100%;
+  height: auto;
+  min-height: 32px;
+}
+
+.forge__accordion-body > .oe-button {
+  width: 100%;
+}
+
+.map-size-preview__frame {
+  overflow: hidden;
+}
+
+.map-size-preview__rect {
+  max-width: 100%;
+  max-height: 100%;
+  box-sizing: border-box;
+}
+
+.forge__accordion-head {
+  padding-left: 30px;
+}
+
+.forge__accordion-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.forge__chevron {
+  color: #f0d48a;
+  font-size: 14px;
+}
+
+.forge__right {
+  position: absolute;
+  top: 124px;
+  right: 18px;
+  z-index: 5;
+  width: min(300px, calc(100% - 600px));
+  max-height: calc(100vh - 200px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+.forge button,
+.forge select,
+.forge summary,
+.forge__accordion-head,
+.forge__tabs button,
+.forge__sizes button {
+  cursor: pointer;
+}
+
+.forge button:hover,
+.forge select:hover,
+.forge summary:hover,
+.forge__accordion-head:hover {
+  border-color: rgba(240, 212, 138, 0.8);
+  filter: brightness(1.08);
+}
+
+.forge button:focus-visible,
+.forge select:focus-visible,
+.forge input:focus-visible,
+.forge summary:focus-visible {
+  outline: 2px solid #f0d48a;
+  outline-offset: 2px;
+}
+
+.forge__accordion,
+.forge__right,
+.forge .tournament-editor,
+.forge .tournament-editor__table,
+.forge .oe-value-slider,
+.forge input,
+.forge select {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.forge .tournament-editor__table {
+  width: 100%;
+  table-layout: fixed;
+}
+
+.forge .tournament-editor__table input {
+  width: 100%;
+}
+
+.forge__inspector-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: start;
 }
 
 .forge__modes .oe-button {
@@ -1034,7 +1223,16 @@
   flex-direction: column;
   gap: 8px;
   overflow: auto;
+  overflow-x: hidden;
   max-height: calc(100vh - 80px);
+}
+
+.forge__left {
+  max-height: 100%;
+}
+
+.forge__right {
+  max-height: calc(100% - 136px);
 }
 
 .forge__modes,
@@ -1060,7 +1258,7 @@
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  padding: 10px 12px;
+  padding: 10px 12px 10px 30px;
   background: linear-gradient(180deg, #1a1c24, #14161c);
   color: #f0d48a;
   border: 0;

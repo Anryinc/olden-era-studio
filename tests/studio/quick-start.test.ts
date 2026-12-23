@@ -48,8 +48,8 @@ describe("quick start tournament", () => {
     expect(design.playerCount).toBe(2);
     expect(template.displayWinCondition).toBe("win_condition_6");
     expect(rules?.tournament).toBe(true);
-    expect(rules?.tournamentAnnounceDays).toEqual([5, 12, 19]);
-    expect(rules?.tournamentDays).toEqual([4, 4, 4]);
+    expect(rules?.tournamentAnnounceDays).toEqual([5, 10, 17]);
+    expect(rules?.tournamentDays).toEqual([4, 6, 6]);
     expect(rules?.tournamentAnnounceDays?.map((day, index) => day + (rules.tournamentDays?.[index] ?? 0))).toEqual([9, 16, 23]);
     const spawns = new Set(
       template.variants?.[0]?.zones

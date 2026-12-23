@@ -1,9 +1,10 @@
-import { useState, type JSX, type ReactNode } from "react";
+import { useEffect, useState, type DragEvent, type JSX, type KeyboardEvent, type ReactNode } from "react";
 import { TournamentScheduleEditor } from "@/components/builder/TournamentScheduleEditor";
 import { Button } from "@/components/ui/button";
 import { HelpIcon, Input, SteppedValueSlider } from "@/components/ui/form-controls";
 import type { DesignZone, TemplateDesign } from "@/design";
 import { normalizeSimpleSettings, setZoneCastleCount, SIMPLE_SETTINGS_LIMITS, type SimpleSettings } from "@/design/simpleSettings";
+import { loadBlockOrder, moveBlock, saveBlockOrder, shiftBlock, type BlockId } from "@/studio/blockOrder";
 import { GrailControl, MapSizePreview, NeutralGrowthControl, RichCenterControl, StartingCastleControl } from "@/studio/EditorSharedControls";
 import { FlowTemplateSchema } from "@/studio/FlowTemplateSchema";
 import { heroSlotHint } from "@/studio/heroSlots";
@@ -90,10 +91,28 @@ export function StudioEditor({
   const preset = QUICK_START_MAP_SIZES.some((size) => size.value === design.mapWidth && design.mapWidth === design.mapHeight);
   const [customSize, setCustomSize] = useState(!preset);
   const [open, setOpen] = useState<Record<string, boolean>>({ map: true, heroes: true, castles: false, neutrals: false, victory: true });
+  const [blockOrder, setBlockOrder] = useState<BlockId[]>(() => loadBlockOrder());
+  const [dragging, setDragging] = useState<BlockId | null>(null);
   const [tab, setTab] = useState<InspectorTab>("general");
   const [zoom, setZoom] = useState(100);
   const [modal, setModal] = useState<"bans" | "objects" | null>(null);
   const validation = error ?? (design.zones.length < 2 ? "На схеме меньше двух зон." : null);
+  const presetTick = QUICK_START_MAP_SIZES.find((size) => size.value === design.mapWidth)?.tick;
+  const showCustomSize = customSize || !preset;
+
+  useEffect(() => {
+    if (!selectedZoneId) return undefined;
+    function onKey(event: globalThis.KeyboardEvent): void {
+      if (event.key === "Escape") onSelectZone(null);
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [selectedZoneId, onSelectZone]);
+
+  function reorder(next: BlockId[]): void {
+    setBlockOrder(next);
+    saveBlockOrder(next);
+  }
 
   function patch(partial: Partial<QuickStartDraft>): void {
     onChange({ ...draft, ...partial, pickingFormat: false });
@@ -132,14 +151,53 @@ export function StudioEditor({
   const heroBadge = kind === "tournament" ? "турнир" : `Старт ${draft.heroCountMin} · +${draft.heroCountIncrement} · макс ${draft.heroCountMax}`;
 
   return (
-    <section className="forge">
+    <section className={selected ? "forge forge--inspecting" : "forge"}>
       <aside className="forge__left">
         <div className="forge__modes" role="group" aria-label="Тип игры">
           <Button type="button" variant={kind === "classic" ? "gold" : "ghost"} aria-pressed={kind === "classic"} onClick={() => choose("classic")}>Классика</Button>
           <Button type="button" variant={kind === "tournament" ? "gold" : "ghost"} aria-pressed={kind === "tournament"} onClick={() => choose("tournament")}>Турнир (1 на 1)</Button>
         </div>
 
-        <Accordion icon="🗺" title="Карта и размер" badge={`${draft.playerCount} игрока · ${sizeBadge}`} open={open.map} onToggle={() => setOpen((current) => ({ ...current, map: !current.map }))}>
+        <div className="forge__blocks">
+        {blockOrder.map((blockId) => (
+        <div
+          key={blockId}
+          className={`${dragging === blockId ? "forge__block forge__block--dragging" : "forge__block"}${blockId === "victory" && kind === "tournament" ? " forge__block--wide" : ""}`}
+          data-block={blockId}
+          onDragOver={(event) => event.preventDefault()}
+          onDrop={(event) => {
+            event.preventDefault();
+            const from = (event.dataTransfer.getData("text/plain") || dragging) as BlockId;
+            if (from) reorder(moveBlock(blockOrder, from, blockId));
+            setDragging(null);
+          }}
+        >
+        <button
+          type="button"
+          className="forge__grip"
+          draggable
+          aria-label={`Переместить блок ${blockTitle(blockId)}`}
+          title="Перетащите, чтобы изменить порядок блоков"
+          onDragStart={(event: DragEvent<HTMLButtonElement>) => {
+            event.dataTransfer.setData("text/plain", blockId);
+            event.dataTransfer.effectAllowed = "move";
+            setDragging(blockId);
+          }}
+          onDragEnd={() => setDragging(null)}
+          onKeyDown={(event: KeyboardEvent<HTMLButtonElement>) => {
+            if (event.key === "ArrowUp" || event.key === "ArrowLeft") {
+              event.preventDefault();
+              reorder(shiftBlock(blockOrder, blockId, -1));
+            }
+            if (event.key === "ArrowDown" || event.key === "ArrowRight") {
+              event.preventDefault();
+              reorder(shiftBlock(blockOrder, blockId, 1));
+            }
+          }}
+        >
+          <span aria-hidden="true" />
+        </button>
+        {blockId === "map" ? <Accordion icon="🗺" title="Карта и размер" badge={`${draft.playerCount} игрока · ${sizeBadge}`} open={open.map} onToggle={() => setOpen((current) => ({ ...current, map: !current.map }))}>
           {kind === "classic" ? (
             <label className="forge__field">
               <span>Игроки и союзы<HelpIcon tooltip="Сколько сторон на карте, от 2 до 8. Союзы записываются в описание шаблона." /></span>
@@ -165,12 +223,12 @@ export function StudioEditor({
             <span>Свой размер</span>
             <HelpIcon tooltip="Сторона от 96 до 512 с шагом 16. Число, которое не кратно 16, округляется до ближайшей отметки." />
           </label>
-          {customSize || !preset ? (
+          {showCustomSize ? (
             <div className="forge__field">
               <SteppedValueSlider min={96} max={512} step={16} value={Math.min(512, Math.max(96, design.mapWidth))} aria-label="Свой размер" defaultValue={128} badgeColor="gold" onChange={(event) => patch({ mapSize: legalMapSize(Number(event.currentTarget.value)) })} />
-              <MapSizePreview width={design.mapWidth} height={design.mapHeight} />
             </div>
           ) : null}
+          <MapSizePreview width={design.mapWidth} height={design.mapHeight} label={showCustomSize ? undefined : presetTick} />
           <div className="forge__field">
             <span>Симметрия карты<HelpIcon tooltip="Симметрия ставит старты по кругу. Без симметрии они чуть сдвинуты." /></span>
             <div className="forge__sizes" role="group" aria-label="Симметричность карты">
@@ -189,9 +247,8 @@ export function StudioEditor({
             <NoiseField label="Шум препятствий" help="JSON-массив border.obstaclesNoise: объекты с amp и freq." value={design.border.obstaclesNoise} onChange={(obstaclesNoise) => edit((next) => { next.border.obstaclesNoise = obstaclesNoise; })} />
             <NoiseField label="Шум воды" help="JSON-массив border.waterNoise: объекты с amp и freq." value={design.border.waterNoise} onChange={(waterNoise) => edit((next) => { next.border.waterNoise = waterNoise; })} />
           </details>
-        </Accordion>
-
-        <Accordion icon="🛡" title="Герои" badge={heroBadge} open={open.heroes} onToggle={() => setOpen((current) => ({ ...current, heroes: !current.heroes }))}>
+        </Accordion> : null}
+        {blockId === "heroes" ? <Accordion icon="🛡" title="Герои" badge={heroBadge} open={open.heroes} onToggle={() => setOpen((current) => ({ ...current, heroes: !current.heroes }))}>
           {kind === "tournament" ? <p className="forge__hint">Турнир не меняет пределы героев отдельно: остаются текущие слоты шаблона.</p> : null}
           {mixed.heroes ? <p className="forge__hint">{MIXED_CONTROL_LABEL}</p> : (
             <>
@@ -213,9 +270,8 @@ export function StudioEditor({
             <SliderField label="Опыт законов фракции" help="Множитель опыта законов, 25–200%." min={25} max={200} step={5} value={design.factionLawsExpPercent} onChange={(factionLawsExpPercent) => edit((next) => { next.factionLawsExpPercent = factionLawsExpPercent; })} />
             <SliderField label="Опыт астрологии" help="Множитель опыта астрологии, 25–200%." min={25} max={200} step={5} value={design.astrologyExpPercent} onChange={(astrologyExpPercent) => edit((next) => { next.astrologyExpPercent = astrologyExpPercent; })} />
           </details>
-        </Accordion>
-
-        <Accordion icon="🏰" title="Замки" badge={`Старт ${draft.startingCastles} · нейтр. ${castles.mixed ? "разные" : castles.value}`} open={open.castles} onToggle={() => setOpen((current) => ({ ...current, castles: !current.castles }))}>
+        </Accordion> : null}
+        {blockId === "castles" ? <Accordion icon="🏰" title="Замки" badge={`Старт ${draft.startingCastles} · нейтр. ${castles.mixed ? "разные" : castles.value}`} open={open.castles} onToggle={() => setOpen((current) => ({ ...current, castles: !current.castles }))}>
           <StartingCastleControl value={draft.startingCastles} mixed={false} onChange={(startingCastles) => patch({ startingCastles })} />
           <div className="forge__field">
             <span>Замков в нейтральных зонах<HelpIcon tooltip="Сколько городов стоит в каждой нейтральной зоне, кроме богатого центра." /></span>
@@ -236,9 +292,8 @@ export function StudioEditor({
               <HelpIcon tooltip="Вместо городов в нейтральных зонах ставятся руины." />
             </label>
           </details>
-        </Accordion>
-
-        <Accordion icon="⚖" title="Нейтралы и баланс" badge={`${draft.difficulty} · рост ${Math.round(draft.neutralGrowth * 100)}%`} open={open.neutrals} onToggle={() => setOpen((current) => ({ ...current, neutrals: !current.neutrals }))}>
+        </Accordion> : null}
+        {blockId === "neutrals" ? <Accordion icon="⚖" title="Нейтралы и баланс" badge={`${draft.difficulty} · рост ${Math.round(draft.neutralGrowth * 100)}%`} open={open.neutrals} onToggle={() => setOpen((current) => ({ ...current, neutrals: !current.neutrals }))}>
           <label className="forge__field">
             <span>Сложность охраны<HelpIcon tooltip="Сила охраны в зонах и на проходах." /></span>
             <select aria-label="Сложность охраны" value={draft.difficulty} onChange={(event) => patch({ difficulty: event.currentTarget.value as QuickStartDifficulty })}>
@@ -266,9 +321,8 @@ export function StudioEditor({
             <SliderField label="Сложность охраны между зонами" help="Сила охраны на проходах." min={SIMPLE_SETTINGS_LIMITS.connectionGuardPercent.min} max={SIMPLE_SETTINGS_LIMITS.connectionGuardPercent.max} step={SIMPLE_SETTINGS_LIMITS.connectionGuardPercent.step} value={simple.connectionGuardPercent} onChange={(value) => setSimple("connectionGuardPercent", value)} />
             <SliderField label="Количество зон" help="Сдвиг включает ручной подсчёт. Автоматически число следует за размером." min={reservedNodeCount(draft.playerCount, draft.victory) + (draft.richCenter ? 1 : 0)} max={32} step={1} value={design.zones.length} onChange={(nodeCount) => patch({ nodeCountMode: "manual", nodeCount })} />
           </details>
-        </Accordion>
-
-        <Accordion icon="♛" title="Победа и правила" badge={kind === "tournament" ? "Турнир" : victory === "classic" ? "Классика" : String(victory)} open={open.victory} onToggle={() => setOpen((current) => ({ ...current, victory: !current.victory }))}>
+        </Accordion> : null}
+        {blockId === "victory" ? <Accordion icon="♛" title="Победа и правила" badge={kind === "tournament" ? "Турнир" : victory === "classic" ? "Классика" : String(victory)} open={open.victory} onToggle={() => setOpen((current) => ({ ...current, victory: !current.victory }))}>
           {kind === "classic" ? (
             <div className="forge__sizes" role="group" aria-label="Условия победы">
               {VICTORIES.map((item) => (
@@ -287,7 +341,10 @@ export function StudioEditor({
             </label>
           ) : null}
           <Button type="button" variant="ghost" onClick={() => setModal("bans")}>Баны заклинаний, артефактов и JSON...</Button>
-        </Accordion>
+        </Accordion> : null}
+        </div>
+        ))}
+        </div>
       </aside>
 
       <div className="forge__center">
@@ -323,20 +380,25 @@ export function StudioEditor({
         </footer>
       </div>
 
-      <aside className="forge__right">
+      {selected ? (
+      <aside className="forge__right" aria-label="Инспектор зоны">
         <header className="forge__inspector-head">
-          <h2>{selected ? selected.name : "Инспектор зоны"}</h2>
-          <p>{selected ? "Выбранная зона на схеме" : "Нажмите зону на схеме шаблона."}</p>
+          <div>
+            <h2>{selected.name}</h2>
+            <p>Выбранная зона на схеме</p>
+          </div>
+          <Button type="button" size="sm" variant="ghost" aria-label="Закрыть инспектор зоны" onClick={() => onSelectZone(null)}>×</Button>
         </header>
         <div className="forge__tabs" role="tablist" aria-label="Инспектор зоны">
           <Button type="button" size="sm" variant={tab === "general" ? "gold" : "ghost"} role="tab" aria-selected={tab === "general"} onClick={() => setTab("general")}>Общее</Button>
           <Button type="button" size="sm" variant={tab === "guard" ? "gold" : "ghost"} role="tab" aria-selected={tab === "guard"} onClick={() => setTab("guard")}>Охрана</Button>
           <Button type="button" size="sm" variant={tab === "content" ? "gold" : "ghost"} role="tab" aria-selected={tab === "content"} onClick={() => setTab("content")}>Контент</Button>
         </div>
-        {selected ? <ZoneInspector zone={selected} tab={tab} onChange={updateZone} /> : <p className="forge__hint">Выберите зону на схеме.</p>}
+        <ZoneInspector zone={selected} tab={tab} onChange={updateZone} />
         <Button type="button" variant="ghost" onClick={() => setModal("objects")}>Обязательные объекты зоны...</Button>
         <Button type="button" variant="ghost" onClick={() => setModal("bans")}>Баны заклинаний, артефактов и JSON...</Button>
       </aside>
+      ) : null}
 
       {modal ? <EditorModal title={modal === "bans" ? "Баны и JSON" : "Обязательные объекты"} onClose={() => setModal(null)}>
         {modal === "bans" ? <BanEditor design={design} onUpdateDesign={onUpdateDesign} /> : <ObjectEditor zone={selected} onChange={updateZone} />}
@@ -345,12 +407,20 @@ export function StudioEditor({
   );
 }
 
+function blockTitle(id: BlockId): string {
+  if (id === "map") return "Карта и размер";
+  if (id === "heroes") return "Герои";
+  if (id === "castles") return "Замки";
+  if (id === "neutrals") return "Нейтралы и баланс";
+  return "Победа и правила";
+}
+
 function Accordion({ icon, title, badge, open, onToggle, children }: { icon: string; title: string; badge: string; open: boolean; onToggle(): void; children: ReactNode }): JSX.Element {
   return (
     <section className="forge__accordion">
       <button type="button" className="forge__accordion-head" aria-expanded={open} onClick={onToggle}>
         <strong><span aria-hidden="true">{icon}</span> {title}</strong>
-        <span>{badge}</span>
+        <span className="forge__accordion-meta"><span>{badge}</span><span className="forge__chevron" aria-hidden="true">{open ? "▾" : "▸"}</span></span>
       </button>
       {open ? <div className="forge__accordion-body">{children}</div> : null}
     </section>
