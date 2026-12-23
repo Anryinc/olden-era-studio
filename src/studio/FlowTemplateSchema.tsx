@@ -14,7 +14,6 @@ import {
   type TemplateDesign
 } from "@/design";
 import { zoneSuffixes } from "@/generator/math";
-import { t } from "@/i18n";
 import type { Point } from "@/types";
 
 interface SchemaSnapshot {
@@ -34,12 +33,16 @@ export function FlowTemplateSchema({
   design,
   selectedZoneId,
   onSelectZone,
-  onUpdateDesign
+  onUpdateDesign,
+  onAutoLayout,
+  onMirror
 }: {
   design: TemplateDesign;
   selectedZoneId: string | null;
   onSelectZone(zoneId: string | null): void;
   onUpdateDesign(recipe: (design: TemplateDesign) => TemplateDesign): void;
+  onAutoLayout?(): void;
+  onMirror?(): void;
 }): JSX.Element {
   const history = useRef<SchemaSnapshot[]>([]);
   const [canUndo, setCanUndo] = useState(false);
@@ -121,30 +124,33 @@ export function FlowTemplateSchema({
   return (
     <Card className="design-board-shell flow-schema">
       <CardHeader className="design-board-shell__header">
-        <CardTitle><Sparkles size={17} />{t("Template Layout")}</CardTitle>
-        <div className="board-widget-actions" aria-label={t("Design board actions")}>
+        <CardTitle><Sparkles size={17} />Схема шаблона</CardTitle>
+        <div className="board-widget-actions" aria-label="Действия схемы шаблона">
           <Button
             size="icon"
             variant="blue"
             disabled={!canUndo}
-            aria-label={t("Undo last design change")}
-            title={t("Undo last design change (Ctrl+Z)")}
+            aria-label="Отменить последнее изменение схемы"
+            title="Отменить последнее изменение схемы"
             onClick={undo}
           >
             <RotateCcw size={16} />
           </Button>
-          <Button variant="blue" disabled={zoneLimitReached} title={zoneLimitMessage ?? t("Spawn")} onClick={() => add("Spawn")}><Plus size={16} />{t("Spawn")}</Button>
-          <Button variant="gold" disabled={zoneLimitReached} title={zoneLimitMessage ?? t("Neutral")} onClick={() => add("Neutral")}><Plus size={16} />{t("Neutral")}</Button>
-          <Button variant="green" disabled={zoneLimitReached} title={zoneLimitMessage ?? t("Hub")} onClick={() => add("Hub")}><Plus size={16} />{t("Hub")}</Button>
+          <Button variant="gold" disabled={zoneLimitReached} title={zoneLimitMessage ?? "Добавить нейтральную зону"} onClick={() => add("Neutral")}><Plus size={16} />Зона</Button>
+          <Button variant="blue" disabled={zoneLimitReached} title={zoneLimitMessage ?? "Добавить стартовую зону"} onClick={() => add("Spawn")}><Plus size={16} />Старт</Button>
+          <Button variant="green" disabled={zoneLimitReached} title={zoneLimitMessage ?? "Добавить центр"} onClick={() => add("Hub")}><Plus size={16} />Хаб</Button>
           <Button
             variant="gold"
             aria-pressed={roadMode}
-            title={t("Toggle connection handles on the design board")}
+            title="Показать ручки связей на схеме и соединить зоны"
             onClick={() => setRoadMode((enabled) => !enabled)}
           >
-            <Link2 size={16} />{t("Road Mode")}
+            <Link2 size={16} />Связь
           </Button>
-          <Button variant="violet" title={t("Connections")} onClick={() => { setSelectedConnectionId(""); setConnectionsOpen(true); }}><Link2 size={16} />{t("Connections")}</Button>
+          <Button variant="violet" title="Список связей между зонами" onClick={() => { setSelectedConnectionId(""); setConnectionsOpen(true); }}><Link2 size={16} />Связи</Button>
+          {onAutoLayout ? <Button variant="ghost" title="Пересобрать простую схему по текущему размеру и числу игроков" onClick={onAutoLayout}>Авто-схема</Button> : null}
+          {onMirror ? <Button variant="ghost" title="Отразить старты: симметричная или свободная расстановка" onClick={onMirror}>Зеркалить</Button> : null}
+          <span className="flow-schema__count">Зон: {design.zones.length}</span>
         </div>
         {zoneLimitMessage ? <div className="builder-inline-notice">{zoneLimitMessage}</div> : null}
       </CardHeader>

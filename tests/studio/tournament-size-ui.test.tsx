@@ -40,7 +40,14 @@ HTMLCanvasElement.prototype.getContext = (() => ({
 })) as unknown as typeof HTMLCanvasElement.prototype.getContext;
 
 function previewLabel(): string {
-  return screen.getByLabelText("Превью карты").querySelector(".map-size-preview")?.getAttribute("aria-label") ?? "";
+  return document.querySelector(".map-size-preview")?.getAttribute("aria-label")
+    ?? document.querySelector(".studio-app__meta")?.textContent
+    ?? "";
+}
+
+async function openCustomSize(user: ReturnType<typeof userEvent.setup>): Promise<void> {
+  const toggle = screen.getByRole("checkbox", { name: "Свой размер" });
+  if (!(toggle as HTMLInputElement).checked) await user.click(toggle);
 }
 
 function expectNoCrash(): void {
@@ -59,8 +66,8 @@ describe("tournament map size", () => {
     });
     const user = userEvent.setup();
     render(<StudioApp />);
-    await user.click(screen.getByRole("button", { name: "Турнир" }));
-    await user.click(screen.getByRole("button", { name: "Расширенные настройки" }));
+    await user.click(screen.getByRole("button", { name: "Турнир (1 на 1)" }));
+    await openCustomSize(user);
     expectNoCrash();
 
     setCustomSize("200");
@@ -81,17 +88,19 @@ describe("tournament map size", () => {
       expect(previewLabel()).toBe(`Размер карты ${size} на ${size}`);
     }
 
+    await user.click(screen.getByRole("button", { name: /Нейтралы и баланс/ }));
     await user.click(screen.getByRole("checkbox", { name: "Богатый центр" }));
     setCustomSize("192");
     expectNoCrash();
     expect(previewLabel()).toBe("Размер карты 192 на 192");
 
+    await user.click(screen.getByText("Дыры, артефакты и охрана проходов"));
     fireEvent.input(screen.getByRole("slider", { name: "Количество зон" }), { target: { value: "18" } });
-    expect(screen.getByText("Вручную: 18")).toBeTruthy();
+    expect(screen.getByText("Зон: 18")).toBeTruthy();
     setCustomSize("240");
     expectNoCrash();
     expect(previewLabel()).toBe("Размер карты 240 на 240");
-    expect(screen.getByText("Вручную: 18")).toBeTruthy();
+    expect(screen.getByText("Зон: 18")).toBeTruthy();
 
     expect(logged.some((line) => line.includes("Размер карты должен быть"))).toBe(false);
     expect(logged.some((line) => line.includes("Не удалось отобразить экран"))).toBe(false);
@@ -104,9 +113,9 @@ describe("tournament map size", () => {
     for (const size of QUICK_START_MAP_SIZES) {
       await user.click(screen.getByRole("button", { name: `${size.tick} ${size.value}` }));
       expectNoCrash();
-      expect(previewLabel()).toBe(`Размер карты ${size.value} на ${size.value}`);
+      expect(screen.getAllByText(new RegExp(`${size.value}×${size.value}`)).length).toBeGreaterThan(0);
     }
-    await user.click(screen.getByRole("button", { name: "Расширенные настройки" }));
+    await openCustomSize(user);
     setCustomSize("200");
     expectNoCrash();
     expect(previewLabel()).toBe("Размер карты 208 на 208");
@@ -118,15 +127,13 @@ describe("tournament map size", () => {
       expect(previewLabel()).toBe("Размер карты 176 на 176");
     }
 
-    await user.click(screen.getByRole("button", { name: "Минимальные настройки" }));
-    await user.click(screen.getByRole("button", { name: "< Назад" }));
-    await user.click(screen.getByRole("button", { name: "Турнир" }));
+    await user.click(screen.getByRole("button", { name: "Турнир (1 на 1)" }));
     for (const size of QUICK_START_MAP_SIZES) {
       await user.click(screen.getByRole("button", { name: `${size.tick} ${size.value}` }));
       expectNoCrash();
-      expect(previewLabel()).toBe(`Размер карты ${size.value} на ${size.value}`);
+      expect(screen.getAllByText(new RegExp(`${size.value}×${size.value}`)).length).toBeGreaterThan(0);
     }
-    await user.click(screen.getByRole("button", { name: "Расширенные настройки" }));
+    await openCustomSize(user);
     setCustomSize("150");
     expectNoCrash();
     expect(previewLabel()).toBe("Размер карты 144 на 144");

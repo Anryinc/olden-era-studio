@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type JSX } from "rea
 import { flushSync } from "react-dom";
 import { Button } from "@/components/ui/button";
 import { TooltipProvider } from "@/components/ui/radix";
-import { MapFlowScreen, type FlowDepth } from "@/studio/MapFlowScreen";
+import { StudioEditor } from "@/studio/StudioEditor";
 import { StudioErrorBoundary } from "@/studio/StudioErrorBoundary";
 import { createDefaultDesign, designToTemplate, parseDesignOrTemplateFileResult, type TemplateDesign } from "@/design";
 import { serializeTemplate } from "@/generator";
@@ -73,16 +73,17 @@ export function createStudioDesign(): TemplateDesign {
   const design = createDefaultDesign();
   design.templateName = "Новый шаблон";
   design.nodeCountMode = "auto";
-  return design;
+  design.heroSettings = { ...design.heroSettings, heroCountMax: 10 };
+  const total = automaticNodeCount(design.mapWidth, design.playerCount, nodeVictory(design));
+  return applyNodeCount(design, total, "auto");
 }
 
 function StudioSession(): JSX.Element {
   const host = useMemo(() => createStudioHost(), []);
   const [view, setView] = useState<View>("editor");
-  const [flow, setFlow] = useState<FlowDepth>("start");
   const [selectedZoneId, setSelectedZoneId] = useState<string | null>(null);
   const [design, setDesign] = useState<TemplateDesign>(() => createStudioDesign());
-  const [pickingFormat, setPickingFormat] = useState(true);
+  const [pickingFormat, setPickingFormat] = useState(false);
   const wizardMemory = useRef<{ playersAside: number | null; alliancesAside: boolean | null; heroesAside: QuickStartDraft["heroesAside"] }>({
     playersAside: null,
     alliancesAside: null,
@@ -380,7 +381,6 @@ function StudioSession(): JSX.Element {
     try {
       if (pickingFormat || !draftFromDesign(current).draft.format) {
         setError("Выберите тип игры.");
-        setFlow("start");
         return;
       }
       const generatorName = current.templateName.trim() || "Новый шаблон";
@@ -406,7 +406,6 @@ function StudioSession(): JSX.Element {
     setDesign(parsed.design);
     setPickingFormat(false);
     setSelectedZoneId(null);
-    setFlow("minimal");
     setView("editor");
   }
 
@@ -481,10 +480,28 @@ function StudioSession(): JSX.Element {
   return (
     <div className="studio-app">
       <nav className="studio-app__nav" aria-label="Разделы Olden Era Studio">
-        <strong>Olden Era Studio</strong>
-        <Button type="button" variant={view === "editor" ? "gold" : "ghost"} onClick={() => setView("editor")}>Редактор карт</Button>
-        <Button type="button" variant={view === "library" || view === "compare" ? "gold" : "ghost"} onClick={() => setView("library")}>Список игровых карт</Button>
+        <div className="studio-app__brand">
+          <strong>Olden Era Studio</strong>
+          <span>Карты Olden Era</span>
+        </div>
+        <label className="studio-app__template">
+          <span className="sr-only">Название карты</span>
+          <input aria-label="Название карты" value={design.templateName} onChange={(event) => { const templateName = event.currentTarget.value; setDesign((current) => ({ ...current, templateName })); }} />
+          <span className="studio-app__meta">{design.mapWidth}×{design.mapHeight} · {design.playerCount} игрока</span>
+        </label>
+        <Button type="button" variant={view === "editor" ? "gold" : "ghost"} onClick={() => setView("editor")}>Редактор шаблона</Button>
+        <Button type="button" variant={view === "library" ? "gold" : "ghost"} onClick={() => setView("library")}>Список игровых карт</Button>
+        <Button type="button" variant={view === "compare" ? "gold" : "ghost"} onClick={() => {
+          if (compare) setView("compare");
+          else {
+            setView("library");
+            setBanner("Выберите две карты в списке и нажмите «Сравнить».");
+          }
+        }}>Сравнение</Button>
+        <span className="studio-app__spacer" />
         <Button type="button" variant={view === "settings" ? "gold" : "ghost"} onClick={() => setView("settings")}>Настройки</Button>
+        <Button type="button" variant="ghost" disabled={busy} onClick={() => void saveDesignFile(design)}>Экспорт JSON</Button>
+        <Button type="button" variant="gold" disabled={busy} onClick={() => void saveDesignFile(design)}>{busy ? "Сборка…" : "Сохранить в игру"}</Button>
       </nav>
       {banner ? (
         <p className="studio-app__banner" role="status">
@@ -494,26 +511,15 @@ function StudioSession(): JSX.Element {
       ) : null}
       {view === "editor" ? (
         <div className="studio-editor">
-          <MapFlowScreen
+          <StudioEditor
             design={design}
             draft={draft}
             mixed={derived.mixed}
-            busy={busy}
             error={error}
-            depth={flow}
             selectedZoneId={selectedZoneId}
-            onDepth={(depth) => {
-              if (depth !== "advanced") setSelectedZoneId(null);
-              if (depth === "start") {
-                resetWizardMemory();
-                setPickingFormat(true);
-              }
-              setFlow(depth);
-            }}
             onSelectZone={setSelectedZoneId}
             onChange={onWizardChange}
             onUpdateDesign={onUpdateDesign}
-            onSave={() => void saveDesignFile(design)}
           />
         </div>
       ) : null}

@@ -1,6 +1,7 @@
 import { setDesignPlayerCount, type TemplateDesign } from "@/design";
 import { normalizeSimpleSettings, type SimpleSettings } from "@/design/simpleSettings";
 import { automaticNodeCount, layoutIsSimple, nodeVictory, reservedNodeCount } from "@/studio/nodeLayout";
+import { designHeroCountMin, startSlotsFromDesign } from "@/studio/heroSlots";
 import {
   applyNeutralGrowth,
   applyStartingCastles,
@@ -141,18 +142,21 @@ export function draftFromDesign(design: TemplateDesign): { draft: QuickStartDraf
   const richness = richnessOf(simple);
   const difficulty = difficultyOf(simple);
   const mapKnown = design.mapWidth === design.mapHeight && QUICK_START_MAP_SIZES.some((size) => size.value === design.mapWidth);
+  const legalSquare = design.mapWidth === design.mapHeight && design.mapWidth >= 96 && design.mapWidth <= 512 && design.mapWidth % 16 === 0;
   const increment = design.heroSettings.heroCountIncrement;
-  const heroStart = design.heroSettings.heroCountMin - increment;
+  const castleCount = startingCastleCount(design);
+  const heroCastles = typeof castleCount === "number" ? castleCount : 1;
+  const heroStart = startSlotsFromDesign(design.heroSettings.heroCountMin, increment, heroCastles);
   const heroesFit = Number.isInteger(heroStart)
     && Number.isInteger(design.heroSettings.heroCountMax)
     && Number.isInteger(increment)
     && heroStart >= 1
-    && heroStart <= 8
+    && heroStart <= 12
     && design.heroSettings.heroCountMax >= 1
     && design.heroSettings.heroCountMax <= 12
     && increment >= 0
     && increment <= 4
-    && heroStart + increment <= design.heroSettings.heroCountMax;
+    && heroStart <= design.heroSettings.heroCountMax;
   const holdDays = victory.victory === "cityHold" ? design.gameEndConditions.cityHoldDays : design.gameEndConditions.lostStartCityDay;
   const holdMixed = (victory.victory === "capitalHold" || victory.victory === "cityHold")
     && design.gameEndConditions.lostStartCityDay !== design.gameEndConditions.cityHoldDays;
@@ -167,7 +171,7 @@ export function draftFromDesign(design: TemplateDesign): { draft: QuickStartDraf
     draft: {
       name: design.templateName,
       gameMode: design.gameMode === "SingleHero" ? "SingleHero" : "Classic",
-      mapSize: mapKnown ? design.mapWidth : 128,
+      mapSize: mapKnown || legalSquare ? design.mapWidth : 128,
       playerCount: playersLookStandard(design) ? design.playerCount : (design.playerCount >= 2 && design.playerCount <= 8 ? design.playerCount : 2),
       alliancesEnabled: Boolean(allianceSentence(design.playerCount, true)) && design.templateDescription.includes(allianceSentence(design.playerCount, true)),
       nodeCountMode: design.nodeCountMode ?? (layoutIsSimple(design) && design.zones.length === automaticNodeCount(design.mapWidth, design.playerCount, draftVictory, richCenter ? 1 : 0) ? "auto" : "manual"),
@@ -300,6 +304,11 @@ export function applyNodeCount(design: TemplateDesign, total: number, mode: "aut
   return rebuilt;
 }
 
+function heroCastlesOf(design: TemplateDesign): number {
+  const castles = startingCastleCount(design);
+  return typeof castles === "number" ? castles : 1;
+}
+
 function withAllianceLine(description: string, playerCount: number, enabled: boolean): string {
   const kept = description.split("\n").map((line) => line.trimEnd()).filter((line) => line.trim() && !line.startsWith("Союзы:"));
   const sentence = allianceSentence(playerCount, enabled);
@@ -340,13 +349,15 @@ export function patchDesignWithDraft(design: TemplateDesign, before: QuickStartD
       }
     };
   }
-  if (changed("heroCountMin") || changed("heroCountMax") || changed("heroCountIncrement") || changed("heroHireBan") || changed("gameMode")) {
+  if (changed("heroCountMin") || changed("heroCountMax") || changed("heroCountIncrement") || changed("heroHireBan") || changed("gameMode") || changed("startingCastles")) {
+    const castlesForHeroes = changed("startingCastles") ? after.startingCastles : heroCastlesOf(next);
+    const designMin = designHeroCountMin(after.heroCountMin, castlesForHeroes, after.heroCountIncrement);
     next = {
       ...next,
       heroHireBan: after.gameMode === "SingleHero" ? true : after.heroHireBan,
       heroSettings: {
-        heroCountMin: after.heroCountMin + after.heroCountIncrement,
-        heroCountMax: after.heroCountMax,
+        heroCountMin: designMin,
+        heroCountMax: Math.max(after.heroCountMax, after.heroCountMin, designMin),
         heroCountIncrement: after.heroCountIncrement
       }
     };
@@ -355,7 +366,18 @@ export function patchDesignWithDraft(design: TemplateDesign, before: QuickStartD
     next = applyVictory(next, after);
     if (isCityHoldDesign(next)) next = setRichCenter(next, false);
   }
-  if (changed("startingCastles")) next = applyStartingCastles(next, after.startingCastles);
+  if (changed("startingCastles")) {
+    next = applyStartingCastles(next, after.startingCastles);
+    const designMin = designHeroCountMin(after.heroCountMin, after.startingCastles, after.heroCountIncrement);
+    next = {
+      ...next,
+      heroSettings: {
+        heroCountMin: designMin,
+        heroCountMax: Math.max(next.heroSettings.heroCountMax, after.heroCountMin, designMin),
+        heroCountIncrement: after.heroCountIncrement
+      }
+    };
+  }
   if (changed("neutralGrowth")) next = applyNeutralGrowth(next, after.neutralGrowth);
   if (changed("includeGrail")) next = setGrail(next, after.includeGrail);
   if (changed("richCenter")) next = setRichCenter(next, after.richCenter);

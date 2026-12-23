@@ -903,3 +903,312 @@
     width: 100%;
   }
 }
+
+.studio-app {
+  background:
+    radial-gradient(1200px 500px at 50% -10%, rgba(196, 146, 58, 0.12), transparent 60%),
+    #0c0d10;
+  color: #efe6d2;
+}
+
+.studio-app__nav {
+  background: rgba(12, 13, 16, 0.96);
+  border-bottom: 1px solid rgba(196, 154, 74, 0.35);
+}
+
+.studio-app__brand {
+  display: grid;
+  margin-right: 8px;
+}
+
+.studio-app__brand strong {
+  color: #f0d48a;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.studio-app__brand span,
+.studio-app__meta {
+  color: #b7aa90;
+  font-size: 12px;
+}
+
+.studio-app__template {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.studio-app__template input {
+  width: 180px;
+  background: #16181e;
+  color: #f4efe4;
+  border: 1px solid rgba(196, 154, 74, 0.35);
+  border-radius: 6px;
+  padding: 6px 8px;
+}
+
+.studio-app__spacer {
+  flex: 1;
+}
+
+.studio-app__nav {
+  flex-wrap: nowrap;
+  min-height: 56px;
+  padding-inline: 12px;
+  gap: 6px;
+}
+
+.studio-app__brand,
+.studio-app__brand span,
+.studio-app__meta {
+  white-space: nowrap;
+}
+
+.studio-app__nav .oe-button {
+  padding-inline: 8px;
+  white-space: nowrap;
+}
+
+.forge .map-size-preview__frame {
+  width: 96px;
+  height: 96px;
+}
+
+.forge .schematic-board-legend {
+  display: none;
+}
+
+.forge .board-widget-actions {
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.forge .board-widget-actions .oe-button {
+  min-height: 28px;
+  padding-inline: 8px;
+  font-size: 12px;
+}
+
+.forge__tabs {
+  flex-wrap: nowrap;
+}
+
+.forge__tabs .oe-button {
+  flex: 1;
+  width: auto;
+}
+
+.forge {
+  display: grid;
+  grid-template-columns: 280px minmax(420px, 1fr) 280px;
+  gap: 10px;
+  min-height: calc(100vh - 64px);
+  padding: 10px;
+  background:
+    radial-gradient(900px 280px at 50% 0%, rgba(196, 146, 58, 0.08), transparent 70%),
+    #090a0d;
+}
+
+.forge__modes .oe-button {
+  flex: 1;
+}
+
+.forge .oe-button--blue,
+.forge .oe-button--green,
+.forge .oe-button--violet {
+  background: #16181f;
+  border-color: rgba(196, 154, 74, 0.4);
+  color: #f0d48a;
+}
+
+.forge__left,
+.forge__right,
+.forge__center {
+  min-width: 0;
+}
+
+.forge__left,
+.forge__right {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: auto;
+  max-height: calc(100vh - 80px);
+}
+
+.forge__modes,
+.forge__sizes,
+.forge__tabs,
+.forge__zoom {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.forge__accordion,
+.forge__right,
+.forge__center {
+  background: #14161c;
+  border: 1px solid rgba(196, 154, 74, 0.28);
+  border-radius: 10px;
+}
+
+.forge__accordion-head {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  background: linear-gradient(180deg, #1a1c24, #14161c);
+  color: #f0d48a;
+  border: 0;
+  cursor: pointer;
+  text-align: left;
+}
+
+.forge__accordion-head strong {
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 12px;
+}
+
+.forge__accordion-head span,
+.forge__hint,
+.forge__legend,
+.forge__status {
+  color: #b7aa90;
+  font-size: 12px;
+}
+
+.forge__accordion-body,
+.forge__inspector,
+.forge__right {
+  padding: 10px 12px;
+  display: grid;
+  gap: 8px;
+}
+
+.forge__field {
+  display: grid;
+  gap: 4px;
+  color: #efe6d2;
+  font-size: 13px;
+}
+
+.forge__check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #efe6d2;
+}
+
+.forge__formula {
+  margin: 0;
+  padding: 8px;
+  border: 1px solid rgba(196, 154, 74, 0.28);
+  background: #101218;
+  color: #f0d48a;
+  font-size: 12px;
+}
+
+.forge__more {
+  color: #d9c7a2;
+}
+
+.forge__center {
+  display: grid;
+  grid-template-rows: 1fr auto auto auto auto;
+  padding: 8px;
+}
+
+.forge__board {
+  min-height: 420px;
+  overflow: auto;
+  background-color: #07080b;
+  background-image:
+    linear-gradient(30deg, rgba(196, 154, 74, 0.07) 12%, transparent 12.5%, transparent 87%, rgba(196, 154, 74, 0.07) 87.5%),
+    linear-gradient(150deg, rgba(196, 154, 74, 0.07) 12%, transparent 12.5%, transparent 87%, rgba(196, 154, 74, 0.07) 87.5%),
+    linear-gradient(30deg, rgba(196, 154, 74, 0.07) 12%, transparent 12.5%, transparent 87%, rgba(196, 154, 74, 0.07) 87.5%),
+    linear-gradient(150deg, rgba(196, 154, 74, 0.07) 12%, transparent 12.5%, transparent 87%, rgba(196, 154, 74, 0.07) 87.5%),
+    linear-gradient(90deg, rgba(196, 154, 74, 0.04) 2%, transparent 2.5%);
+  background-size: 36px 62px;
+  background-position: 0 0, 0 0, 18px 31px, 18px 31px, 0 0;
+  border-radius: 8px;
+}
+
+.forge__board .flow-schema,
+.forge__board .design-board-shell {
+  transform: scale(var(--forge-zoom, 1));
+  transform-origin: top left;
+  background: transparent;
+}
+
+.forge__pill {
+  justify-self: start;
+  margin: 8px 0 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(72, 140, 92, 0.25);
+  color: #d7f0dc;
+}
+
+.forge__pill--bad {
+  background: rgba(160, 64, 64, 0.3);
+  color: #ffd6d6;
+}
+
+.forge__legend,
+.forge__status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 6px 0 0;
+}
+
+.forge__inspector-head h2 {
+  margin: 0;
+  color: #f0d48a;
+}
+
+.forge__modal {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.forge__modal-card {
+  width: min(640px, calc(100% - 32px));
+  max-height: calc(100vh - 48px);
+  overflow: auto;
+  padding: 16px;
+  background: #14161c;
+  border: 1px solid rgba(196, 154, 74, 0.4);
+  color: #efe6d2;
+}
+
+.forge__modal-card header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.forge textarea {
+  width: 100%;
+  background: #101218;
+  color: #efe6d2;
+  border: 1px solid rgba(196, 154, 74, 0.28);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
