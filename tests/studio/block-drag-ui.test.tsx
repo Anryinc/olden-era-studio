@@ -19,11 +19,11 @@ if (!("ResizeObserver" in globalThis)) {
 }
 
 const BLOCK_BOXES: Record<string, DOMRect> = {
-  map: new DOMRect(0, 0, 200, 120),
-  heroes: new DOMRect(220, 0, 200, 120),
-  castles: new DOMRect(0, 140, 200, 80),
-  neutrals: new DOMRect(220, 140, 200, 80),
-  victory: new DOMRect(0, 240, 200, 80)
+  map: new DOMRect(0, 0, 540, 140),
+  heroes: new DOMRect(0, 148, 540, 120),
+  castles: new DOMRect(0, 276, 540, 80),
+  neutrals: new DOMRect(0, 364, 540, 80),
+  victory: new DOMRect(0, 452, 540, 80)
 };
 
 function blockOrder(): string[] {
@@ -57,7 +57,7 @@ describe("settings block pointer drag", () => {
 
     const grip = screen.getByRole("button", { name: "Переместить блок Победа и правила" });
     act(() => {
-      pointer("pointerdown", 8, 248, grip);
+      pointer("pointerdown", 8, 460, grip);
     });
     expect(document.body.classList.contains("forge-reordering")).toBe(true);
     act(() => {
