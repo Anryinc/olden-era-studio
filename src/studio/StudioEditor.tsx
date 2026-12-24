@@ -1,10 +1,10 @@
-import { useEffect, useState, type DragEvent, type JSX, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type JSX, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { TournamentScheduleEditor } from "@/components/builder/TournamentScheduleEditor";
 import { Button } from "@/components/ui/button";
 import { HelpIcon, Input, SteppedValueSlider } from "@/components/ui/form-controls";
 import type { DesignZone, TemplateDesign } from "@/design";
 import { normalizeSimpleSettings, setZoneCastleCount, SIMPLE_SETTINGS_LIMITS, type SimpleSettings } from "@/design/simpleSettings";
-import { loadBlockOrder, moveBlock, saveBlockOrder, shiftBlock, type BlockId } from "@/studio/blockOrder";
+import { isBlockId, loadBlockOrder, moveBlock, saveBlockOrder, shiftBlock, type BlockId } from "@/studio/blockOrder";
 import { GrailControl, MapSizePreview, NeutralGrowthControl, RichCenterControl, StartingCastleControl } from "@/studio/EditorSharedControls";
 import { FlowTemplateSchema } from "@/studio/FlowTemplateSchema";
 import { heroSlotHint } from "@/studio/heroSlots";
@@ -92,7 +92,11 @@ export function StudioEditor({
   const [customSize, setCustomSize] = useState(!preset);
   const [open, setOpen] = useState<Record<string, boolean>>({ map: true, heroes: true, castles: false, neutrals: false, victory: true });
   const [blockOrder, setBlockOrder] = useState<BlockId[]>(() => loadBlockOrder());
+  const blockOrderRef = useRef(blockOrder);
   const [dragging, setDragging] = useState<BlockId | null>(null);
+  const [dropTarget, setDropTarget] = useState<BlockId | null>(null);
+  const [ghost, setGhost] = useState<{ x: number; y: number; title: string } | null>(null);
+  blockOrderRef.current = blockOrder;
   const [tab, setTab] = useState<InspectorTab>("general");
   const [zoom, setZoom] = useState(100);
   const [modal, setModal] = useState<"bans" | "objects" | null>(null);
@@ -110,8 +114,52 @@ export function StudioEditor({
   }, [selectedZoneId, onSelectZone]);
 
   function reorder(next: BlockId[]): void {
+    blockOrderRef.current = next;
     setBlockOrder(next);
     saveBlockOrder(next);
+  }
+
+  function beginBlockDrag(blockId: BlockId, event: PointerEvent<HTMLButtonElement>): void {
+    if (event.button > 0) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const pointerId = event.pointerId;
+    const startX = event.clientX;
+    const startY = event.clientY;
+    let active = false;
+    document.body.classList.add("forge-reordering");
+
+    function onMove(move: globalThis.PointerEvent): void {
+      if (move.pointerId !== pointerId) return;
+      if (!active && Math.hypot(move.clientX - startX, move.clientY - startY) < 4) return;
+      active = true;
+      move.preventDefault();
+      setDragging(blockId);
+      setGhost({ x: move.clientX, y: move.clientY, title: blockTitle(blockId) });
+      const over = blockIdAtPoint(move.clientX, move.clientY);
+      setDropTarget(over && over !== blockId ? over : null);
+      if (!over || over === blockId) return;
+      const next = moveBlock(blockOrderRef.current, blockId, over);
+      if (next.join() === blockOrderRef.current.join()) return;
+      blockOrderRef.current = next;
+      setBlockOrder(next);
+    }
+
+    function onUp(up: globalThis.PointerEvent): void {
+      if (up.pointerId !== pointerId) return;
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
+      document.body.classList.remove("forge-reordering");
+      if (active) saveBlockOrder(blockOrderRef.current);
+      setDragging(null);
+      setDropTarget(null);
+      setGhost(null);
+    }
+
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
   }
 
   function patch(partial: Partial<QuickStartDraft>): void {
@@ -151,7 +199,7 @@ export function StudioEditor({
   const heroBadge = kind === "tournament" ? "турнир" : `Старт ${draft.heroCountMin} · +${draft.heroCountIncrement} · макс ${draft.heroCountMax}`;
 
   return (
-    <section className={selected ? "forge forge--inspecting" : "forge"}>
+    <section className={`${selected ? "forge forge--inspecting" : "forge"}${dragging ? " forge--reordering" : ""}`}>
       <aside className="forge__left">
         <div className="forge__modes" role="group" aria-label="Тип игры">
           <Button type="button" variant={kind === "classic" ? "gold" : "ghost"} aria-pressed={kind === "classic"} onClick={() => choose("classic")}>Классика</Button>
@@ -162,28 +210,19 @@ export function StudioEditor({
         {blockOrder.map((blockId) => (
         <div
           key={blockId}
-          className={`${dragging === blockId ? "forge__block forge__block--dragging" : "forge__block"}${blockId === "victory" && kind === "tournament" ? " forge__block--wide" : ""}`}
+          className={`${dragging === blockId ? "forge__block forge__block--dragging" : "forge__block"}${dropTarget === blockId ? " forge__block--drop" : ""}${blockId === "victory" && kind === "tournament" ? " forge__block--wide" : ""}`}
           data-block={blockId}
-          onDragOver={(event) => event.preventDefault()}
-          onDrop={(event) => {
-            event.preventDefault();
-            const from = (event.dataTransfer.getData("text/plain") || dragging) as BlockId;
-            if (from) reorder(moveBlock(blockOrder, from, blockId));
-            setDragging(null);
-          }}
         >
         <button
           type="button"
           className="forge__grip"
-          draggable
           aria-label={`Переместить блок ${blockTitle(blockId)}`}
-          title="Перетащите, чтобы изменить порядок блоков"
-          onDragStart={(event: DragEvent<HTMLButtonElement>) => {
-            event.dataTransfer.setData("text/plain", blockId);
-            event.dataTransfer.effectAllowed = "move";
-            setDragging(blockId);
+          title="Перетащите угол, чтобы изменить порядок блоков"
+          onPointerDown={(event) => beginBlockDrag(blockId, event)}
+          onClick={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
           }}
-          onDragEnd={() => setDragging(null)}
           onKeyDown={(event: KeyboardEvent<HTMLButtonElement>) => {
             if (event.key === "ArrowUp" || event.key === "ArrowLeft") {
               event.preventDefault();
@@ -400,11 +439,26 @@ export function StudioEditor({
       </aside>
       ) : null}
 
+      {ghost ? <div className="forge__ghost" style={{ left: ghost.x + 12, top: ghost.y + 12 }}>{ghost.title}</div> : null}
+
       {modal ? <EditorModal title={modal === "bans" ? "Баны и JSON" : "Обязательные объекты"} onClose={() => setModal(null)}>
         {modal === "bans" ? <BanEditor design={design} onUpdateDesign={onUpdateDesign} /> : <ObjectEditor zone={selected} onChange={updateZone} />}
       </EditorModal> : null}
     </section>
   );
+}
+
+function blockIdAtPoint(x: number, y: number): BlockId | null {
+  const stack = typeof document.elementsFromPoint === "function" ? document.elementsFromPoint(x, y) : [];
+  for (const node of stack) {
+    const block = node instanceof Element ? node.closest("[data-block]") : null;
+    if (block instanceof HTMLElement && isBlockId(block.dataset.block)) return block.dataset.block;
+  }
+  for (const block of document.querySelectorAll<HTMLElement>("[data-block]")) {
+    const rect = block.getBoundingClientRect();
+    if (x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom && isBlockId(block.dataset.block)) return block.dataset.block;
+  }
+  return null;
 }
 
 function blockTitle(id: BlockId): string {
