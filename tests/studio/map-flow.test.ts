@@ -91,11 +91,12 @@ describe("map flow rules", () => {
           resizable?: boolean;
           minWidth?: number;
           minHeight?: number;
+          dragDropEnabled?: boolean;
         }>;
       };
     };
     const windowConfig = config.app.windows[0];
-    expect(config.version).toBe("0.1.9");
+    expect(config.version).toBe("0.1.10");
     expect(windowConfig?.fullscreen).toBe(false);
     expect(windowConfig?.maximized).toBe(true);
     expect(windowConfig?.decorations).toBe(true);
@@ -103,6 +104,7 @@ describe("map flow rules", () => {
     expect(windowConfig?.resizable).toBe(true);
     expect(windowConfig?.minWidth).toBeGreaterThanOrEqual(1100);
     expect(windowConfig?.minHeight).toBeGreaterThanOrEqual(700);
+    expect(windowConfig?.dragDropEnabled).toBe(false);
   });
 });
 
