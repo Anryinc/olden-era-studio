@@ -210,7 +210,7 @@ export function StudioEditor({
         {blockOrder.map((blockId) => (
         <div
           key={blockId}
-          className={`${dragging === blockId ? "forge__block forge__block--dragging" : "forge__block"}${dropTarget === blockId ? " forge__block--drop" : ""}${blockId === "victory" && kind === "tournament" ? " forge__block--wide" : ""}`}
+          className={`${dragging === blockId ? "forge__block forge__block--dragging" : "forge__block"}${dropTarget === blockId ? " forge__block--drop" : ""}`}
           data-block={blockId}
         >
         <button
@@ -237,117 +237,141 @@ export function StudioEditor({
           <span aria-hidden="true" />
         </button>
         {blockId === "map" ? <Accordion icon="🗺" title="Карта и размер" badge={`${draft.playerCount} игрока · ${sizeBadge}`} open={open.map} onToggle={() => setOpen((current) => ({ ...current, map: !current.map }))}>
-          {kind === "classic" ? (
-            <label className="forge__field">
-              <span>Игроки и союзы<HelpIcon tooltip="Сколько сторон на карте, от 2 до 8. Союзы записываются в описание шаблона." /></span>
-              <select aria-label="Количество игроков" value={draft.playerCount} onChange={(event) => patch({ playerCount: Number(event.currentTarget.value) })}>
-                {PLAYERS.map((count) => <option key={count} value={count}>{count}</option>)}
-              </select>
+          <div className="forge__split">
+            <div className="forge__col">
+              {kind === "classic" ? (
+                <label className="forge__field">
+                  <span>Игроки и союзы<HelpIcon tooltip="Сколько сторон на карте, от 2 до 8. Союзы записываются в описание шаблона." /></span>
+                  <div className="forge__inline">
+                    <select aria-label="Количество игроков" value={draft.playerCount} onChange={(event) => patch({ playerCount: Number(event.currentTarget.value) })}>
+                      {PLAYERS.map((count) => <option key={count} value={count}>{count}</option>)}
+                    </select>
+                    <label className="forge__check">
+                      <input type="checkbox" checked={draft.alliancesEnabled} aria-label="Союзы" onChange={(event) => patch({ alliancesEnabled: event.currentTarget.checked })} />
+                      <span>Союзы</span>
+                    </label>
+                  </div>
+                </label>
+              ) : <p className="forge__hint">Игроков: 2. Турнир всегда на двоих.</p>}
+              <div className="forge__field">
+                <span>Симметрия карты<HelpIcon tooltip="Симметрия ставит старты по кругу. Без симметрии они чуть сдвинуты." /></span>
+                <div className="forge__sizes" role="group" aria-label="Симметричность карты">
+                  <Button type="button" size="sm" variant={draft.symmetry === "symmetric" ? "gold" : "ghost"} onClick={() => patch({ symmetry: "symmetric" })}>Симметр.</Button>
+                  <Button type="button" size="sm" variant={draft.symmetry === "asymmetric" ? "gold" : "ghost"} onClick={() => patch({ symmetry: "asymmetric" })}>Асимметр.</Button>
+                </div>
+              </div>
+              <details className="forge__more">
+                <summary>Границы, ориентация и шум</summary>
+                <div className="forge__pair">
+                  <NumberField label="Радиус углов" help="Скругление границы карты, поле border.cornerRadius." value={design.border.cornerRadius} onChange={(cornerRadius) => edit((next) => { next.border.cornerRadius = cornerRadius; })} />
+                  <NumberField label="Ширина препятствий" help="Ширина полосы препятствий по краю, border.obstaclesWidth." value={design.border.obstaclesWidth} onChange={(obstaclesWidth) => edit((next) => { next.border.obstaclesWidth = obstaclesWidth; })} />
+                  <NumberField label="Ширина воды" help="Ширина воды по краю, border.waterWidth. 0 убирает воду." value={design.border.waterWidth} onChange={(waterWidth) => edit((next) => { next.border.waterWidth = waterWidth; })} />
+                  <NumberField label="Минимальный угол зон" help="Нижняя граница базового угла раскладки зон." value={design.orientation.baseAngleMin} onChange={(baseAngleMin) => edit((next) => { next.orientation.baseAngleMin = baseAngleMin; })} />
+                  <NumberField label="Максимальный угол зон" help="Верхняя граница базового угла раскладки зон." value={design.orientation.baseAngleMax} onChange={(baseAngleMax) => edit((next) => { next.orientation.baseAngleMax = baseAngleMax; })} />
+                  <NumberField label="Случайный поворот зон" help="Амплитуда случайного угла зоны, orientation.randomAngleAmplitude." value={design.orientation.randomAngleAmplitude} onChange={(randomAngleAmplitude) => edit((next) => { next.orientation.randomAngleAmplitude = randomAngleAmplitude; })} />
+                </div>
+                <NoiseField label="Шум препятствий" help="JSON-массив border.obstaclesNoise: объекты с amp и freq." value={design.border.obstaclesNoise} onChange={(obstaclesNoise) => edit((next) => { next.border.obstaclesNoise = obstaclesNoise; })} />
+                <NoiseField label="Шум воды" help="JSON-массив border.waterNoise: объекты с amp и freq." value={design.border.waterNoise} onChange={(waterNoise) => edit((next) => { next.border.waterNoise = waterNoise; })} />
+              </details>
+            </div>
+            <div className="forge__col">
+              <div className="forge__field">
+                <span>Стандартный размер<HelpIcon tooltip="S 96, M 112, L 128, XL 160, H 208, G 256. Свой размер включается отдельно." /></span>
+                <div className="forge__sizes" role="group" aria-label="Размер карты">
+                  {QUICK_START_MAP_SIZES.map((size) => (
+                    <Button key={size.value} type="button" size="sm" variant={design.mapWidth === size.value ? "gold" : "ghost"} aria-label={`${size.tick} ${size.value}`} onClick={() => { setCustomSize(false); patch({ mapSize: size.value }); }}>{size.tick}</Button>
+                  ))}
+                </div>
+              </div>
               <label className="forge__check">
-                <input type="checkbox" checked={draft.alliancesEnabled} aria-label="Союзы" onChange={(event) => patch({ alliancesEnabled: event.currentTarget.checked })} />
-                <span>Союзы</span>
+                <input type="checkbox" checked={customSize || !preset} aria-label="Свой размер" onChange={(event) => setCustomSize(event.currentTarget.checked)} />
+                <span>Свой размер</span>
+                <HelpIcon tooltip="Сторона от 96 до 512 с шагом 16. Число, которое не кратно 16, округляется до ближайшей отметки." />
               </label>
-            </label>
-          ) : <p className="forge__hint">Игроков: 2. Турнир всегда на двоих.</p>}
-          <div className="forge__field">
-            <span>Стандартный размер<HelpIcon tooltip="S 96, M 112, L 128, XL 160, H 208, G 256. Свой размер включается отдельно." /></span>
-            <div className="forge__sizes" role="group" aria-label="Размер карты">
-              {QUICK_START_MAP_SIZES.map((size) => (
-                <Button key={size.value} type="button" size="sm" variant={design.mapWidth === size.value ? "gold" : "ghost"} aria-label={`${size.tick} ${size.value}`} onClick={() => { setCustomSize(false); patch({ mapSize: size.value }); }}>{size.tick}</Button>
-              ))}
+              {showCustomSize ? (
+                <div className="forge__field">
+                  <SteppedValueSlider min={96} max={512} step={16} value={Math.min(512, Math.max(96, design.mapWidth))} aria-label="Свой размер" defaultValue={128} badgeColor="gold" onChange={(event) => patch({ mapSize: legalMapSize(Number(event.currentTarget.value)) })} />
+                </div>
+              ) : null}
+              <MapSizePreview width={design.mapWidth} height={design.mapHeight} label={showCustomSize ? undefined : presetTick} />
             </div>
           </div>
-          <label className="forge__check">
-            <input type="checkbox" checked={customSize || !preset} aria-label="Свой размер" onChange={(event) => setCustomSize(event.currentTarget.checked)} />
-            <span>Свой размер</span>
-            <HelpIcon tooltip="Сторона от 96 до 512 с шагом 16. Число, которое не кратно 16, округляется до ближайшей отметки." />
-          </label>
-          {showCustomSize ? (
-            <div className="forge__field">
-              <SteppedValueSlider min={96} max={512} step={16} value={Math.min(512, Math.max(96, design.mapWidth))} aria-label="Свой размер" defaultValue={128} badgeColor="gold" onChange={(event) => patch({ mapSize: legalMapSize(Number(event.currentTarget.value)) })} />
-            </div>
-          ) : null}
-          <MapSizePreview width={design.mapWidth} height={design.mapHeight} label={showCustomSize ? undefined : presetTick} />
-          <div className="forge__field">
-            <span>Симметрия карты<HelpIcon tooltip="Симметрия ставит старты по кругу. Без симметрии они чуть сдвинуты." /></span>
-            <div className="forge__sizes" role="group" aria-label="Симметричность карты">
-              <Button type="button" size="sm" variant={draft.symmetry === "symmetric" ? "gold" : "ghost"} onClick={() => patch({ symmetry: "symmetric" })}>Симметр.</Button>
-              <Button type="button" size="sm" variant={draft.symmetry === "asymmetric" ? "gold" : "ghost"} onClick={() => patch({ symmetry: "asymmetric" })}>Асимметр.</Button>
-            </div>
-          </div>
-          <details className="forge__more">
-            <summary>Границы, ориентация и шум</summary>
-            <NumberField label="Радиус углов" help="Скругление границы карты, поле border.cornerRadius." value={design.border.cornerRadius} onChange={(cornerRadius) => edit((next) => { next.border.cornerRadius = cornerRadius; })} />
-            <NumberField label="Ширина препятствий" help="Ширина полосы препятствий по краю, border.obstaclesWidth." value={design.border.obstaclesWidth} onChange={(obstaclesWidth) => edit((next) => { next.border.obstaclesWidth = obstaclesWidth; })} />
-            <NumberField label="Ширина воды" help="Ширина воды по краю, border.waterWidth. 0 убирает воду." value={design.border.waterWidth} onChange={(waterWidth) => edit((next) => { next.border.waterWidth = waterWidth; })} />
-            <NumberField label="Минимальный угол зон" help="Нижняя граница базового угла раскладки зон." value={design.orientation.baseAngleMin} onChange={(baseAngleMin) => edit((next) => { next.orientation.baseAngleMin = baseAngleMin; })} />
-            <NumberField label="Максимальный угол зон" help="Верхняя граница базового угла раскладки зон." value={design.orientation.baseAngleMax} onChange={(baseAngleMax) => edit((next) => { next.orientation.baseAngleMax = baseAngleMax; })} />
-            <NumberField label="Случайный поворот зон" help="Амплитуда случайного угла зоны, orientation.randomAngleAmplitude." value={design.orientation.randomAngleAmplitude} onChange={(randomAngleAmplitude) => edit((next) => { next.orientation.randomAngleAmplitude = randomAngleAmplitude; })} />
-            <NoiseField label="Шум препятствий" help="JSON-массив border.obstaclesNoise: объекты с amp и freq." value={design.border.obstaclesNoise} onChange={(obstaclesNoise) => edit((next) => { next.border.obstaclesNoise = obstaclesNoise; })} />
-            <NoiseField label="Шум воды" help="JSON-массив border.waterNoise: объекты с amp и freq." value={design.border.waterNoise} onChange={(waterNoise) => edit((next) => { next.border.waterNoise = waterNoise; })} />
-          </details>
         </Accordion> : null}
         {blockId === "heroes" ? <Accordion icon="🛡" title="Герои" badge={heroBadge} open={open.heroes} onToggle={() => setOpen((current) => ({ ...current, heroes: !current.heroes }))}>
           {kind === "tournament" ? <p className="forge__hint">Турнир не меняет пределы героев отдельно: остаются текущие слоты шаблона.</p> : null}
           {mixed.heroes ? <p className="forge__hint">{MIXED_CONTROL_LABEL}</p> : (
-            <>
-              <SliderField label="Слотов героев на старт" help="Сколько героев есть у игрока в начале, с учётом стартовых замков. В файл пишется heroCountMin так, чтобы игра выдала именно это число." min={1} max={12} step={1} value={draft.heroCountMin} onChange={(start) => onChange(draftWithHeroLimits(draft, start, Math.max(draft.heroCountMax, start), draft.heroCountIncrement))} />
-              <SliderField label="Прибавка за каждый замок" help="На сколько растут слоты за каждый захваченный замок. 0 — слоты не растут." min={0} max={4} step={1} value={draft.heroCountIncrement} onChange={(increment) => onChange(draftWithHeroLimits(draft, draft.heroCountMin, draft.heroCountMax, increment))} />
-              <SliderField label="Максимум героев (потолок)" help="Верхний предел героев. Не бывает ниже стартовых слотов." min={1} max={12} step={1} value={draft.heroCountMax} onChange={(max) => onChange(draftWithHeroLimits(draft, Math.min(draft.heroCountMin, max), max, draft.heroCountIncrement))} />
+            <div className="forge__hero-row">
+              <div className="forge__hero-sliders">
+                <SliderField label="Слотов героев на старт" help="Сколько героев есть у игрока в начале, с учётом стартовых замков. В файл пишется heroCountMin так, чтобы игра выдала именно это число." min={1} max={12} step={1} value={draft.heroCountMin} onChange={(start) => onChange(draftWithHeroLimits(draft, start, Math.max(draft.heroCountMax, start), draft.heroCountIncrement))} />
+                <SliderField label="Прибавка за каждый замок" help="На сколько растут слоты за каждый захваченный замок. 0 — слоты не растут." min={0} max={4} step={1} value={draft.heroCountIncrement} onChange={(increment) => onChange(draftWithHeroLimits(draft, draft.heroCountMin, draft.heroCountMax, increment))} />
+                <SliderField label="Максимум героев (потолок)" help="Верхний предел героев. Не бывает ниже стартовых слотов." min={1} max={12} step={1} value={draft.heroCountMax} onChange={(max) => onChange(draftWithHeroLimits(draft, Math.min(draft.heroCountMin, max), max, draft.heroCountIncrement))} />
+              </div>
               <p className="forge__formula">{heroSlotHint(draft.heroCountMin, draft.startingCastles, draft.heroCountIncrement, draft.heroCountMax)}</p>
-            </>
+            </div>
           )}
           <details className="forge__more">
             <summary>Найм, бонус хода, законы и баны героев</summary>
-            <label className="forge__check">
-              <input type="checkbox" checked={draft.heroHireBan} aria-label="Запрет найма в таверне" onChange={(event) => patch({ heroHireBan: event.currentTarget.checked, gameMode: "Classic" })} />
-              <span>Запрет найма в таверне</span>
-              <HelpIcon tooltip="Пишет gameRules.heroHireBan. Найм дополнительных героев закрыт." />
-            </label>
-            <Button type="button" size="sm" variant="ghost" onClick={() => onChange(draftWithHeroLimits(draft, 1, 1, 0))}>Один герой</Button>
-            <SliderField label="Бонус хода" help="Бонус передвижения героев, movementBonus, от −100 до 100." min={-100} max={100} step={5} value={design.movementBonus} onChange={(movementBonus) => edit((next) => { next.movementBonus = movementBonus; })} />
-            <SliderField label="Опыт законов фракции" help="Множитель опыта законов, 25–200%." min={25} max={200} step={5} value={design.factionLawsExpPercent} onChange={(factionLawsExpPercent) => edit((next) => { next.factionLawsExpPercent = factionLawsExpPercent; })} />
-            <SliderField label="Опыт астрологии" help="Множитель опыта астрологии, 25–200%." min={25} max={200} step={5} value={design.astrologyExpPercent} onChange={(astrologyExpPercent) => edit((next) => { next.astrologyExpPercent = astrologyExpPercent; })} />
+            <div className="forge__inline">
+              <label className="forge__check">
+                <input type="checkbox" checked={draft.heroHireBan} aria-label="Запрет найма в таверне" onChange={(event) => patch({ heroHireBan: event.currentTarget.checked, gameMode: "Classic" })} />
+                <span>Запрет найма в таверне</span>
+                <HelpIcon tooltip="Пишет gameRules.heroHireBan. Найм дополнительных героев закрыт." />
+              </label>
+              <Button type="button" size="sm" variant="ghost" onClick={() => onChange(draftWithHeroLimits(draft, 1, 1, 0))}>Один герой</Button>
+            </div>
+            <div className="forge__hero-sliders">
+              <SliderField label="Бонус хода" help="Бонус передвижения героев, movementBonus, от −100 до 100." min={-100} max={100} step={5} value={design.movementBonus} onChange={(movementBonus) => edit((next) => { next.movementBonus = movementBonus; })} />
+              <SliderField label="Опыт законов фракции" help="Множитель опыта законов, 25–200%." min={25} max={200} step={5} value={design.factionLawsExpPercent} onChange={(factionLawsExpPercent) => edit((next) => { next.factionLawsExpPercent = factionLawsExpPercent; })} />
+              <SliderField label="Опыт астрологии" help="Множитель опыта астрологии, 25–200%." min={25} max={200} step={5} value={design.astrologyExpPercent} onChange={(astrologyExpPercent) => edit((next) => { next.astrologyExpPercent = astrologyExpPercent; })} />
+            </div>
           </details>
         </Accordion> : null}
         {blockId === "castles" ? <Accordion icon="🏰" title="Замки" badge={`Старт ${draft.startingCastles} · нейтр. ${castles.mixed ? "разные" : castles.value}`} open={open.castles} onToggle={() => setOpen((current) => ({ ...current, castles: !current.castles }))}>
-          <StartingCastleControl value={draft.startingCastles} mixed={false} onChange={(startingCastles) => patch({ startingCastles })} />
-          <div className="forge__field">
-            <span>Замков в нейтральных зонах<HelpIcon tooltip="Сколько городов стоит в каждой нейтральной зоне, кроме богатого центра." /></span>
-            {castles.mixed ? <p className="forge__hint">{MIXED_CONTROL_LABEL}</p> : (
-              <SteppedValueSlider min={0} max={3} step={1} value={Math.min(3, castles.value)} aria-label="Замков в нейтральных зонах" defaultValue={0} badgeColor="gold" onChange={(event) => { const value = Number(event.currentTarget.value); onUpdateDesign((current) => applyNeutralCastles(current, value)); }} />
-            )}
+          <div className="forge__pair">
+            <StartingCastleControl value={draft.startingCastles} mixed={false} onChange={(startingCastles) => patch({ startingCastles })} />
+            <div className="forge__field">
+              <span>Замков в нейтральных зонах<HelpIcon tooltip="Сколько городов стоит в каждой нейтральной зоне, кроме богатого центра." /></span>
+              {castles.mixed ? <p className="forge__hint">{MIXED_CONTROL_LABEL}</p> : (
+                <SteppedValueSlider min={0} max={3} step={1} value={Math.min(3, castles.value)} aria-label="Замков в нейтральных зонах" defaultValue={0} badgeColor="gold" onChange={(event) => { const value = Number(event.currentTarget.value); onUpdateDesign((current) => applyNeutralCastles(current, value)); }} />
+              )}
+            </div>
           </div>
           <details className="forge__more">
             <summary>Фракция замков и руины</summary>
-            <label className="forge__check">
-              <input type="checkbox" checked={design.matchAdjacentNeutralCastleFactions} aria-label="Фракция соседнего старта" onChange={(event) => { const checked = event.currentTarget.checked; edit((next) => { next.matchAdjacentNeutralCastleFactions = checked; }); }} />
-              <span>Фракция соседнего старта</span>
-              <HelpIcon tooltip="Нейтральный замок берёт фракцию ближайшего старта." />
-            </label>
-            <label className="forge__check">
-              <input type="checkbox" checked={design.neutralCastlesAsRuins} aria-label="Нейтральные замки как руины" onChange={(event) => { const checked = event.currentTarget.checked; edit((next) => { next.neutralCastlesAsRuins = checked; }); }} />
-              <span>Нейтральные замки как руины</span>
-              <HelpIcon tooltip="Вместо городов в нейтральных зонах ставятся руины." />
-            </label>
+            <div className="forge__checks">
+              <label className="forge__check">
+                <input type="checkbox" checked={design.matchAdjacentNeutralCastleFactions} aria-label="Фракция соседнего старта" onChange={(event) => { const checked = event.currentTarget.checked; edit((next) => { next.matchAdjacentNeutralCastleFactions = checked; }); }} />
+                <span>Фракция соседнего старта</span>
+                <HelpIcon tooltip="Нейтральный замок берёт фракцию ближайшего старта." />
+              </label>
+              <label className="forge__check">
+                <input type="checkbox" checked={design.neutralCastlesAsRuins} aria-label="Нейтральные замки как руины" onChange={(event) => { const checked = event.currentTarget.checked; edit((next) => { next.neutralCastlesAsRuins = checked; }); }} />
+                <span>Нейтральные замки как руины</span>
+                <HelpIcon tooltip="Вместо городов в нейтральных зонах ставятся руины." />
+              </label>
+            </div>
           </details>
         </Accordion> : null}
         {blockId === "neutrals" ? <Accordion icon="⚖" title="Нейтралы и баланс" badge={`${draft.difficulty} · рост ${Math.round(draft.neutralGrowth * 100)}%`} open={open.neutrals} onToggle={() => setOpen((current) => ({ ...current, neutrals: !current.neutrals }))}>
-          <label className="forge__field">
-            <span>Сложность охраны<HelpIcon tooltip="Сила охраны в зонах и на проходах." /></span>
-            <select aria-label="Сложность охраны" value={draft.difficulty} onChange={(event) => patch({ difficulty: event.currentTarget.value as QuickStartDifficulty })}>
-              {DIFFICULTY.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
-            </select>
-          </label>
-          <label className="forge__field">
-            <span>Богатство карты<HelpIcon tooltip="Запасы ресурсов и наполненность зон." /></span>
-            <select aria-label="Богатство карты" value={draft.richness} onChange={(event) => patch({ richness: event.currentTarget.value as QuickStartRichness })}>
-              {RICHNESS.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
-            </select>
-          </label>
+          <div className="forge__pair">
+            <label className="forge__field">
+              <span>Сложность охраны<HelpIcon tooltip="Сила охраны в зонах и на проходах." /></span>
+              <select aria-label="Сложность охраны" value={draft.difficulty} onChange={(event) => patch({ difficulty: event.currentTarget.value as QuickStartDifficulty })}>
+                {DIFFICULTY.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
+              </select>
+            </label>
+            <label className="forge__field">
+              <span>Богатство карты<HelpIcon tooltip="Запасы ресурсов и наполненность зон." /></span>
+              <select aria-label="Богатство карты" value={draft.richness} onChange={(event) => patch({ richness: event.currentTarget.value as QuickStartRichness })}>
+                {RICHNESS.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
+              </select>
+            </label>
+          </div>
           <NeutralGrowthControl value={draft.neutralGrowth} mixed={mixed.growth} onChange={(neutralGrowth) => patch({ neutralGrowth })} />
-          <RichCenterControl design={design} checked={draft.richCenter} onChange={(richCenter) => patch({ richCenter })} />
-          <GrailControl checked={draft.includeGrail} onChange={(includeGrail) => patch({ includeGrail })} />
+          <div className="forge__checks">
+            <RichCenterControl design={design} checked={draft.richCenter} onChange={(richCenter) => patch({ richCenter })} />
+            <GrailControl checked={draft.includeGrail} onChange={(includeGrail) => patch({ includeGrail })} />
+          </div>
           <details className="forge__more">
             <summary>Дыры, артефакты и охрана проходов</summary>
             <label className="forge__check">
@@ -355,10 +379,12 @@ export function StudioEditor({
               <span>Дыры в стычках</span>
               <HelpIcon tooltip="Пишет gameRules.encounterHoles." />
             </label>
-            <SliderField label="Количество артефактов" help="Сколько раз пулы артефактов повторяются в зоне." min={SIMPLE_SETTINGS_LIMITS.artifactDensity.min} max={SIMPLE_SETTINGS_LIMITS.artifactDensity.max} step={SIMPLE_SETTINGS_LIMITS.artifactDensity.step} value={simple.artifactDensity} onChange={(value) => setSimple("artifactDensity", value)} />
-            <SliderField label="Средний уровень артефактов" help="Сдвиг тира пулов артефактов." min={SIMPLE_SETTINGS_LIMITS.artifactTierShift.min} max={SIMPLE_SETTINGS_LIMITS.artifactTierShift.max} step={SIMPLE_SETTINGS_LIMITS.artifactTierShift.step} value={simple.artifactTierShift} onChange={(value) => setSimple("artifactTierShift", value)} />
-            <SliderField label="Сложность охраны между зонами" help="Сила охраны на проходах." min={SIMPLE_SETTINGS_LIMITS.connectionGuardPercent.min} max={SIMPLE_SETTINGS_LIMITS.connectionGuardPercent.max} step={SIMPLE_SETTINGS_LIMITS.connectionGuardPercent.step} value={simple.connectionGuardPercent} onChange={(value) => setSimple("connectionGuardPercent", value)} />
-            <SliderField label="Количество зон" help="Сдвиг включает ручной подсчёт. Автоматически число следует за размером." min={reservedNodeCount(draft.playerCount, draft.victory) + (draft.richCenter ? 1 : 0)} max={32} step={1} value={design.zones.length} onChange={(nodeCount) => patch({ nodeCountMode: "manual", nodeCount })} />
+            <div className="forge__pair">
+              <SliderField label="Количество артефактов" help="Сколько раз пулы артефактов повторяются в зоне." min={SIMPLE_SETTINGS_LIMITS.artifactDensity.min} max={SIMPLE_SETTINGS_LIMITS.artifactDensity.max} step={SIMPLE_SETTINGS_LIMITS.artifactDensity.step} value={simple.artifactDensity} onChange={(value) => setSimple("artifactDensity", value)} />
+              <SliderField label="Средний уровень артефактов" help="Сдвиг тира пулов артефактов." min={SIMPLE_SETTINGS_LIMITS.artifactTierShift.min} max={SIMPLE_SETTINGS_LIMITS.artifactTierShift.max} step={SIMPLE_SETTINGS_LIMITS.artifactTierShift.step} value={simple.artifactTierShift} onChange={(value) => setSimple("artifactTierShift", value)} />
+              <SliderField label="Сложность охраны между зонами" help="Сила охраны на проходах." min={SIMPLE_SETTINGS_LIMITS.connectionGuardPercent.min} max={SIMPLE_SETTINGS_LIMITS.connectionGuardPercent.max} step={SIMPLE_SETTINGS_LIMITS.connectionGuardPercent.step} value={simple.connectionGuardPercent} onChange={(value) => setSimple("connectionGuardPercent", value)} />
+              <SliderField label="Количество зон" help="Сдвиг включает ручной подсчёт. Автоматически число следует за размером." min={reservedNodeCount(draft.playerCount, draft.victory) + (draft.richCenter ? 1 : 0)} max={32} step={1} value={design.zones.length} onChange={(nodeCount) => patch({ nodeCountMode: "manual", nodeCount })} />
+            </div>
           </details>
         </Accordion> : null}
         {blockId === "victory" ? <Accordion icon="♛" title="Победа и правила" badge={kind === "tournament" ? "Турнир" : victory === "classic" ? "Классика" : String(victory)} open={open.victory} onToggle={() => setOpen((current) => ({ ...current, victory: !current.victory }))}>
@@ -371,15 +397,17 @@ export function StudioEditor({
           ) : (
             <TournamentScheduleEditor rules={{ ...draft.tournament, enabled: true }} playerCount={2} showEnableToggle={false} onChange={(tournament) => patch({ tournament })} />
           )}
-          {victory === "capitalHold" || victory === "cityHold" ? (
-            <label className="forge__field">
-              <span>Дней удержания<HelpIcon tooltip="Сколько дней нужно удерживать цель." /></span>
-              <select aria-label="Дней удержания" value={draft.holdDays} onChange={(event) => patch({ holdDays: Number(event.currentTarget.value) })}>
-                {HOLD_DAYS.map((day) => <option key={day} value={day}>{day}</option>)}
-              </select>
-            </label>
-          ) : null}
-          <Button type="button" variant="ghost" onClick={() => setModal("bans")}>Баны заклинаний, артефактов и JSON...</Button>
+          <div className="forge__inline">
+            {victory === "capitalHold" || victory === "cityHold" ? (
+              <label className="forge__field">
+                <span>Дней удержания<HelpIcon tooltip="Сколько дней нужно удерживать цель." /></span>
+                <select aria-label="Дней удержания" value={draft.holdDays} onChange={(event) => patch({ holdDays: Number(event.currentTarget.value) })}>
+                  {HOLD_DAYS.map((day) => <option key={day} value={day}>{day}</option>)}
+                </select>
+              </label>
+            ) : null}
+            <Button type="button" variant="ghost" onClick={() => setModal("bans")}>Баны заклинаний, артефактов и JSON...</Button>
+          </div>
         </Accordion> : null}
         </div>
         ))}
