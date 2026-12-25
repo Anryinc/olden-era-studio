@@ -39,7 +39,7 @@ export type ScanRole = "game" | "user" | "extra";
 export type SteamScanStatus = "unknown" | "detected" | "missing";
 
 export const CATEGORY_LABEL: Record<LibraryCategory, string> = {
-  mine: "Мои",
+  mine: "Свои",
   official: "Официальные",
   third: "Сторонние"
 };

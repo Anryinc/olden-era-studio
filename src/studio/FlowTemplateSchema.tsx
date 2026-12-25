@@ -35,7 +35,9 @@ export function FlowTemplateSchema({
   onSelectZone,
   onUpdateDesign,
   onAutoLayout,
-  onMirror
+  onMirror,
+  hideHoverCard = false,
+  onHoverZone
 }: {
   design: TemplateDesign;
   selectedZoneId: string | null;
@@ -43,6 +45,8 @@ export function FlowTemplateSchema({
   onUpdateDesign(recipe: (design: TemplateDesign) => TemplateDesign): void;
   onAutoLayout?(): void;
   onMirror?(): void;
+  hideHoverCard?: boolean;
+  onHoverZone?(zoneId: string | null): void;
 }): JSX.Element {
   const history = useRef<SchemaSnapshot[]>([]);
   const [canUndo, setCanUndo] = useState(false);
@@ -193,6 +197,8 @@ export function FlowTemplateSchema({
             replace({ ...structuredClone(design), connections: design.connections.filter((connection) => connection.id !== connectionId) });
             setSelectedConnectionId("");
           }}
+          hoverCard={!hideHoverCard}
+          onHoverZone={onHoverZone}
         />
       </CardContent>
       <ConnectionsDialog

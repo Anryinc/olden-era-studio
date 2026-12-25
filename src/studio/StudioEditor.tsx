@@ -7,6 +7,7 @@ import { normalizeSimpleSettings, setZoneCastleCount, SIMPLE_SETTINGS_LIMITS, ty
 import { isBlockId, loadBlockOrder, moveBlock, saveBlockOrder, shiftBlock, type BlockId } from "@/studio/blockOrder";
 import { GrailControl, MapSizePreview, NeutralGrowthControl, RichCenterControl, StartingCastleControl } from "@/studio/EditorSharedControls";
 import { FlowTemplateSchema } from "@/studio/FlowTemplateSchema";
+import { ZoneInfoPanel } from "@/studio/ZoneInfoPanel";
 import { heroSlotHint } from "@/studio/heroSlots";
 import {
   applyNeutralCastles,
@@ -90,7 +91,8 @@ export function StudioEditor({
   const castles = neutralCastleValue(design);
   const preset = QUICK_START_MAP_SIZES.some((size) => size.value === design.mapWidth && design.mapWidth === design.mapHeight);
   const [customSize, setCustomSize] = useState(!preset);
-  const [open, setOpen] = useState<Record<string, boolean>>({ map: true, heroes: true, castles: false, neutrals: false, victory: true });
+  const [open, setOpen] = useState<Record<string, boolean>>({ map: true, heroes: true, castles: false, neutrals: false, victory: true, bans: false });
+  const [hoveredZoneId, setHoveredZoneId] = useState<string | null>(null);
   const [blockOrder, setBlockOrder] = useState<BlockId[]>(() => loadBlockOrder());
   const blockOrderRef = useRef(blockOrder);
   const [dragging, setDragging] = useState<BlockId | null>(null);
@@ -99,7 +101,7 @@ export function StudioEditor({
   blockOrderRef.current = blockOrder;
   const [tab, setTab] = useState<InspectorTab>("general");
   const [zoom, setZoom] = useState(100);
-  const [modal, setModal] = useState<"bans" | "objects" | null>(null);
+  const [modal, setModal] = useState<"objects" | null>(null);
   const validation = error ?? (design.zones.length < 2 ? "На схеме меньше двух зон." : null);
   const presetTick = QUICK_START_MAP_SIZES.find((size) => size.value === design.mapWidth)?.tick;
   const showCustomSize = customSize || !preset;
@@ -260,19 +262,6 @@ export function StudioEditor({
                   <Button type="button" size="sm" variant={draft.symmetry === "asymmetric" ? "gold" : "ghost"} onClick={() => patch({ symmetry: "asymmetric" })}>Асимметр.</Button>
                 </div>
               </div>
-              <details className="forge__more">
-                <summary>Границы, ориентация и шум</summary>
-                <div className="forge__pair">
-                  <NumberField label="Радиус углов" help="Скругление границы карты, поле border.cornerRadius." value={design.border.cornerRadius} onChange={(cornerRadius) => edit((next) => { next.border.cornerRadius = cornerRadius; })} />
-                  <NumberField label="Ширина препятствий" help="Ширина полосы препятствий по краю, border.obstaclesWidth." value={design.border.obstaclesWidth} onChange={(obstaclesWidth) => edit((next) => { next.border.obstaclesWidth = obstaclesWidth; })} />
-                  <NumberField label="Ширина воды" help="Ширина воды по краю, border.waterWidth. 0 убирает воду." value={design.border.waterWidth} onChange={(waterWidth) => edit((next) => { next.border.waterWidth = waterWidth; })} />
-                  <NumberField label="Минимальный угол зон" help="Нижняя граница базового угла раскладки зон." value={design.orientation.baseAngleMin} onChange={(baseAngleMin) => edit((next) => { next.orientation.baseAngleMin = baseAngleMin; })} />
-                  <NumberField label="Максимальный угол зон" help="Верхняя граница базового угла раскладки зон." value={design.orientation.baseAngleMax} onChange={(baseAngleMax) => edit((next) => { next.orientation.baseAngleMax = baseAngleMax; })} />
-                  <NumberField label="Случайный поворот зон" help="Амплитуда случайного угла зоны, orientation.randomAngleAmplitude." value={design.orientation.randomAngleAmplitude} onChange={(randomAngleAmplitude) => edit((next) => { next.orientation.randomAngleAmplitude = randomAngleAmplitude; })} />
-                </div>
-                <NoiseField label="Шум препятствий" help="JSON-массив border.obstaclesNoise: объекты с amp и freq." value={design.border.obstaclesNoise} onChange={(obstaclesNoise) => edit((next) => { next.border.obstaclesNoise = obstaclesNoise; })} />
-                <NoiseField label="Шум воды" help="JSON-массив border.waterNoise: объекты с amp и freq." value={design.border.waterNoise} onChange={(waterNoise) => edit((next) => { next.border.waterNoise = waterNoise; })} />
-              </details>
             </div>
             <div className="forge__col">
               <div className="forge__field">
@@ -373,12 +362,7 @@ export function StudioEditor({
             <GrailControl checked={draft.includeGrail} onChange={(includeGrail) => patch({ includeGrail })} />
           </div>
           <details className="forge__more">
-            <summary>Дыры, артефакты и охрана проходов</summary>
-            <label className="forge__check">
-              <input type="checkbox" checked={design.encounterHoles} aria-label="Дыры в стычках" onChange={(event) => { const checked = event.currentTarget.checked; edit((next) => { next.encounterHoles = checked; }); }} />
-              <span>Дыры в стычках</span>
-              <HelpIcon tooltip="Пишет gameRules.encounterHoles." />
-            </label>
+            <summary>Артефакты и охрана проходов</summary>
             <div className="forge__pair">
               <SliderField label="Количество артефактов" help="Сколько раз пулы артефактов повторяются в зоне." min={SIMPLE_SETTINGS_LIMITS.artifactDensity.min} max={SIMPLE_SETTINGS_LIMITS.artifactDensity.max} step={SIMPLE_SETTINGS_LIMITS.artifactDensity.step} value={simple.artifactDensity} onChange={(value) => setSimple("artifactDensity", value)} />
               <SliderField label="Средний уровень артефактов" help="Сдвиг тира пулов артефактов." min={SIMPLE_SETTINGS_LIMITS.artifactTierShift.min} max={SIMPLE_SETTINGS_LIMITS.artifactTierShift.max} step={SIMPLE_SETTINGS_LIMITS.artifactTierShift.step} value={simple.artifactTierShift} onChange={(value) => setSimple("artifactTierShift", value)} />
@@ -406,8 +390,10 @@ export function StudioEditor({
                 </select>
               </label>
             ) : null}
-            <Button type="button" variant="ghost" onClick={() => setModal("bans")}>Баны заклинаний, артефактов и JSON...</Button>
           </div>
+        </Accordion> : null}
+        {blockId === "bans" ? <Accordion icon="🚫" title="Баны заклинаний, артефактов и JSON" badge="JSON" open={Boolean(open.bans)} onToggle={() => setOpen((current) => ({ ...current, bans: !current.bans }))}>
+          <BanEditor design={design} onUpdateDesign={onUpdateDesign} />
         </Accordion> : null}
         </div>
         ))}
@@ -430,8 +416,14 @@ export function StudioEditor({
               onSelectZone(null);
             }}
             onMirror={() => patch({ symmetry: draft.symmetry === "symmetric" ? "asymmetric" : "symmetric" })}
+            hideHoverCard
+            onHoverZone={setHoveredZoneId}
           />
         </div>
+        <ZoneInfoPanel
+          zone={design.zones.find((zone) => zone.id === (hoveredZoneId ?? selectedZoneId)) ?? null}
+          hovered={Boolean(hoveredZoneId)}
+        />
         <div className="forge__zoom">
           <Button type="button" size="sm" variant="ghost" aria-label="Уменьшить схему" onClick={() => setZoom((value) => Math.max(60, value - 10))}>−</Button>
           <span>{zoom}%</span>
@@ -463,14 +455,13 @@ export function StudioEditor({
         </div>
         <ZoneInspector zone={selected} tab={tab} onChange={updateZone} />
         <Button type="button" variant="ghost" onClick={() => setModal("objects")}>Обязательные объекты зоны...</Button>
-        <Button type="button" variant="ghost" onClick={() => setModal("bans")}>Баны заклинаний, артефактов и JSON...</Button>
       </aside>
       ) : null}
 
       {ghost ? <div className="forge__ghost" style={{ left: ghost.x + 12, top: ghost.y + 12 }}>{ghost.title}</div> : null}
 
-      {modal ? <EditorModal title={modal === "bans" ? "Баны и JSON" : "Обязательные объекты"} onClose={() => setModal(null)}>
-        {modal === "bans" ? <BanEditor design={design} onUpdateDesign={onUpdateDesign} /> : <ObjectEditor zone={selected} onChange={updateZone} />}
+      {modal ? <EditorModal title="Обязательные объекты" onClose={() => setModal(null)}>
+        <ObjectEditor zone={selected} onChange={updateZone} />
       </EditorModal> : null}
     </section>
   );
@@ -494,6 +485,7 @@ function blockTitle(id: BlockId): string {
   if (id === "heroes") return "Герои";
   if (id === "castles") return "Замки";
   if (id === "neutrals") return "Нейтралы и баланс";
+  if (id === "bans") return "Баны заклинаний, артефактов и JSON";
   return "Победа и правила";
 }
 
@@ -514,26 +506,6 @@ function SliderField({ label, help, value, min, max, step, onChange }: { label: 
     <label className="forge__field">
       <span>{label}<HelpIcon tooltip={help} /></span>
       <SteppedValueSlider min={min} max={max} step={step} value={value} aria-label={label} defaultValue={value} badgeColor="gold" onChange={(event) => onChange(Number(event.currentTarget.value))} />
-    </label>
-  );
-}
-
-function NoiseField({ label, help, value, onChange }: { label: string; help: string; value: TemplateDesign["border"]["obstaclesNoise"]; onChange(value: TemplateDesign["border"]["obstaclesNoise"]): void }): JSX.Element {
-  const [text, setText] = useState(() => JSON.stringify(value));
-  return (
-    <label className="forge__field">
-      <span>{label}<HelpIcon tooltip={help} /></span>
-      <textarea aria-label={label} rows={2} value={text} onChange={(event) => {
-        const next = event.currentTarget.value;
-        setText(next);
-        try {
-          const parsed = JSON.parse(next) as unknown;
-          if (!Array.isArray(parsed) || parsed.some((item) => !item || typeof item !== "object" || typeof (item as { amp?: unknown }).amp !== "number" || typeof (item as { freq?: unknown }).freq !== "number")) return;
-          onChange(parsed as TemplateDesign["border"]["obstaclesNoise"]);
-        } catch {
-          return;
-        }
-      }} />
     </label>
   );
 }

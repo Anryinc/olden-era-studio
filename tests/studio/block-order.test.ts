@@ -14,7 +14,7 @@ describe("settings block order", () => {
   it("falls back to the default order when storage is empty or broken", () => {
     expect(loadBlockOrder(memoryStorage())).toEqual([...DEFAULT_BLOCK_ORDER]);
     expect(loadBlockOrder(memoryStorage({ [BLOCK_ORDER_KEY]: "{nope" }))).toEqual([...DEFAULT_BLOCK_ORDER]);
-    expect(normalizeBlockOrder(["victory", "victory", "nope", "map"])).toEqual(["victory", "map", "heroes", "castles", "neutrals"]);
+    expect(normalizeBlockOrder(["victory", "victory", "nope", "map"])).toEqual(["victory", "map", "heroes", "castles", "neutrals", "bans"]);
   });
 
   it("saves and restores a custom order", () => {
@@ -24,5 +24,12 @@ describe("settings block order", () => {
     saveBlockOrder(moved, storage);
     expect(loadBlockOrder(storage)).toEqual(moved);
     expect(shiftBlock(moved, "victory", 1)[1]).toBe("victory");
+  });
+
+  it("appends the standalone bans block to an older saved order", () => {
+    expect(normalizeBlockOrder(["map", "heroes", "castles", "neutrals", "victory"])).toEqual(["map", "heroes", "castles", "neutrals", "victory", "bans"]);
+    const storage = memoryStorage();
+    saveBlockOrder(["bans", "victory", "map", "heroes", "castles", "neutrals"], storage);
+    expect(loadBlockOrder(storage)[0]).toBe("bans");
   });
 });

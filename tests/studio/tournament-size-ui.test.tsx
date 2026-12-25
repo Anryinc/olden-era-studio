@@ -94,7 +94,7 @@ describe("tournament map size", () => {
     expectNoCrash();
     expect(previewLabel()).toBe("Размер карты 192 на 192");
 
-    await user.click(screen.getByText("Дыры, артефакты и охрана проходов"));
+    await user.click(screen.getByText("Артефакты и охрана проходов"));
     fireEvent.input(screen.getByRole("slider", { name: "Количество зон" }), { target: { value: "18" } });
     expect(screen.getByText("Зон: 18")).toBeTruthy();
     setCustomSize("240");

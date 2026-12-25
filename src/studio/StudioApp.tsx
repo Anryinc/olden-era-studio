@@ -7,7 +7,6 @@ import { StudioErrorBoundary } from "@/studio/StudioErrorBoundary";
 import { createDefaultDesign, designToTemplate, parseDesignOrTemplateFileResult, type TemplateDesign } from "@/design";
 import { serializeTemplate } from "@/generator";
 import { generateMapPreviewImages } from "@/community/previewImageGenerator";
-import { CompareScreen } from "@/studio/CompareScreen";
 import { createStudioHost, type StudioHost } from "@/studio/host";
 import {
   emptyStudioIndex,
@@ -29,6 +28,7 @@ import {
 } from "@/studio/libraryScan";
 import { templateDigest } from "@/studio/templateCanonical";
 import { ACCESS_DENIED_MESSAGE, RESTART_GAME_MESSAGE, isAccessDeniedMessage } from "@/studio/messages";
+import { canDeleteLibraryRow } from "@/studio/libraryQuery";
 import { isOfficialTemplateFileName } from "@/studio/officialTemplateNames";
 import { type QuickStartDraft } from "@/studio/quickStart";
 import { applyNodeCount, draftFromDesign, patchDesignWithDraft } from "@/studio/quickStartSync";
@@ -38,7 +38,7 @@ import { SettingsScreen } from "@/studio/SettingsScreen";
 import { STUDIO_VERSION } from "@/studio/version";
 import { fileNameOf, joinPath, normalizeRmgSavePath, previewPathFor, resolveOldenEraInstall, templateFileName, templatesDirFromGameFolder } from "@/studio/steamPaths";
 
-type View = "editor" | "library" | "compare" | "settings";
+type View = "editor" | "library" | "settings";
 
 interface PendingSave {
   directory: string;
@@ -99,7 +99,6 @@ function StudioSession(): JSX.Element {
   const [steamStatus, setSteamStatus] = useState<LibraryScanReport["steam"]>("unknown");
   const [libraryLoading, setLibraryLoading] = useState(false);
   const [libraryError, setLibraryError] = useState<string | null>(null);
-  const [compare, setCompare] = useState<{ left: string; right: string } | null>(null);
   const [settingsFolder, setSettingsFolder] = useState("");
   const [writePreview, setWritePreview] = useState(true);
   const [settingsNotice, setSettingsNotice] = useState<string | null>(null);
@@ -336,7 +335,7 @@ function StudioSession(): JSX.Element {
   }, [host, steamStatus]);
 
   useEffect(() => {
-    if (view === "library" || view === "compare") void refreshLibrary();
+    if (view === "library") void refreshLibrary();
   }, [view, refreshLibrary, index, detectedFolder, steamStatus]);
 
   function resetWizardMemory(): void {
@@ -410,10 +409,14 @@ function StudioSession(): JSX.Element {
   }
 
   async function deleteRow(row: LibraryRow): Promise<void> {
+    if (!canDeleteLibraryRow(row) || isOfficialTemplateFileName(row.fileName)) {
+      setLibraryError("Официальные шаблоны игры нельзя удалить.");
+      return;
+    }
     const label = row.fields?.name ?? row.fileName;
     const question = row.category === "mine"
       ? `Удалить «${label}»? Файл будет стёрт. Это нельзя отменить.`
-      : `«${label}» не сохранён этим приложением. Это ${row.category === "official" ? "официальный шаблон из папки игры" : "сторонний шаблон"}. Удалить файл с диска? Это нельзя отменить.`;
+      : `«${label}» не сохранён этим приложением. Это сторонний шаблон. Удалить файл с диска? Это нельзя отменить.`;
     const accepted = await host.confirm(row.category === "mine" ? "Удалить шаблон?" : "Удалить чужой шаблон?", question);
     if (!accepted) return;
     try {
@@ -491,13 +494,6 @@ function StudioSession(): JSX.Element {
         </label>
         <Button type="button" variant={view === "editor" ? "gold" : "ghost"} onClick={() => setView("editor")}>Редактор шаблона</Button>
         <Button type="button" variant={view === "library" ? "gold" : "ghost"} onClick={() => setView("library")}>Список игровых карт</Button>
-        <Button type="button" variant={view === "compare" ? "gold" : "ghost"} onClick={() => {
-          if (compare) setView("compare");
-          else {
-            setView("library");
-            setBanner("Выберите две карты в списке и нажмите «Сравнить».");
-          }
-        }}>Сравнение</Button>
         <span className="studio-app__spacer" />
         <Button type="button" variant={view === "settings" ? "gold" : "ghost"} onClick={() => setView("settings")}>Настройки</Button>
         <Button type="button" variant="ghost" disabled={busy} onClick={() => void saveDesignFile(design)}>Экспорт JSON</Button>
@@ -532,15 +528,8 @@ function StudioSession(): JSX.Element {
           onRefresh={() => void refreshLibrary()}
           onOpen={openRow}
           onDelete={(row) => void deleteRow(row)}
-          onCompare={(left, right) => {
-            setCompare({ left: left.path, right: right.path });
-            setView("compare");
-          }}
           onOpenSettings={() => setView("settings")}
         />
-      ) : null}
-      {view === "compare" && compare ? (
-        <CompareScreen rows={rows} leftPath={compare.left} rightPath={compare.right} onBack={() => setView("library")} />
       ) : null}
       {view === "settings" ? (
         <SettingsScreen

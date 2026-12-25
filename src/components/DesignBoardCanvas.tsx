@@ -22,6 +22,8 @@ interface DesignBoardCanvasProps {
   onConnectZones(nextDesign: TemplateDesign, selectedZoneId: string): void;
   onEditConnection(connectionId: string): void;
   onDeleteConnection(connectionId: string): void;
+  hoverCard?: boolean;
+  onHoverZone?(zoneId: string | null): void;
 }
 
 export function DesignBoardCanvas({
@@ -35,7 +37,9 @@ export function DesignBoardCanvas({
   onMoveZone,
   onConnectZones,
   onEditConnection,
-  onDeleteConnection
+  onDeleteConnection,
+  hoverCard = true,
+  onHoverZone
 }: DesignBoardCanvasProps): JSX.Element {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const boardRef = useRef<DesignBoard | null>(null);
@@ -46,8 +50,8 @@ export function DesignBoardCanvas({
   const [connectionMenu, setConnectionMenu] = useState<{ connectionId: string; anchor: Point } | null>(null);
   const [boardSize, setBoardSize] = useState<BoardSize>({ width: 0, height: 0 });
   const [connectionMenuSize, setConnectionMenuSize] = useState<BoardSize>({ width: 0, height: 0 });
-  const callbacksRef = useRef({ onSelectZone, onSelectConnection, onMoveZone, onConnectZones, onEditConnection, onDeleteConnection });
-  callbacksRef.current = { onSelectZone, onSelectConnection, onMoveZone, onConnectZones, onEditConnection, onDeleteConnection };
+  const callbacksRef = useRef({ onSelectZone, onSelectConnection, onMoveZone, onConnectZones, onEditConnection, onDeleteConnection, onHoverZone });
+  callbacksRef.current = { onSelectZone, onSelectConnection, onMoveZone, onConnectZones, onEditConnection, onDeleteConnection, onHoverZone };
   const hoveredZone = useMemo(
     () => design.zones.find((zone) => zone.id === hover?.zoneId),
     [design.zones, hover?.zoneId]
@@ -96,8 +100,10 @@ export function DesignBoardCanvas({
       hoverZone(zoneId, point, hintId) {
         if (!zoneId || !point) {
           setHover(null);
+          callbacksRef.current.onHoverZone?.(null);
           return;
         }
+        callbacksRef.current.onHoverZone?.(zoneId);
         const rect = canvas.getBoundingClientRect();
         const viewportPoint = { x: rect.left + point.x, y: rect.top + point.y };
         setHover((currentHover) => {
@@ -179,11 +185,13 @@ export function DesignBoardCanvas({
             </Button>
           </div>
         ) : null}
-        <ZoneHoverCard
-          zone={hoveredZone}
-          hover={hover}
-          anchorRect={hoverCardAnchorRect}
-        />
+        {hoverCard ? (
+          <ZoneHoverCard
+            zone={hoveredZone}
+            hover={hover}
+            anchorRect={hoverCardAnchorRect}
+          />
+        ) : null}
       </div>
       <SchematicBoardLegend />
     </>
@@ -191,6 +199,7 @@ export function DesignBoardCanvas({
 
   function clearHover(): void {
     setHover(null);
+    callbacksRef.current.onHoverZone?.(null);
   }
 }
 
