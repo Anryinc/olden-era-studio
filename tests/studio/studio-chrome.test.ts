@@ -12,6 +12,7 @@ describe("studio chrome", () => {
   it("shrinks the schema board and parks zone hover info below the map", () => {
     const css = readFileSync(resolve("src/studio/studio.css"), "utf8");
     expect(css).toMatch(/\.forge__board\s*\{[^}]*min-height:\s*210px/s);
+    expect(css).not.toMatch(/\.forge__board\s*\{[^}]*min-height:\s*420px/s);
     expect(css).toMatch(/\.forge \.design-board-wrap\s*\{[^}]*width:\s*min\(100%,\s*52%\)/s);
     expect(css).toContain(".forge__zone-info");
     expect(css).toMatch(/overflow-x:\s*hidden/);

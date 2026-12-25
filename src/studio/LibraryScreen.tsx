@@ -258,7 +258,7 @@ export function LibraryScreen({
                         variant="danger"
                         disabled={!deletable}
                         title={deletable ? "Удалить" : OFFICIAL_DELETE_HINT}
-                        aria-label={deletable ? "Удалить" : OFFICIAL_DELETE_HINT}
+                        aria-label="Удалить"
                         onClick={() => { if (deletable) onDelete(row); }}
                       >
                         <Trash2 size={15} />

@@ -239,7 +239,7 @@ describe("library categories", () => {
     expect(screen.getByText("Blitz")).toBeTruthy();
     expect(screen.queryByText("Моя карта")).toBeNull();
     expect(screen.queryByText("Загрузка")).toBeNull();
-    expect(screen.getByRole("button", { name: "Официальные шаблоны игры нельзя удалить." })).toHaveProperty("disabled", true);
+    expect(screen.getByTitle("Официальные шаблоны игры нельзя удалить.")).toHaveProperty("disabled", true);
 
     await user.click(screen.getByRole("button", { name: /^Все \(/ }));
     expect(screen.getByText("Загрузка")).toBeTruthy();

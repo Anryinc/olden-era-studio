@@ -1493,7 +1493,6 @@ body,
 
 .forge__board {
   min-height: 210px;
-  max-height: 280px;
   overflow: auto;
   background-color: #07080b;
   background-image:
@@ -1521,6 +1520,8 @@ body,
 
 .forge__zone-info {
   min-height: 92px;
+  max-height: 148px;
+  overflow: auto;
   margin-top: 8px;
   padding: 10px 12px;
   border: 1px solid rgba(196, 154, 74, 0.28);
