@@ -23,7 +23,8 @@ const BLOCK_BOXES: Record<string, DOMRect> = {
   heroes: new DOMRect(0, 148, 540, 120),
   castles: new DOMRect(0, 276, 540, 80),
   neutrals: new DOMRect(0, 364, 540, 80),
-  victory: new DOMRect(0, 452, 540, 80)
+  victory: new DOMRect(0, 452, 540, 80),
+  bans: new DOMRect(0, 540, 540, 80)
 };
 
 function blockOrder(): string[] {
@@ -52,7 +53,7 @@ function pointer(type: string, x: number, y: number, target: EventTarget): void 
 describe("settings block pointer drag", () => {
   it("reorders blocks from the corner grip and restores that order after reload", () => {
     render(<StudioRoot />);
-    expect(blockOrder()).toEqual(["map", "heroes", "castles", "neutrals", "victory"]);
+    expect(blockOrder()).toEqual(["map", "heroes", "castles", "neutrals", "victory", "bans"]);
     stubBlockRects();
 
     const grip = screen.getByRole("button", { name: "Переместить блок Победа и правила" });

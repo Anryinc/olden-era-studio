@@ -1,5 +1,5 @@
-import { FolderOpen, Trash2 } from "lucide-react";
-import { useState, type JSX } from "react";
+import { Pencil, Trash2 } from "lucide-react";
+import { useMemo, useState, type JSX } from "react";
 import { Button } from "@/components/ui/button";
 import {
   formatHeroLimits,
@@ -9,6 +9,17 @@ import {
   formatVictory,
   type TemplateLibraryFields
 } from "@/studio/libraryFields";
+import {
+  DEFAULT_LIBRARY_QUERY,
+  canDeleteLibraryRow,
+  nextSort,
+  queryLibraryRows,
+  rowModeLabel,
+  type LibraryQuery,
+  type ModeFilter,
+  type OriginFilter,
+  type SortKey
+} from "@/studio/libraryQuery";
 import {
   CATEGORY_LABEL,
   formatFileCount,
@@ -43,12 +54,19 @@ export interface LibraryScanReport {
   folders: LibraryFolderReport[];
 }
 
-const FILTERS: Array<{ id: "all" | LibraryCategory; label: string }> = [
+const ORIGIN_FILTERS: Array<{ id: OriginFilter; label: string }> = [
   { id: "all", label: "Все" },
-  { id: "mine", label: "Мои" },
-  { id: "official", label: "Официальные" },
-  { id: "third", label: "Сторонние" }
+  { id: "mine", label: "Свои" },
+  { id: "official", label: "Официальные" }
 ];
+
+const MODE_FILTERS: Array<{ id: ModeFilter; label: string }> = [
+  { id: "all", label: "Все режимы" },
+  { id: "classic", label: "Классика" },
+  { id: "tournament", label: "Турнир" }
+];
+
+const OFFICIAL_DELETE_HINT = "Официальные шаблоны игры нельзя удалить.";
 
 export function LibraryScreen({
   rows,
@@ -58,7 +76,6 @@ export function LibraryScreen({
   onRefresh,
   onOpen,
   onDelete,
-  onCompare,
   onOpenSettings
 }: {
   rows: LibraryRow[];
@@ -68,13 +85,12 @@ export function LibraryScreen({
   onRefresh(): void;
   onOpen(row: LibraryRow): void;
   onDelete(row: LibraryRow): void;
-  onCompare(left: LibraryRow, right: LibraryRow): void;
   onOpenSettings(): void;
 }): JSX.Element {
-  const [selected, setSelected] = useState<string[]>([]);
-  const [filter, setFilter] = useState<(typeof FILTERS)[number]["id"]>("all");
-  const visible = filter === "all" ? rows : rows.filter((row) => row.category === filter);
-  const chosen = visible.filter((row) => selected.includes(row.path));
+  const [query, setQuery] = useState<LibraryQuery>(DEFAULT_LIBRARY_QUERY);
+  const visible = useMemo(() => queryLibraryRows(rows, query), [rows, query]);
+  const playerOptions = useMemo(() => uniqueNumbers(rows.map((row) => row.fields?.players.length ?? 0).filter((count) => count > 0)), [rows]);
+  const sizeOptions = useMemo(() => uniqueNumbers(rows.map((row) => row.fields?.sizeX ?? 0).filter((size) => size > 0)), [rows]);
   const gameMissing = !scan.folders.some((folder) => folder.label === "Папка шаблонов игры" && folder.present);
   const steamText = scan.steam === "detected"
     ? `Steam обнаружен${scan.detectedGameFolder ? `: ${scan.detectedGameFolder}` : ", папка игры в библиотеках Steam не сопоставлена"}.`
@@ -85,12 +101,12 @@ export function LibraryScreen({
     ? `В настройках сохранена папка игры: ${scan.savedGameFolder}.`
     : "В настройках папка игры не сохранена — используется папка, найденная через Steam, если она есть.";
 
-  function toggle(path: string): void {
-    setSelected((current) => {
-      if (current.includes(path)) return current.filter((item) => item !== path);
-      if (current.length >= 2) return [current[1]!, path];
-      return [...current, path];
-    });
+  function patch(next: Partial<LibraryQuery>): void {
+    setQuery((current) => ({ ...current, ...next }));
+  }
+
+  function sortBy(sortKey: SortKey): void {
+    setQuery((current) => ({ ...current, ...nextSort(current.sortKey, current.sortDir, sortKey) }));
   }
 
   return (
@@ -127,18 +143,49 @@ export function LibraryScreen({
         </div>
         <div className="lib__actions">
           <Button type="button" onClick={onRefresh} disabled={loading}>{loading ? "Обновление…" : "Обновить"}</Button>
-          <Button type="button" variant="gold" disabled={chosen.length !== 2} onClick={() => onCompare(chosen[0]!, chosen[1]!)}>Сравнить</Button>
         </div>
       </header>
-      <div className="lib__chips" role="group" aria-label="Фильтр категории">
-        {FILTERS.map((item) => {
-          const count = item.id === "all" ? rows.length : rows.filter((row) => row.category === item.id).length;
-          return (
-            <Button key={item.id} type="button" size="sm" variant={filter === item.id ? "gold" : "ghost"} aria-pressed={filter === item.id} onClick={() => setFilter(item.id)}>
-              {item.label} ({count})
+      <div className="lib__filters">
+        <label className="lib__search">
+          <span className="sr-only">Поиск по названию</span>
+          <input
+            aria-label="Поиск по названию"
+            placeholder="Поиск по названию"
+            value={query.search}
+            onChange={(event) => patch({ search: event.currentTarget.value })}
+          />
+        </label>
+        <div className="lib__chips" role="group" aria-label="Фильтр источника">
+          {ORIGIN_FILTERS.map((item) => {
+            const count = item.id === "all" ? rows.length : rows.filter((row) => row.category === item.id).length;
+            return (
+              <Button key={item.id} type="button" size="sm" variant={query.origin === item.id ? "gold" : "ghost"} aria-pressed={query.origin === item.id} onClick={() => patch({ origin: item.id })}>
+                {item.label} ({count})
+              </Button>
+            );
+          })}
+        </div>
+        <div className="lib__chips" role="group" aria-label="Фильтр режима">
+          {MODE_FILTERS.map((item) => (
+            <Button key={item.id} type="button" size="sm" variant={query.mode === item.id ? "gold" : "ghost"} aria-pressed={query.mode === item.id} onClick={() => patch({ mode: item.id })}>
+              {item.label}
             </Button>
-          );
-        })}
+          ))}
+        </div>
+        <label className="lib__select">
+          <span>Игроки</span>
+          <select aria-label="Фильтр игроков" value={query.players === "all" ? "all" : String(query.players)} onChange={(event) => patch({ players: event.currentTarget.value === "all" ? "all" : Number(event.currentTarget.value) })}>
+            <option value="all">Все</option>
+            {playerOptions.map((count) => <option key={count} value={count}>{count}</option>)}
+          </select>
+        </label>
+        <label className="lib__select">
+          <span>Размер</span>
+          <select aria-label="Фильтр размера" value={query.size === "all" ? "all" : String(query.size)} onChange={(event) => patch({ size: event.currentTarget.value === "all" ? "all" : Number(event.currentTarget.value) })}>
+            <option value="all">Все</option>
+            {sizeOptions.map((size) => <option key={size} value={size}>{size}</option>)}
+          </select>
+        </label>
       </div>
       {error ? <p className="qs__error" role="alert">{error}</p> : null}
       {visible.length === 0 && !loading ? (
@@ -149,7 +196,6 @@ export function LibraryScreen({
         <div className="lib__scroll">
           <table className="lib__table">
             <colgroup>
-              <col className="lib__col-check" />
               <col className="lib__col-name" />
               <col className="lib__col-category" />
               <col className="lib__col-mode" />
@@ -164,18 +210,17 @@ export function LibraryScreen({
             </colgroup>
             <thead>
               <tr>
-                <th></th>
-                <th>Название</th>
-                <th>Категория</th>
-                <th>Режим</th>
-                <th>Размер</th>
-                <th>Игроки</th>
+                <SortHeader label="Название" sortKey="name" query={query} onSort={sortBy} />
+                <SortHeader label="Источник" sortKey="source" query={query} onSort={sortBy} />
+                <SortHeader label="Режим" sortKey="mode" query={query} onSort={sortBy} />
+                <SortHeader label="Размер" sortKey="size" query={query} onSort={sortBy} />
+                <SortHeader label="Игроки" sortKey="players" query={query} onSort={sortBy} />
                 <th>Зоны</th>
                 <th>Связи</th>
                 <th title="Минимум, максимум, шаг и найм героев">Герои</th>
                 <th>Победа</th>
                 <th title="Раунды турнира: день объявления + дни до боя">Раунды</th>
-                <th className="lib__row-actions" title="Открыть и удалить">Действия</th>
+                <th className="lib__row-actions" title="Редактировать и удалить">Действия</th>
               </tr>
             </thead>
             <tbody>
@@ -186,18 +231,11 @@ export function LibraryScreen({
                 const heroes = fields ? formatHeroLimits(fields) : "—";
                 const victory = fields ? formatVictory(fields) : "—";
                 const rounds = fields ? formatTournamentRounds(fields.tournamentAnnounceDays, fields.tournamentDays) : "—";
-                const mode = fields?.gameMode ?? "—";
+                const mode = rowModeLabel(row);
                 const size = fields ? formatSize(fields) : "—";
+                const deletable = canDeleteLibraryRow(row);
                 return (
                   <tr key={row.path}>
-                    <td>
-                      <input
-                        type="checkbox"
-                        aria-label={`Выбрать ${row.fileName}`}
-                        checked={selected.includes(row.path)}
-                        onChange={() => toggle(row.path)}
-                      />
-                    </td>
                     <td className="lib__name">
                       <strong title={name}>{name}</strong>
                       <span className="lib__path" title={row.source}>{row.source}</span>
@@ -213,8 +251,18 @@ export function LibraryScreen({
                     <td title={victory}>{victory}</td>
                     <td title={rounds}>{rounds}</td>
                     <td className="lib__row-actions">
-                      <Button type="button" size="icon" variant="primary" disabled={!row.raw} title="Открыть" aria-label="Открыть" onClick={() => onOpen(row)}><FolderOpen size={15} /></Button>
-                      <Button type="button" size="icon" variant="danger" title="Удалить" aria-label="Удалить" onClick={() => onDelete(row)}><Trash2 size={15} /></Button>
+                      <Button type="button" size="icon" variant="primary" disabled={!row.raw} title="Редактировать" aria-label="Редактировать" onClick={() => onOpen(row)}><Pencil size={15} /></Button>
+                      <Button
+                        type="button"
+                        size="icon"
+                        variant="danger"
+                        disabled={!deletable}
+                        title={deletable ? "Удалить" : OFFICIAL_DELETE_HINT}
+                        aria-label={deletable ? "Удалить" : OFFICIAL_DELETE_HINT}
+                        onClick={() => { if (deletable) onDelete(row); }}
+                      >
+                        <Trash2 size={15} />
+                      </Button>
                     </td>
                   </tr>
                 );
@@ -225,4 +273,30 @@ export function LibraryScreen({
       )}
     </section>
   );
+}
+
+function SortHeader({
+  label,
+  sortKey,
+  query,
+  onSort
+}: {
+  label: string;
+  sortKey: SortKey;
+  query: LibraryQuery;
+  onSort(sortKey: SortKey): void;
+}): JSX.Element {
+  const active = query.sortKey === sortKey;
+  const arrow = active ? (query.sortDir === "asc" ? " ↑" : " ↓") : "";
+  return (
+    <th aria-sort={active ? (query.sortDir === "asc" ? "ascending" : "descending") : "none"}>
+      <button type="button" className="lib__sort" onClick={() => onSort(sortKey)}>
+        {label}{arrow}
+      </button>
+    </th>
+  );
+}
+
+function uniqueNumbers(values: number[]): number[] {
+  return [...new Set(values)].sort((left, right) => left - right);
 }

@@ -96,7 +96,7 @@ describe("map flow rules", () => {
       };
     };
     const windowConfig = config.app.windows[0];
-    expect(config.version).toBe("0.1.11");
+    expect(config.version).toBe("0.1.12");
     expect(windowConfig?.fullscreen).toBe(false);
     expect(windowConfig?.maximized).toBe(true);
     expect(windowConfig?.decorations).toBe(true);
@@ -105,6 +105,10 @@ describe("map flow rules", () => {
     expect(windowConfig?.minWidth).toBeGreaterThanOrEqual(1100);
     expect(windowConfig?.minHeight).toBeGreaterThanOrEqual(700);
     expect(windowConfig?.dragDropEnabled).toBe(false);
+    const rust = readFileSync(new URL("../../src-tauri/src/lib.rs", import.meta.url), "utf8");
+    expect(rust).toContain("work_area()");
+    expect(rust).toContain("constrain_window_to_work_area");
+    expect(rust).toContain("Официальные шаблоны игры нельзя удалить.");
   });
 });
 

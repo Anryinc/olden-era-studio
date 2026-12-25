@@ -32,13 +32,11 @@
 body {
   margin: 0;
   min-width: 320px;
-  min-height: 100vh;
+  min-height: 100%;
+  min-height: 100dvh;
   background:
-    linear-gradient(180deg, rgba(9, 13, 18, 0.04), rgba(9, 13, 18, 0.28) 52rem, rgba(9, 13, 18, 0.42) 100rem),
-    linear-gradient(90deg, rgba(9, 13, 18, 0.42), rgba(9, 13, 18, 0.08) 48%, rgba(9, 13, 18, 0.45)),
-    url("/assets/olden-era/backgrounds/main-background-image.png") center top / max(100vw, 1254px) auto no-repeat,
-    linear-gradient(180deg, rgba(14, 20, 27, 0.55), var(--bg) 48rem);
-  background-attachment: fixed, fixed, fixed, scroll;
+    radial-gradient(1200px 500px at 50% -10%, rgba(196, 146, 58, 0.12), transparent 60%),
+    #0c0d10;
 }
 
 button,

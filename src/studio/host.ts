@@ -1,4 +1,5 @@
 import { selectRecursiveRmg } from "@/studio/libraryScan";
+import { isOfficialTemplateFileName } from "@/studio/officialTemplateNames";
 
 export interface ListedRmg {
   name: string;
@@ -81,6 +82,10 @@ function createBrowserHost(): StudioHost {
       return Object.prototype.hasOwnProperty.call(browserStore(), path);
     },
     async remove(path) {
+      const fileName = path.split(/[/\\]/).pop() ?? path;
+      if (isOfficialTemplateFileName(fileName)) {
+        throw new Error("Официальные шаблоны игры нельзя удалить.");
+      }
       const files = browserStore();
       delete files[path];
       writeBrowserStore(files);

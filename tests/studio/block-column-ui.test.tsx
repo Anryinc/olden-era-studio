@@ -28,7 +28,12 @@ describe("single-column settings blocks", () => {
 
     render(<StudioRoot />);
     const blocks = [...document.querySelectorAll<HTMLElement>(".forge__block[data-block]")];
-    expect(blocks.map((node) => node.dataset.block)).toEqual(["map", "heroes", "castles", "neutrals", "victory"]);
+    expect(blocks.map((node) => node.dataset.block)).toEqual(["map", "heroes", "castles", "neutrals", "victory", "bans"]);
+    expect(screen.getByRole("button", { name: "Переместить блок Баны заклинаний, артефактов и JSON" })).toBeTruthy();
+    expect(screen.queryByText("Границы, ориентация и шум")).toBeNull();
+    expect(screen.queryByText("Дыры в стычках")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Сравнение" })).toBeNull();
+    expect(screen.getByLabelText("Сведения о зоне")).toBeTruthy();
     expect(document.querySelector(".forge__split")).toBeTruthy();
     expect(document.querySelector(".forge__hero-row")).toBeTruthy();
     expect(document.querySelector(".forge__hero-sliders")).toBeTruthy();

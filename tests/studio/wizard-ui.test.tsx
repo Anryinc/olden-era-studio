@@ -65,7 +65,7 @@ describe("map flow", () => {
 
     await user.click(screen.getByRole("button", { name: /Замки/, expanded: false }));
     expect(screen.getByRole("slider", { name: "Замков в нейтральных зонах" })).toBeTruthy();
-    await user.click(screen.getByText("Дыры, артефакты и охрана проходов"));
+    await user.click(screen.getByText("Артефакты и охрана проходов"));
     expect(screen.getByText("Количество артефактов")).toBeTruthy();
 
     await user.click(screen.getByRole("button", { name: "Зона" }));
@@ -99,7 +99,7 @@ describe("map flow", () => {
     expect(screen.queryByRole("alert")).toBeNull();
   }, 20000);
 
-  it("renders library, compare, settings and the save dialog without a missing provider", async () => {
+  it("renders library, settings and the save dialog without a missing provider", async () => {
     const user = userEvent.setup();
     localStorage.setItem("olden-era-studio.files", JSON.stringify({
       "browser://templates/a.rmg.json": JSON.stringify({ name: "Альфа" }),
@@ -118,15 +118,14 @@ describe("map flow", () => {
     await user.click(screen.getByRole("button", { name: "Список игровых карт" }));
     expect(await screen.findByRole("heading", { name: "Список игровых карт" })).toBeTruthy();
     expect(await screen.findByText("Альфа")).toBeTruthy();
-    await user.click(screen.getByRole("checkbox", { name: "Выбрать a.rmg.json" }));
-    await user.click(screen.getByRole("checkbox", { name: "Выбрать b.rmg.json" }));
-    await user.click(screen.getByRole("button", { name: "Сравнить" }));
-    expect(await screen.findByRole("heading", { name: "Сравнение" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Сравнение" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Сравнить" })).toBeNull();
+    expect(screen.getAllByRole("button", { name: "Редактировать" }).length).toBeGreaterThan(0);
 
     await user.click(screen.getByRole("button", { name: "Настройки" }));
     expect(await screen.findByText("Папка игры")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Проверить обновления" })).toBeTruthy();
-    expect(screen.getByText(/Текущая версия: 0\.1\.11/)).toBeTruthy();
+    expect(screen.getByText(/Текущая версия: 0\.1\.12/)).toBeTruthy();
     expect(document.querySelector(".settings .oe-help")).toBeTruthy();
 
     await user.click(screen.getByRole("button", { name: "Редактор шаблона" }));
@@ -226,11 +225,12 @@ describe("library categories", () => {
     expect(screen.getAllByText(/users\/Steam_7\/downloads\/map_templates/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/user\/Steam_7\/my_map_templates/).length).toBeGreaterThan(0);
     expect(screen.getAllByTitle(/users\/Steam_7\/downloads\/map_templates/).length).toBeGreaterThan(0);
-    expect(screen.getAllByRole("button", { name: "Открыть" }).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole("button", { name: "Редактировать" }).length).toBeGreaterThan(0);
     expect(screen.getAllByRole("button", { name: "Удалить" }).length).toBeGreaterThan(0);
-    expect(screen.getByRole("columnheader", { name: "Действия" })).toBeTruthy();
+    expect(screen.getByRole("columnheader", { name: /Действия/ })).toBeTruthy();
+    expect(screen.getByLabelText("Поиск по названию")).toBeTruthy();
 
-    await user.click(screen.getByRole("button", { name: /^Мои/ }));
+    await user.click(screen.getByRole("button", { name: /^Свои/ }));
     expect(screen.getByText("Моя карта")).toBeTruthy();
     expect(screen.queryByText("Blitz")).toBeNull();
     expect(screen.queryByText("Загрузка")).toBeNull();
@@ -239,12 +239,13 @@ describe("library categories", () => {
     expect(screen.getByText("Blitz")).toBeTruthy();
     expect(screen.queryByText("Моя карта")).toBeNull();
     expect(screen.queryByText("Загрузка")).toBeNull();
+    expect(screen.getByRole("button", { name: "Официальные шаблоны игры нельзя удалить." })).toHaveProperty("disabled", true);
 
-    await user.click(screen.getByRole("button", { name: /^Сторонние/ }));
+    await user.click(screen.getByRole("button", { name: /^Все \(/ }));
     expect(screen.getByText("Загрузка")).toBeTruthy();
     expect(screen.getByText("Сторонняя в игре")).toBeTruthy();
     expect(screen.getByText("Мой шаблон игрока")).toBeTruthy();
-    expect(screen.queryByText("Blitz")).toBeNull();
+    expect(screen.getByText("Blitz")).toBeTruthy();
   });
 
   it("says when no template folder was found and opens settings", async () => {

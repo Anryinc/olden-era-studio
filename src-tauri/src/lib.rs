@@ -2,7 +2,10 @@ use serde::Serialize;
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
-use tauri::Manager;
+use std::sync::atomic::{AtomicBool, Ordering};
+use tauri::{Manager, PhysicalPosition, PhysicalSize, WindowEvent};
+
+static FITTING_WINDOW: AtomicBool = AtomicBool::new(false);
 
 #[derive(Serialize)]
 struct RmgFileEntry {
@@ -53,13 +56,132 @@ fn file_exists(path: String) -> bool {
     Path::new(&path).exists()
 }
 
+/// Keep in sync with OFFICIAL_TEMPLATE_NAMES in src/studio/officialTemplateNames.ts.
+const OFFICIAL_TEMPLATE_STEMS: &[&str] = &[
+    "All Around",
+    "Anarchy",
+    "Arcade",
+    "Blitz",
+    "Chosen One",
+    "Christmas Tree",
+    "Crossroads",
+    "Diamond",
+    "Exodus",
+    "Exodus Classic",
+    "Expanse",
+    "Eye of the Storm",
+    "Fair'n Square",
+    "Flashback",
+    "Full Hire",
+    "Hallway",
+    "Hard Place",
+    "Harmony",
+    "Helltide",
+    "Highway",
+    "Ikarus",
+    "Infinity",
+    "Jebus Cross",
+    "Jebus Cross Classic",
+    "Jebus Outcast",
+    "Junction",
+    "Kerberos",
+    "King of the Hill",
+    "Last Fortress",
+    "Last Stand",
+    "Madness",
+    "Maneuvers",
+    "Massacre",
+    "Maze",
+    "Mini-Nostalgia",
+    "Miracle",
+    "Nuclear",
+    "OctoJebus",
+    "One for All",
+    "Overthrow",
+    "Pyramid",
+    "Sand Clover",
+    "Shamrock",
+    "Showdown",
+    "Spider",
+    "Sprint",
+    "Staircase",
+    "Sworn",
+    "Symmetry",
+    "Symphony",
+    "Trinity",
+    "Universe",
+    "Vendetta",
+    "Wastelands",
+    "Yin Yang",
+    "Zookeeper",
+];
+
+fn is_official_template_path(path: &Path) -> bool {
+    let Some(name) = path.file_name().and_then(|value| value.to_str()) else {
+        return false;
+    };
+    let lower = name.to_ascii_lowercase();
+    let Some(stem) = lower.strip_suffix(".rmg.json") else {
+        return false;
+    };
+    OFFICIAL_TEMPLATE_STEMS
+        .iter()
+        .any(|official| official.eq_ignore_ascii_case(stem))
+}
+
 #[tauri::command]
 fn remove_file(path: String) -> Result<(), String> {
     let target = Path::new(&path);
+    if is_official_template_path(target) {
+        return Err("Официальные шаблоны игры нельзя удалить.".into());
+    }
     if !target.exists() {
         return Ok(());
     }
     fs::remove_file(target).map_err(io_err)
+}
+
+fn constrain_window_to_work_area(window: &tauri::WebviewWindow) {
+    if FITTING_WINDOW.swap(true, Ordering::SeqCst) {
+        return;
+    }
+    let fitted = (|| {
+        let monitor = window.current_monitor().ok().flatten()?;
+        let work = monitor.work_area();
+        let size = window.outer_size().ok()?;
+        let position = window.outer_position().ok()?;
+        let work_right = work.position.x.saturating_add(work.size.width as i32);
+        let work_bottom = work.position.y.saturating_add(work.size.height as i32);
+        let window_right = position.x.saturating_add(size.width as i32);
+        let window_bottom = position.y.saturating_add(size.height as i32);
+        // Windows maximized frames can sit a few pixels outside the work area
+        // because of invisible resize borders. A covered taskbar is a much larger miss.
+        const BORDER_SLACK: i32 = 16;
+        let overflows = size.width > work.size.width.saturating_add(BORDER_SLACK as u32)
+            || size.height > work.size.height.saturating_add(BORDER_SLACK as u32)
+            || position.x < work.position.x.saturating_sub(BORDER_SLACK)
+            || position.y < work.position.y.saturating_sub(BORDER_SLACK)
+            || window_right > work_right.saturating_add(BORDER_SLACK)
+            || window_bottom > work_bottom.saturating_add(BORDER_SLACK);
+        if !overflows {
+            return Some(());
+        }
+        let maximized = window.is_maximized().unwrap_or(false);
+        if maximized {
+            let _ = window.unmaximize();
+        }
+        let next_width = if maximized { work.size.width } else { size.width.min(work.size.width) };
+        let next_height = if maximized { work.size.height } else { size.height.min(work.size.height) };
+        let max_x = work_right.saturating_sub(next_width as i32);
+        let max_y = work_bottom.saturating_sub(next_height as i32);
+        let next_x = if maximized { work.position.x } else { position.x.clamp(work.position.x, max_x.max(work.position.x)) };
+        let next_y = if maximized { work.position.y } else { position.y.clamp(work.position.y, max_y.max(work.position.y)) };
+        let _ = window.set_position(PhysicalPosition::new(next_x, next_y));
+        let _ = window.set_size(PhysicalSize::new(next_width, next_height));
+        Some(())
+    })();
+    let _ = fitted;
+    FITTING_WINDOW.store(false, Ordering::SeqCst);
 }
 
 /// Keep in sync with SKIP_DIR_NAMES in src/studio/libraryScan.ts.
@@ -195,6 +317,24 @@ pub fn run() {
             user_data_dir,
             app_index_dir
         ])
+        .setup(|app| {
+            if let Some(window) = app.get_webview_window("main") {
+                constrain_window_to_work_area(&window);
+                let handle = window.clone();
+                window.on_window_event(move |event| {
+                    if matches!(
+                        event,
+                        WindowEvent::Resized(_)
+                            | WindowEvent::Moved(_)
+                            | WindowEvent::ScaleFactorChanged { .. }
+                            | WindowEvent::Focused(true)
+                    ) {
+                        constrain_window_to_work_area(&handle);
+                    }
+                });
+            }
+            Ok(())
+        })
         .run(tauri::generate_context!())
         .expect("error while running Olden Era Studio");
 }

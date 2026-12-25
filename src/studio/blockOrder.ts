@@ -1,6 +1,6 @@
 export const BLOCK_ORDER_KEY = "olden-era-studio.block-order";
 
-export const DEFAULT_BLOCK_ORDER = ["map", "heroes", "castles", "neutrals", "victory"] as const;
+export const DEFAULT_BLOCK_ORDER = ["map", "heroes", "castles", "neutrals", "victory", "bans"] as const;
 
 export type BlockId = (typeof DEFAULT_BLOCK_ORDER)[number];
 
